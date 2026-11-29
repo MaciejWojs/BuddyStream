@@ -1,0 +1,37 @@
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { FollowMapper } from '@/shared/mappers/FollowMapper';
+
+import { Follow } from '../../domain/entities/Follow';
+import { IFollowRepository } from '../../domain/repositories/IFollow.repository';
+import { FollowId } from '../../domain/value-objects/FollowId';
+import { IFollowDao } from '../dao/IFollow.dao';
+
+export class FollowRepository implements IFollowRepository {
+  constructor(private readonly followDao: IFollowDao) {
+    this.followDao = followDao;
+  }
+
+  async delete(follow: Follow) {
+    await this.followDao.delete(FollowMapper.toPersistence(follow));
+  }
+
+  async findByFollowerIdAndFolloweeId(followerId: UserId, followeeId: UserId) {
+    const followPersistence = await this.followDao.findByFollowerIdAndFolloweeId(followerId.value, followeeId.value);
+    if (!followPersistence) {
+      return null;
+    }
+    return FollowMapper.toDomain(followPersistence);
+  }
+
+  async findById(id: FollowId) {
+    const followPersistence = await this.followDao.findById(id.value);
+    if (!followPersistence) {
+      return null;
+    }
+    return FollowMapper.toDomain(followPersistence);
+  }
+
+  async save(follow: Follow) {
+    await this.followDao.save(FollowMapper.toPersistence(follow));
+  }
+}
