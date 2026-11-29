@@ -13,6 +13,10 @@ const followErrorCatalog = {
     kind: 'not_found',
     message: 'Follower not found'
   },
+  'follow.not_following': {
+    kind: 'not_found',
+    message: 'User is not following this account'
+  },
   'follow.self': {
     kind: 'invariant',
     message: 'User cannot follow themselves'
