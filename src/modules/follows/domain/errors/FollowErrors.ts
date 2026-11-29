@@ -1,6 +1,18 @@
 import { DomainError, type DomainErrorSpec } from '@/shared/domain/errors/DomainError';
 
 const followErrorCatalog = {
+  'follow.already_exists': {
+    kind: 'conflict',
+    message: 'User already follows this account'
+  },
+  'follow.followee_not_found': {
+    kind: 'not_found',
+    message: 'Followed user not found'
+  },
+  'follow.follower_not_found': {
+    kind: 'not_found',
+    message: 'Follower not found'
+  },
   'follow.self': {
     kind: 'invariant',
     message: 'User cannot follow themselves'
