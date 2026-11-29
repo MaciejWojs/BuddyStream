@@ -1,6 +1,6 @@
 import { Follow } from '@/modules/follows/domain/entities/Follow';
 import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
-import { FollowInsert, FollowSelect } from '@/modules/follows/infrastructure/dao/IFollow.dao';
+import { FollowSelect } from '@/modules/follows/infrastructure/dao/IFollow.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 export class FollowMapper {
@@ -14,7 +14,7 @@ export class FollowMapper {
     );
   }
 
-  static toPersistence(follow: Follow): FollowInsert {
+  static toPersistence(follow: Follow) {
     return {
       id: follow.id.value,
       follower_id: follow.followerId.value,
