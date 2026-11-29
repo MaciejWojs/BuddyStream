@@ -1,0 +1,37 @@
+import { and, eq } from 'drizzle-orm';
+
+import { DatabaseClient } from '@/infrastructure/db/client';
+import { followers } from '@/infrastructure/db/schema/followers';
+
+import { FollowInsert, FollowSelect, IFollowDao } from './IFollow.dao';
+
+export class FollowDao implements IFollowDao {
+  constructor(private readonly db: DatabaseClient) {
+    this.db = db;
+  }
+
+  async delete(follow: FollowSelect) {
+    await this.db.delete(followers).where(eq(followers.id, follow.id));
+  }
+
+  async findByFollowerIdAndFolloweeId(followerId: string, followeeId: string) {
+    const [follow] = await this.db
+      .select()
+      .from(followers)
+      .where(and(eq(followers.follower_id, followerId), eq(followers.followee_id, followeeId)));
+    return follow ?? null;
+  }
+
+  async findById(id: string) {
+    const [follow] = await this.db.select().from(followers).where(eq(followers.id, id));
+    return follow ?? null;
+  }
+
+  async save(follow: FollowInsert) {
+    const [followPersistence] = await this.db.insert(followers).values(follow).returning();
+    if (!followPersistence) {
+      throw new Error('Failed to save follow');
+    }
+    return followPersistence;
+  }
+}
