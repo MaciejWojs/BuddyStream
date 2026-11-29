@@ -23,6 +23,9 @@ COPY --chown=root:root --chmod=555 \
 COPY --chown=root:root --chmod=555 \
     --from=builder /build/package.json /backend/package.json
 
+COPY --chown=root:root --chmod=555 \
+    atlas/migrations /backend/atlas/migrations
+
 USER backend-user:backend-group
 
 CMD ["/backend/app"]

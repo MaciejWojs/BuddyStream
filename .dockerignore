@@ -6,3 +6,5 @@ src/**/*.test.tsx
 !bunfig.toml
 !package.json
 !tsconfig.json
+!atlas/migrations
+!atlas/migrations/**
