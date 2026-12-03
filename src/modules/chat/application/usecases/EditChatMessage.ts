@@ -1,0 +1,40 @@
+import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatMessage } from '../../domain/entities/ChatMessage';
+import { ChatMessageEdit } from '../../domain/entities/ChatMessageEdit';
+import { ChatError } from '../../domain/errors/ChatErrors';
+import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
+import { ChatMessageBody } from '../../domain/value-objects/ChatMessageBody';
+import { ChatMessageEditId } from '../../domain/value-objects/ChatMessageEditId';
+import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
+
+export class EditChatMessage {
+  constructor(
+    private readonly chatMessageRepository: IChatMessageRepository,
+    private readonly streamRepository: IStreamRepository
+  ) {}
+
+  async execute(
+    messageId: ChatMessageId,
+    nextBody: ChatMessageBody,
+    editedBy: UserId
+  ): Promise<{ message: ChatMessage; edit: ChatMessageEdit }> {
+    const message = await this.chatMessageRepository.findById(messageId);
+    if (!message) {
+      throw new ChatError('chat.message.not_found');
+    }
+
+    const stream = await this.streamRepository.findById(message.streamId);
+    if (!stream) {
+      throw new ChatError('chat.stream.not_found');
+    }
+    if (stream.status.value !== 'live') {
+      throw new ChatError('chat.stream.not_live');
+    }
+
+    const edited = message.edit(nextBody, editedBy, new ChatMessageEditId());
+    await this.chatMessageRepository.saveEdit(edited.message, edited.edit);
+    return edited;
+  }
+}
