@@ -2,26 +2,29 @@ import { z } from 'zod';
 
 import { StreamError } from '../errors/StreamErrors';
 
-const ACTIVE_STREAM_STATUSES = new Set(['ready', 'live']);
+const streamStatuses = ['ready', 'live', 'ended', 'failed'] as const;
 
-const statusSchema = z.compile(z.string().min(1).regex(/^\S+$/));
+const streamStatusSchema = z.compile(z.enum(streamStatuses));
+
+export type StreamStatusValue = (typeof streamStatuses)[number];
+
+const ACTIVE_STREAM_STATUSES = new Set<StreamStatusValue>(['ready', 'live']);
 
 export class StreamStatus {
-  private readonly status: string;
+  private readonly status: StreamStatusValue;
 
   constructor(status: string) {
-    const normalizedStatus = status.trim().toLowerCase();
-    if (!statusSchema.validate(normalizedStatus)) {
+    if (!streamStatusSchema.validate(status)) {
       throw new StreamError('stream.status.invalid');
     }
-    this.status = normalizedStatus;
+    this.status = status;
   }
 
   get isActive(): boolean {
     return ACTIVE_STREAM_STATUSES.has(this.status);
   }
 
-  get value(): string {
+  get value(): StreamStatusValue {
     return this.status;
   }
 }
