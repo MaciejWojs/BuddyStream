@@ -1,0 +1,91 @@
+import { randomUUIDv7 } from 'bun';
+
+import { IStreamDao, type StreamInsert, type StreamSelect } from './IStream.dao';
+
+const ACTIVE_STATUSES = new Set(['ready', 'live']);
+
+export class StreamDaoTest implements IStreamDao {
+  private readonly activeByChannel = new Map<string, string>();
+
+  private readonly byId = new Map<string, StreamSelect>();
+
+  private readonly rows: StreamSelect[] = [];
+
+  private activeTaken(row: StreamSelect) {
+    if (!ACTIVE_STATUSES.has(row.status)) {
+      return false;
+    }
+    const activeId = this.activeByChannel.get(row.channel_id);
+    return activeId !== undefined && activeId !== row.id;
+  }
+
+  private copy(row: StreamSelect | undefined) {
+    return row ? { ...row } : null;
+  }
+
+  async create(stream: StreamInsert) {
+    const row = this.materialize(stream);
+    if (this.byId.has(row.id) || this.activeTaken(row)) {
+      throw new Error('Failed to save stream');
+    }
+
+    this.rows.push(row);
+    this.byId.set(row.id, row);
+    this.reindex(row);
+    return { ...row };
+  }
+
+  async findActiveByChannelId(channelId: string) {
+    const id = this.activeByChannel.get(channelId);
+    return this.copy(id ? this.byId.get(id) : undefined);
+  }
+
+  async findById(id: string) {
+    return this.copy(this.byId.get(id));
+  }
+
+  private materialize(data: StreamInsert): StreamSelect {
+    return {
+      id: data.id ?? randomUUIDv7(),
+      channel_id: data.channel_id,
+      title: data.title ?? 'Untitled Stream',
+      description: data.description ?? 'Default stream description',
+      status: data.status ?? 'ready',
+      thumbnail_key: data.thumbnail_key ?? null,
+      thumbnail_placeholder: data.thumbnail_placeholder ?? null,
+      likes_count: data.likes_count ?? null,
+      ivs_stream_id: data.ivs_stream_id ?? null,
+      recording_key: data.recording_key ?? null,
+      recording_status: data.recording_status ?? null,
+      duration_ms: data.duration_ms ?? null,
+      mediaconvert_job_id: data.mediaconvert_job_id ?? null,
+      started_at: data.started_at ?? null,
+      ended_at: data.ended_at ?? null,
+      created_at: data.created_at ?? new Date(),
+      updated_at: data.updated_at ?? null
+    };
+  }
+
+  private reindex(row: StreamSelect) {
+    const activeId = this.activeByChannel.get(row.channel_id);
+    if (activeId === row.id) {
+      this.activeByChannel.delete(row.channel_id);
+    }
+    if (ACTIVE_STATUSES.has(row.status)) {
+      this.activeByChannel.set(row.channel_id, row.id);
+    }
+  }
+
+  async update(stream: StreamSelect) {
+    const current = this.byId.get(stream.id);
+    if (!current || this.activeTaken(stream)) {
+      throw new Error('Failed to save stream');
+    }
+
+    const next = { ...stream };
+    this.rows[this.rows.indexOf(current)] = next;
+    this.byId.set(next.id, next);
+    this.reindex(next);
+    return { ...next };
+  }
+}
