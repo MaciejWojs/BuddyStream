@@ -1,6 +1,14 @@
 import { DomainError, type DomainErrorSpec } from '@/shared/domain/errors/DomainError';
 
 const streamErrorCatalog = {
+  'stream.already_active': {
+    kind: 'conflict',
+    message: 'Channel already has an active stream'
+  },
+  'stream.channel.not_found': {
+    kind: 'not_found',
+    message: 'Channel not found'
+  },
   'stream.description.invalid': {
     kind: 'validation',
     message: 'Invalid stream description'
@@ -20,6 +28,10 @@ const streamErrorCatalog = {
   'stream.mediaconvert_job_id.invalid': {
     kind: 'validation',
     message: 'Invalid MediaConvert job id'
+  },
+  'stream.not_found': {
+    kind: 'not_found',
+    message: 'Stream not found'
   },
   'stream.period.ended_before_start': {
     kind: 'validation',
@@ -44,6 +56,10 @@ const streamErrorCatalog = {
   'stream.status.invalid': {
     kind: 'validation',
     message: 'Invalid stream status'
+  },
+  'stream.status.not_ready': {
+    kind: 'invariant',
+    message: 'Stream must be ready before it goes live'
   },
   'stream.thumbnail_key.invalid': {
     kind: 'validation',
