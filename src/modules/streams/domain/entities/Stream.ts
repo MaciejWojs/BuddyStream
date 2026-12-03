@@ -35,22 +35,26 @@ export class Stream {
   ) {}
 
   changeThumbnail(thumbnailKey: ThumbnailKey, thumbnailPlaceholder: string) {
+    return this.copy({ thumbnailKey, thumbnailPlaceholder });
+  }
+
+  private copy(changes: Partial<Stream>) {
     return new Stream(
-      this.id,
-      this.channelId,
-      this.title,
-      this.description,
-      this.status,
-      thumbnailKey,
-      thumbnailPlaceholder,
-      this.likesCount,
-      this.ivsStreamId,
-      this.recordingKey,
-      this.recordingStatus,
-      this.durationMs,
-      this.mediaConvertJobId,
-      this.period,
-      this.createdAt,
+      changes.id ?? this.id,
+      changes.channelId ?? this.channelId,
+      changes.title ?? this.title,
+      changes.description ?? this.description,
+      changes.status ?? this.status,
+      changes.thumbnailKey === undefined ? this.thumbnailKey : changes.thumbnailKey,
+      changes.thumbnailPlaceholder === undefined ? this.thumbnailPlaceholder : changes.thumbnailPlaceholder,
+      changes.likesCount === undefined ? this.likesCount : changes.likesCount,
+      changes.ivsStreamId === undefined ? this.ivsStreamId : changes.ivsStreamId,
+      changes.recordingKey === undefined ? this.recordingKey : changes.recordingKey,
+      changes.recordingStatus === undefined ? this.recordingStatus : changes.recordingStatus,
+      changes.durationMs === undefined ? this.durationMs : changes.durationMs,
+      changes.mediaConvertJobId === undefined ? this.mediaConvertJobId : changes.mediaConvertJobId,
+      changes.period ?? this.period,
+      changes.createdAt ?? this.createdAt,
       new Date()
     );
   }
@@ -60,23 +64,10 @@ export class Stream {
       throw new StreamError('stream.status.not_ready');
     }
 
-    return new Stream(
-      this.id,
-      this.channelId,
-      this.title,
-      this.description,
-      new StreamStatus('live'),
-      this.thumbnailKey,
-      this.thumbnailPlaceholder,
-      this.likesCount,
+    return this.copy({
+      status: new StreamStatus('live'),
       ivsStreamId,
-      this.recordingKey,
-      this.recordingStatus,
-      this.durationMs,
-      this.mediaConvertJobId,
-      StreamPeriod.create(startedAt, null),
-      this.createdAt,
-      new Date()
-    );
+      period: StreamPeriod.create(startedAt, null)
+    });
   }
 }
