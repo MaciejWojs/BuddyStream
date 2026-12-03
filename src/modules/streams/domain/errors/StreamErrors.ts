@@ -61,6 +61,10 @@ const streamErrorCatalog = {
     kind: 'invariant',
     message: 'Stream must be ready before it goes live'
   },
+  'stream.thumbnail.invalid': {
+    kind: 'validation',
+    message: 'Invalid thumbnail image'
+  },
   'stream.thumbnail_key.invalid': {
     kind: 'validation',
     message: 'Invalid thumbnail key'
