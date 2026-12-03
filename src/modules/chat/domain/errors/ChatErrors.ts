@@ -8,6 +8,18 @@ const chatErrorCatalog = {
   'chat.message.deleted': {
     kind: 'invariant',
     message: 'Deleted chat message cannot be edited'
+  },
+  'chat.message.not_found': {
+    kind: 'not_found',
+    message: 'Chat message not found'
+  },
+  'chat.stream.not_found': {
+    kind: 'not_found',
+    message: 'Stream not found'
+  },
+  'chat.stream.not_live': {
+    kind: 'invariant',
+    message: 'Chat is only available while the stream is live'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 
