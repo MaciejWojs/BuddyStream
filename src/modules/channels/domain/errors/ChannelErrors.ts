@@ -1,6 +1,10 @@
 import { DomainError, type DomainErrorSpec } from '@/shared/domain/errors/DomainError';
 
 const channelErrorCatalog = {
+  'channel.already_exists': {
+    kind: 'conflict',
+    message: 'Channel already exists'
+  },
   'channel.ingest_endpoint.invalid': {
     kind: 'validation',
     message: 'Invalid ingest endpoint'
