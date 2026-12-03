@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 
 import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
-import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
@@ -26,11 +25,10 @@ function message(body = 'Cześć') {
 }
 
 describe('ChatMessageRepository', () => {
-  it('returns null when the message and the edit do not exist', async () => {
+  it('returns null when the message does not exist', async () => {
     const messages = repository();
 
     expect(await messages.findById(new ChatMessageId())).toBeNull();
-    expect(await messages.findEditById(new ChatMessageEditId())).toBeNull();
   });
 
   it('saves a message and finds the same row', async () => {
@@ -58,34 +56,5 @@ describe('ChatMessageRepository', () => {
     const stored = await messages.findById(created.id);
     expect(stored?.deletedAt).toBeInstanceOf(Date);
     expect(stored?.body.value).toBe('Cześć');
-  });
-
-  it('stores the previous body when a message is edited', async () => {
-    const messages = repository();
-    const created = message('Pierwsza');
-    await messages.save(created);
-    const edited = created.edit(new ChatMessageBody('Druga'), new UserId(), new ChatMessageEditId());
-
-    await messages.saveEdit(edited.message, edited.edit);
-
-    const stored = await messages.findById(created.id);
-    const history = await messages.findEditById(edited.edit.id);
-    expect(stored?.body.value).toBe('Druga');
-    expect(history?.previousBody.value).toBe('Pierwsza');
-    expect(history?.messageId.value).toBe(created.id.value);
-    expect(history?.editedBy.value).toBe(edited.edit.editedBy.value);
-  });
-
-  it('rejects a second edit with the same id', async () => {
-    const messages = repository();
-    const created = message();
-    await messages.save(created);
-    const editId = new ChatMessageEditId();
-    const editorId = new UserId();
-    const first = created.edit(new ChatMessageBody('Druga'), editorId, editId);
-    await messages.saveEdit(first.message, first.edit);
-
-    const second = first.message.edit(new ChatMessageBody('Trzecia'), editorId, editId);
-    await expect(messages.saveEdit(second.message, second.edit)).rejects.toThrow('Failed to save chat message edit');
   });
 });

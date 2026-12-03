@@ -5,6 +5,7 @@ import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatMessageEdit } from '../../domain/entities/ChatMessageEdit';
 import { ChatError } from '../../domain/errors/ChatErrors';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
+import { IChatMessageEditRepository } from '../../domain/repositories/IChatMessageEdit.repository';
 import { ChatMessageBody } from '../../domain/value-objects/ChatMessageBody';
 import { ChatMessageEditId } from '../../domain/value-objects/ChatMessageEditId';
 import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
@@ -12,6 +13,7 @@ import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
 export class EditChatMessage {
   constructor(
     private readonly chatMessageRepository: IChatMessageRepository,
+    private readonly chatMessageEditRepository: IChatMessageEditRepository,
     private readonly streamRepository: IStreamRepository
   ) {}
 
@@ -34,7 +36,8 @@ export class EditChatMessage {
     }
 
     const edited = message.edit(nextBody, editedBy, new ChatMessageEditId());
-    await this.chatMessageRepository.saveEdit(edited.message, edited.edit);
+    await this.chatMessageRepository.save(edited.message);
+    await this.chatMessageEditRepository.save(edited.edit);
     return edited;
   }
 }

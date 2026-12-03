@@ -9,7 +9,9 @@ import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
+import { ChatMessageEditDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessageEdit.dao.test';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
+import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
 import { CreateStream } from '@/modules/streams/application/usecases/CreateStream';
 import { MarkStreamLive } from '@/modules/streams/application/usecases/MarkStreamLive';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
@@ -23,15 +25,18 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 function setup() {
   const channels = new ChannelRepository(new ChannelDaoTest());
   const streams = new StreamRepository(new StreamDaoTest());
-  const messages = new ChatMessageRepository(new ChatMessageDaoTest());
+  const messageDao = new ChatMessageDaoTest();
+  const messages = new ChatMessageRepository(messageDao);
+  const edits = new ChatMessageEditRepository(new ChatMessageEditDaoTest(messageDao));
   return {
+    edits,
     messages,
     streams,
     createChannel: new CreateChannel(channels),
     createStream: new CreateStream(streams, channels),
     markStreamLive: new MarkStreamLive(streams),
     sendChatMessage: new SendChatMessage(messages, streams),
-    editChatMessage: new EditChatMessage(messages, streams)
+    editChatMessage: new EditChatMessage(messages, edits, streams)
   };
 }
 
@@ -57,7 +62,7 @@ async function liveMessage() {
 
 describe('EditChatMessage', () => {
   it('replaces the body and stores the previous one while the stream is live', async () => {
-    const { messages, editChatMessage, sent } = await liveMessage();
+    const { edits, messages, editChatMessage, sent } = await liveMessage();
     const editorId = new UserId();
 
     const edited = await editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), editorId);
@@ -67,7 +72,7 @@ describe('EditChatMessage', () => {
     expect(edited.edit.previousBody.value).toBe('Pierwsza');
     expect(edited.edit.editedBy.value).toBe(editorId.value);
     expect((await messages.findById(sent.id))?.body.value).toBe('Druga');
-    expect((await messages.findEditById(edited.edit.id))?.previousBody.value).toBe('Pierwsza');
+    expect((await edits.findById(edited.edit.id))?.previousBody.value).toBe('Pierwsza');
   });
 
   it('rejects a missing message', async () => {

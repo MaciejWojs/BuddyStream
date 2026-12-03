@@ -2,9 +2,8 @@ import { eq } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { chat } from '@/infrastructure/db/schema/streaming/chat/chat';
-import { chatMessageEdits } from '@/infrastructure/db/schema/streaming/chat/chat-message-edits';
 
-import { ChatMessageEditInsert, ChatMessageInsert, ChatMessageSelect, IChatMessageDao } from './IChatMessage.dao';
+import { ChatMessageInsert, ChatMessageSelect, IChatMessageDao } from './IChatMessage.dao';
 
 export class ChatMessageDao implements IChatMessageDao {
   constructor(private readonly db: DatabaseClient) {
@@ -19,21 +18,8 @@ export class ChatMessageDao implements IChatMessageDao {
     return row;
   }
 
-  async createEdit(edit: ChatMessageEditInsert) {
-    const [row] = await this.db.insert(chatMessageEdits).values(edit).returning();
-    if (!row) {
-      throw new Error('Failed to save chat message edit');
-    }
-    return row;
-  }
-
   async findById(id: string) {
     const [row] = await this.db.select().from(chat).where(eq(chat.id, id));
-    return row ?? null;
-  }
-
-  async findEditById(id: string) {
-    const [row] = await this.db.select().from(chatMessageEdits).where(eq(chatMessageEdits.id, id));
     return row ?? null;
   }
 
