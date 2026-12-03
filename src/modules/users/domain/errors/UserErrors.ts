@@ -13,6 +13,10 @@ const userErrorCatalog = {
     kind: 'validation',
     message: 'Invalid email'
   },
+  'user.email.taken': {
+    kind: 'conflict',
+    message: 'Email already taken'
+  },
   'user.not_found': {
     kind: 'not_found',
     message: 'User not found'
