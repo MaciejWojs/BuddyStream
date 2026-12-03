@@ -34,6 +34,27 @@ export class Stream {
     readonly updatedAt: Date | null
   ) {}
 
+  changeThumbnail(thumbnailKey: ThumbnailKey, thumbnailPlaceholder: string) {
+    return new Stream(
+      this.id,
+      this.channelId,
+      this.title,
+      this.description,
+      this.status,
+      thumbnailKey,
+      thumbnailPlaceholder,
+      this.likesCount,
+      this.ivsStreamId,
+      this.recordingKey,
+      this.recordingStatus,
+      this.durationMs,
+      this.mediaConvertJobId,
+      this.period,
+      this.createdAt,
+      new Date()
+    );
+  }
+
   markLive(startedAt: Date, ivsStreamId: IvsStreamId) {
     if (this.status.value !== 'ready') {
       throw new StreamError('stream.status.not_ready');
