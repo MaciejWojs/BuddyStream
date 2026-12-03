@@ -6,31 +6,31 @@ import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
 const png = new Uint8Array([1, 2, 3]);
 
 describe('MediaStorage', () => {
-  it('keeps an avatar and a stream object under different keys', async () => {
+  it('keeps an avatar and a thumbnail under different keys', async () => {
     const media = new MediaStorageTest();
     const avatarKey = mediaKey('avatars', 'user-1');
-    const streamKey = mediaKey('streams', 'user-1');
+    const thumbnailKey = mediaKey('thumbnails', 'user-1');
 
     await media.upload({ key: avatarKey, body: png, contentType: 'image/png' });
-    await media.upload({ key: streamKey, body: png, contentType: 'video/mp4' });
+    await media.upload({ key: thumbnailKey, body: png, contentType: 'image/jpeg' });
 
-    expect(avatarKey).not.toBe(streamKey);
+    expect(avatarKey).not.toBe(thumbnailKey);
     expect(media.get(avatarKey)?.contentType).toBe('image/png');
-    expect(media.get(streamKey)?.contentType).toBe('video/mp4');
+    expect(media.get(thumbnailKey)?.contentType).toBe('image/jpeg');
   });
 
   it('deletes one object and ignores a missing key', async () => {
     const media = new MediaStorageTest();
     const avatarKey = mediaKey('avatars', 'user-1');
-    const streamKey = mediaKey('streams', 'stream-1');
+    const thumbnailKey = mediaKey('thumbnails', 'stream-1');
     await media.upload({ key: avatarKey, body: png, contentType: 'image/png' });
-    await media.upload({ key: streamKey, body: png, contentType: 'video/mp4' });
+    await media.upload({ key: thumbnailKey, body: png, contentType: 'image/jpeg' });
 
     await media.delete(avatarKey);
     await media.delete(avatarKey);
 
     expect(media.get(avatarKey)).toBeNull();
-    expect(media.get(streamKey)?.contentType).toBe('video/mp4');
+    expect(media.get(thumbnailKey)?.contentType).toBe('image/jpeg');
     expect(media.size).toBe(1);
   });
 });
