@@ -1,5 +1,6 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 
+import { StreamError } from '../errors/StreamErrors';
 import { DurationMs } from '../value-objects/DurationMs';
 import { IvsStreamId } from '../value-objects/IvsStreamId';
 import { LikesCount } from '../value-objects/LikesCount';
@@ -32,4 +33,29 @@ export class Stream {
     readonly createdAt: Date,
     readonly updatedAt: Date | null
   ) {}
+
+  markLive(startedAt: Date, ivsStreamId: IvsStreamId) {
+    if (this.status.value !== 'ready') {
+      throw new StreamError('stream.status.not_ready');
+    }
+
+    return new Stream(
+      this.id,
+      this.channelId,
+      this.title,
+      this.description,
+      new StreamStatus('live'),
+      this.thumbnailKey,
+      this.thumbnailPlaceholder,
+      this.likesCount,
+      ivsStreamId,
+      this.recordingKey,
+      this.recordingStatus,
+      this.durationMs,
+      this.mediaConvertJobId,
+      StreamPeriod.create(startedAt, null),
+      this.createdAt,
+      new Date()
+    );
+  }
 }
