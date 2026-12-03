@@ -5,6 +5,10 @@ const userErrorCatalog = {
     kind: 'conflict',
     message: 'User already exists'
   },
+  'user.avatar.invalid': {
+    kind: 'validation',
+    message: 'Invalid avatar image'
+  },
   'user.email.invalid': {
     kind: 'validation',
     message: 'Invalid email'
@@ -33,6 +37,10 @@ const userErrorCatalog = {
   'user.username.invalid': {
     kind: 'validation',
     message: 'Invalid username'
+  },
+  'user.username.taken': {
+    kind: 'conflict',
+    message: 'Username already taken'
   },
   'user.username.whitespace': {
     kind: 'validation',
