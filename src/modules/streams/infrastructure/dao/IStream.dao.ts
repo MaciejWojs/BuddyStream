@@ -1,0 +1,12 @@
+import { streams } from '@/infrastructure/db/schema/streaming/core/streams';
+
+export type StreamSelect = typeof streams.$inferSelect;
+
+export type StreamInsert = typeof streams.$inferInsert;
+
+export interface IStreamDao {
+  create(stream: StreamInsert): Promise<StreamSelect>;
+  findActiveByChannelId(channelId: string): Promise<StreamSelect | null>;
+  findById(id: string): Promise<StreamSelect | null>;
+  update(stream: StreamSelect): Promise<StreamSelect>;
+}
