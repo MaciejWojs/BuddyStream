@@ -8,6 +8,7 @@ import { initalizeConfig } from './config';
 import { APP_CONFIG } from './config/compilation-time/APP_CONFIG';
 import authRouter from './modules/auth/api/auth.routes';
 import followsRouter from './modules/follows/api/follows.routes';
+import usersRouter from './modules/users/api/users.routes';
 import { injectJwtPayload } from './shared/api/middleware/injectJwtPayload';
 import { ENV } from './shared/types/HonoENV';
 
@@ -54,6 +55,7 @@ app.get(
 );
 
 app.route('/auth', authRouter);
+app.route('/users', usersRouter);
 app.route('/users', followsRouter);
 
 showRoutes(app);
