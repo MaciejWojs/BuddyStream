@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 
+import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { db } from '@/infrastructure/db/client';
 import { MePayload } from '@/modules/auth/api/schemas/auth.responses.schema';
 import { ChangeAvatar } from '@/modules/users/application/ChangeAvatar';
@@ -12,7 +13,7 @@ import { Username } from '@/modules/users/domain/value-objects/Username';
 import { UserDao } from '@/modules/users/infrastructure/dao/User.dao';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { changeAvatarRoute } from './openapi/changeAvatar';
@@ -21,7 +22,16 @@ import { changeUsernameRoute } from './openapi/changeUsername';
 
 const usersRouter = new OpenAPIHono<ENV>();
 
-const mediaStorage = new MediaStorageTest();
+const env = EnvProvider.getInstance();
+
+const mediaStorage = createMediaStorageS3({
+  accessKeyId: env.get('S3_ACCESS_KEY_ID'),
+  bucket: env.get('S3_BUCKET'),
+  endpoint: env.get('S3_ENDPOINT'),
+  region: env.get('S3_REGION'),
+  secretAccessKey: env.get('S3_SECRET_ACCESS_KEY'),
+  sessionToken: env.get('S3_SESSION_TOKEN')
+});
 
 function userRepository() {
   return new UserRepository(new UserDao(db));
