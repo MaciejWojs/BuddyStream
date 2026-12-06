@@ -14,5 +14,16 @@ export const changeEmailBodySchema = z.compile(
   })
 );
 
+export const changeAvatarBodySchema = z.compile(
+  z.object({
+    image: z.file().openapi({
+      type: 'string',
+      format: 'binary',
+      description: 'Avatar image'
+    })
+  })
+);
+
 export type ChangeUsernameInput = z.infer<typeof changeUsernameBodySchema>;
 export type ChangeEmailInput = z.infer<typeof changeEmailBodySchema>;
+export type ChangeAvatarInput = z.infer<typeof changeAvatarBodySchema>;
