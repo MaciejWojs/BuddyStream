@@ -1,0 +1,26 @@
+info:
+  name: change username
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: http://{{BASE_URL}}/{{BASE_PATH}}/users/me/username
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Cookie
+      value: accessToken=
+  body:
+    type: json
+    data: |-
+      {
+        "username": "john_doe"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

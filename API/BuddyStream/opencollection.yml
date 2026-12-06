@@ -16,9 +16,9 @@ config:
 
 docs:
   content: |
-    # Auth API
+    # BuddyStream API
 
-    Registration, login, the current user, and logout. Requests use `BASE_URL` and `BASE_PATH`.
+    Registration, login, the current user, logout, profile changes, and follows. Requests use `BASE_URL` and `BASE_PATH`.
 
     ```
     {{BASE_URL}}/{{BASE_PATH}}
@@ -28,8 +28,11 @@ docs:
     |---|---|---|
     | `BASE_URL` | `localhost:3000` | Host and port |
     | `BASE_PATH` | `api/v1` | API prefix |
+    | `USER_ID` | UUID v7 | Account to follow or unfollow |
 
-    Sessions travel in `HttpOnly` cookies. Login sets `accessToken` and `refreshToken`. `GET /auth/me` reads `accessToken`. `POST /auth/logout` reads `refreshToken` and clears both cookies.
+    Sessions travel in `HttpOnly` cookies. Login sets `accessToken` and `refreshToken`. Profile reads and writes, and follow calls, send `accessToken`. `POST /auth/logout` reads `refreshToken` and clears both cookies.
+
+    A missing or malformed `accessToken` fails request validation before the handler runs. A cookie the JWT middleware rejects is `401` with `{ "message": "Unauthorized" }`.
 
     A broken domain rule returns:
 
@@ -51,6 +54,11 @@ docs:
     - [`POST /auth/login`](#post-authlogin) — set the session cookies
     - [`GET /auth/me`](#get-authme) — read the signed-in user
     - [`POST /auth/logout`](#post-authlogout) — revoke the refresh token and clear the cookies
+    - [`PATCH /users/me/username`](#patch-usersmeusername) — change the signed-in username
+    - [`PATCH /users/me/email`](#patch-usersmeemail) — change the signed-in email
+    - [`PUT /users/me/avatar`](#put-usersmeavatar) — replace the signed-in avatar
+    - [`POST /users/{userId}/follow`](#post-usersuseridfollow) — follow an account
+    - [`DELETE /users/{userId}/follow`](#delete-usersuseridfollow) — unfollow an account
 
     ## Quick start
 
@@ -68,7 +76,27 @@ docs:
     # 3. Read the current user with the access cookie.
     curl -b cookies.txt "http://{{BASE_URL}}/{{BASE_PATH}}/auth/me"
 
-    # 4. Log out. The refresh cookie is revoked and both cookies are cleared.
+    # 4. Change the username. The body is the same profile as GET /auth/me.
+    curl -b cookies.txt -X PATCH "http://{{BASE_URL}}/{{BASE_PATH}}/users/me/username" \
+      -H "Content-Type: application/json" \
+      -d '{"username":"jane_doe"}'
+
+    # 5. Change the email. The address is saved immediately, with no confirmation.
+    curl -b cookies.txt -X PATCH "http://{{BASE_URL}}/{{BASE_PATH}}/users/me/email" \
+      -H "Content-Type: application/json" \
+      -d '{"email":"jane.doe@example.com"}'
+
+    # 6. Replace the avatar. The form field name is image.
+    curl -b cookies.txt -X PUT "http://{{BASE_URL}}/{{BASE_PATH}}/users/me/avatar" \
+      -F "image=@avatar.png"
+
+    # 7. Follow another account. USER_ID is that account's UUID v7. The response has no body.
+    curl -b cookies.txt -X POST "http://{{BASE_URL}}/{{BASE_PATH}}/users/{{USER_ID}}/follow"
+
+    # 8. Unfollow the same account.
+    curl -b cookies.txt -X DELETE "http://{{BASE_URL}}/{{BASE_PATH}}/users/{{USER_ID}}/follow"
+
+    # 9. Log out. The refresh cookie is revoked and both cookies are cleared.
     curl -b cookies.txt -c cookies.txt -X POST "http://{{BASE_URL}}/{{BASE_PATH}}/auth/logout"
     ```
 
@@ -184,6 +212,100 @@ docs:
     ```json
     { "code": "auth.refresh_token.secret_invalid", "message": "Invalid refresh token secret" }
     ```
+
+    ## PATCH /users/me/username
+
+    `PATCH {{BASE_URL}}/{{BASE_PATH}}/users/me/username`
+
+    Cookie: `accessToken=<jwt>`.
+
+    | Field | Required | Rules | Example |
+    |---|---|---|---|
+    | `username` | yes | 3–100 characters | `jane_doe` |
+
+    **200 OK** — the same profile as `GET /auth/me`.
+
+    **409 Conflict** — another account already has this name.
+
+    ```json
+    { "code": "user.username.taken", "message": "Username already taken" }
+    ```
+
+    **422 Unprocessable Entity** — the name contains whitespace (`user.username.whitespace`) or breaks another username rule (`user.username.invalid`).
+
+    **404 Not Found** — the token subject is not a user (`user.not_found`).
+
+    ## PATCH /users/me/email
+
+    `PATCH {{BASE_URL}}/{{BASE_PATH}}/users/me/email`
+
+    Cookie: `accessToken=<jwt>`. The address is stored immediately. There is no confirmation code.
+
+    | Field | Required | Rules | Example |
+    |---|---|---|---|
+    | `email` | yes | email address, at most 100 characters | `jane.doe@example.com` |
+
+    **200 OK** — the same profile as `GET /auth/me`. Sending the address the account already has is also 200 and does not write a change.
+
+    **409 Conflict** — another account already has this address.
+
+    ```json
+    { "code": "user.email.taken", "message": "Email already taken" }
+    ```
+
+    **422 Unprocessable Entity** — `user.email.invalid`.
+
+    **404 Not Found** — `user.not_found`.
+
+    ## PUT /users/me/avatar
+
+    `PUT {{BASE_URL}}/{{BASE_PATH}}/users/me/avatar`
+
+    Cookie: `accessToken=<jwt>`. Body is `multipart/form-data` with one file field, `image`. Any `image/*` type is accepted.
+
+    **200 OK** — the same profile as `GET /auth/me`, with `avatar_key` and `avatar_placeholder` filled in.
+
+    **422 Unprocessable Entity** — the file is empty, is not an image, or cannot be read.
+
+    ```json
+    { "code": "user.avatar.invalid", "message": "Invalid avatar image" }
+    ```
+
+    **404 Not Found** — `user.not_found`.
+
+    ## POST /users/{userId}/follow
+
+    `POST {{BASE_URL}}/{{BASE_PATH}}/users/{{USER_ID}}/follow`
+
+    Cookie: `accessToken=<jwt>`. `{userId}` is the account being followed and must be a UUID v7. The follower is the token subject. There is no body.
+
+    **204 No Content**
+
+    **409 Conflict** — this account already follows that user.
+
+    ```json
+    { "code": "follow.already_exists", "message": "User already follows this account" }
+    ```
+
+    **404 Not Found** — `follow.followee_not_found` or `follow.follower_not_found`.
+
+    **422 Unprocessable Entity** — the caller tried to follow their own account.
+
+    ```json
+    { "code": "follow.self", "message": "User cannot follow themselves" }
+    ```
+
+    ## DELETE /users/{userId}/follow
+
+    `DELETE {{BASE_URL}}/{{BASE_PATH}}/users/{{USER_ID}}/follow`
+
+    Cookie: `accessToken=<jwt>`. `{userId}` is the account to stop following.
+
+    **204 No Content**
+
+    **404 Not Found** — there is no such follow (`follow.not_following`), or one of the accounts is missing (`follow.followee_not_found`, `follow.follower_not_found`).
+
+    **422 Unprocessable Entity** — the id in the token is not a valid user id (`id.invalid`).
   type: text/markdown
 bundled: false
 extensions:

@@ -1,0 +1,26 @@
+info:
+  name: change email
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: http://{{BASE_URL}}/{{BASE_PATH}}/users/me/email
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Cookie
+      value: accessToken=
+  body:
+    type: json
+    data: |-
+      {
+        "email": "john.doe@example.com"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

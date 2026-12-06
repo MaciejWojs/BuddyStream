@@ -12,3 +12,6 @@ variables:
   - name: BASE_PATH
     value: api/v1
     description: 'API base path/version prefix used in all endpoints.'
+  - name: USER_ID
+    value: ''
+    description: 'UUID v7 of another account. Used by follow and unfollow.'

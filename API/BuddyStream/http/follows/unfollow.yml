@@ -1,0 +1,18 @@
+info:
+  name: unfollow
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: http://{{BASE_URL}}/{{BASE_PATH}}/users/{{USER_ID}}/follow
+  headers:
+    - name: Cookie
+      value: accessToken=
+  auth: inherit
+
+settings:
+  encodeUrl: false
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
