@@ -11,6 +11,7 @@ import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle'
 import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { imageObjectKey } from '@/shared/media/encodeImage';
 import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
 
 const PNG = Buffer.from(
@@ -43,13 +44,15 @@ describe('ChangeStreamThumbnail', () => {
       new StreamDescription('Rozmowa')
     );
 
-    const updated = await changeThumbnail.execute(ownerId, stream.id, { bytes: PNG, contentType: 'image/png' });
+    const updated = await changeThumbnail.execute(ownerId, stream.id, PNG);
 
     expect(updated.thumbnailKey?.value.startsWith(`thumbnails/${stream.id.value}/`)).toBe(true);
     expect(updated.thumbnailPlaceholder?.startsWith('data:image/')).toBe(true);
-    const stored = media.get(updated.thumbnailKey?.value ?? '');
-    expect(stored?.contentType).toBe('image/png');
-    expect(stored?.body).toEqual(PNG);
+    const png = media.get(imageObjectKey(updated.thumbnailKey?.value ?? '', 'png'));
+    const webp = media.get(imageObjectKey(updated.thumbnailKey?.value ?? '', 'webp'));
+    expect(png?.[0]).toBe(0x89);
+    expect(webp?.[0]).toBe(0x52);
+    expect(media.size).toBe(2);
     expect((await streams.findById(stream.id))?.thumbnailKey?.value).toBe(updated.thumbnailKey?.value);
     expect((await streams.findById(stream.id))?.thumbnailPlaceholder).toBe(updated.thumbnailPlaceholder);
   });
@@ -65,12 +68,7 @@ describe('ChangeStreamThumbnail', () => {
       new StreamDescription('Rozmowa')
     );
 
-    await expect(
-      changeThumbnail.execute(ownerId, stream.id, {
-        bytes: new TextEncoder().encode('not an image'),
-        contentType: 'image/png'
-      })
-    ).rejects.toEqual(
+    await expect(changeThumbnail.execute(ownerId, stream.id, new TextEncoder().encode('not an image'))).rejects.toEqual(
       expect.objectContaining({ code: 'stream.thumbnail.invalid', message: 'Invalid thumbnail image' })
     );
     expect((await streams.findById(stream.id))?.thumbnailKey).toBeNull();
@@ -80,9 +78,9 @@ describe('ChangeStreamThumbnail', () => {
   it('rejects a missing stream before uploading', async () => {
     const { media, changeThumbnail } = setup();
 
-    await expect(
-      changeThumbnail.execute(new UserId(), new StreamId(), { bytes: PNG, contentType: 'image/png' })
-    ).rejects.toEqual(expect.objectContaining({ code: 'stream.not_found', message: 'Stream not found' }));
+    await expect(changeThumbnail.execute(new UserId(), new StreamId(), PNG)).rejects.toEqual(
+      expect.objectContaining({ code: 'stream.not_found', message: 'Stream not found' })
+    );
     expect(media.size).toBe(0);
   });
 
@@ -96,9 +94,9 @@ describe('ChangeStreamThumbnail', () => {
       new StreamDescription('Rozmowa')
     );
 
-    await expect(
-      changeThumbnail.execute(new UserId(), stream.id, { bytes: PNG, contentType: 'image/png' })
-    ).rejects.toEqual(expect.objectContaining({ code: 'stream.channel.not_found', message: 'Channel not found' }));
+    await expect(changeThumbnail.execute(new UserId(), stream.id, PNG)).rejects.toEqual(
+      expect.objectContaining({ code: 'stream.channel.not_found', message: 'Channel not found' })
+    );
     expect((await streams.findById(stream.id))?.thumbnailKey).toBeNull();
     expect(media.size).toBe(0);
   });

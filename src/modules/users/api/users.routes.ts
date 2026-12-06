@@ -112,10 +112,7 @@ usersRouter.openapi(changeAvatarRoute, async (c) => {
   const { image } = c.req.valid('form');
   try {
     const command = new ChangeAvatar(userRepository(), mediaStorage);
-    const user = await command.execute(new UserId(jwtPayload.sub), {
-      bytes: new Uint8Array(await image.arrayBuffer()),
-      contentType: image.type
-    });
+    const user = await command.execute(new UserId(jwtPayload.sub), image);
     return c.json(toProfile(user), 200);
   } catch (error) {
     const domainError = asClientDomainError(error);

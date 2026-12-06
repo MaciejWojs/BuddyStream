@@ -1,22 +1,43 @@
-import { IMediaStorage, type MediaUpload } from './IMediaStorage';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { type IMediaStorage, type MediaFile } from './IMediaStorage';
 
 export class MediaStorageTest implements IMediaStorage {
-  private readonly objects = new Map<string, MediaUpload>();
+  private readonly opened = new Set<string>();
+
+  private readonly root = join(tmpdir(), `platforma-media-${crypto.randomUUID()}`);
 
   async delete(key: string) {
-    this.objects.delete(key);
+    this.opened.delete(key);
+    rmSync(join(this.root, key), { force: true });
   }
 
   get(key: string) {
-    const media = this.objects.get(key);
-    return media ? { ...media, body: new Uint8Array(media.body) } : null;
+    const path = join(this.root, key);
+    if (!existsSync(path)) {
+      return null;
+    }
+    return new Uint8Array(readFileSync(path));
   }
 
   get size() {
-    return this.objects.size;
+    let count = 0;
+    for (const key of this.opened) {
+      if (existsSync(join(this.root, key))) {
+        count += 1;
+      }
+    }
+    return count;
   }
 
-  async upload(media: MediaUpload) {
-    this.objects.set(media.key, { ...media, body: new Uint8Array(media.body) });
+  async upload(write: (file: (key: string) => MediaFile) => Promise<void>) {
+    await write((key) => {
+      const path = join(this.root, key);
+      mkdirSync(dirname(path), { recursive: true });
+      this.opened.add(key);
+      return Bun.file(path);
+    });
   }
 }

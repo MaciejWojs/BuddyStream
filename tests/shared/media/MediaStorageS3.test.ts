@@ -1,37 +1,42 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { S3File } from 'bun';
+
 import { MediaStorageS3 } from '@/shared/media/MediaStorageS3';
 
-const png = new Uint8Array([1, 2, 3]);
-
 describe('MediaStorageS3', () => {
-  it('writes the bytes and content type under the given key', async () => {
-    const writes: { key: string; body: Uint8Array; type?: string }[] = [];
+  it('opens the key on the bucket client and sets the type from the extension', async () => {
+    const opened: { path: string; type?: string }[] = [];
     const storage = new MediaStorageS3({
       delete: async () => {},
-      write: async (key, body, options) => {
-        writes.push({ key, body, type: options?.type });
-        return body.byteLength;
+      file: (path, options) => {
+        opened.push({ path, type: options?.type });
+        return {} as S3File;
       }
     });
 
-    await storage.upload({ key: 'avatars/user/file', body: png, contentType: 'image/png' });
-    png[0] = 9;
+    await storage.upload(async (file) => {
+      file('avatars/user/file.png');
+      file('avatars/user/file.webp');
+    });
 
-    expect(writes).toEqual([{ key: 'avatars/user/file', body: new Uint8Array([1, 2, 3]), type: 'image/png' }]);
+    expect(opened).toEqual([
+      { path: 'avatars/user/file.png', type: 'image/png' },
+      { path: 'avatars/user/file.webp', type: 'image/webp' }
+    ]);
   });
 
-  it('deletes the object at the given key', async () => {
+  it('deletes the given key', async () => {
     const deleted: string[] = [];
     const storage = new MediaStorageS3({
       delete: async (key) => {
         deleted.push(key);
       },
-      write: async () => 0
+      file: () => ({}) as S3File
     });
 
-    await storage.delete('thumbnails/stream/file');
+    await storage.delete('thumbnails/stream/file.png');
 
-    expect(deleted).toEqual(['thumbnails/stream/file']);
+    expect(deleted).toEqual(['thumbnails/stream/file.png']);
   });
 });

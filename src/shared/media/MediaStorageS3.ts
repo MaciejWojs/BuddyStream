@@ -1,6 +1,6 @@
-import { S3Client, type S3Options } from 'bun';
+import { S3Client, type S3File, type S3Options } from 'bun';
 
-import { IMediaStorage, type MediaUpload } from './IMediaStorage';
+import { type IMediaStorage } from './IMediaStorage';
 
 export type MediaStorageS3Config = {
   accessKeyId: string;
@@ -13,7 +13,7 @@ export type MediaStorageS3Config = {
 
 type MediaBucket = {
   delete(key: string): Promise<void>;
-  write(key: string, body: Uint8Array, options?: { type?: string }): Promise<number>;
+  file(path: string, options?: { type?: string }): S3File;
 };
 
 export class MediaStorageS3 implements IMediaStorage {
@@ -23,9 +23,19 @@ export class MediaStorageS3 implements IMediaStorage {
     await this.bucket.delete(key);
   }
 
-  async upload(media: MediaUpload) {
-    await this.bucket.write(media.key, new Uint8Array(media.body), { type: media.contentType });
+  async upload(write: (file: (key: string) => S3File) => Promise<void>) {
+    await write((key) => this.bucket.file(key, { type: objectType(key) }));
   }
+}
+
+function objectType(key: string) {
+  if (key.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (key.endsWith('.webp')) {
+    return 'image/webp';
+  }
+  return 'application/octet-stream';
 }
 
 export function createMediaStorageS3(config: MediaStorageS3Config) {

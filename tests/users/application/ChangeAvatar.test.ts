@@ -8,6 +8,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { UserDaoTest } from '@/modules/users/infrastructure/dao/User.dao.test';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
+import { imageObjectKey } from '@/shared/media/encodeImage';
 import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
 
 const PNG = Buffer.from(
@@ -40,13 +41,16 @@ describe('ChangeAvatar', () => {
     const user = account();
     await users.save(user);
 
-    const updated = await changeAvatar.execute(user.userId, { bytes: PNG, contentType: 'image/png' });
+    const updated = await changeAvatar.execute(user.userId, PNG);
 
     expect(updated.avatarKey?.startsWith(`avatars/${user.userId.value}/`)).toBe(true);
+    expect(updated.avatarKey?.endsWith('.png')).toBe(false);
     expect(updated.avatarPlaceholder?.startsWith('data:image/')).toBe(true);
-    const stored = media.get(updated.avatarKey ?? '');
-    expect(stored?.contentType).toBe('image/png');
-    expect(stored?.body).toEqual(PNG);
+    const png = media.get(imageObjectKey(updated.avatarKey ?? '', 'png'));
+    const webp = media.get(imageObjectKey(updated.avatarKey ?? '', 'webp'));
+    expect(png?.[0]).toBe(0x89);
+    expect(webp?.[0]).toBe(0x52);
+    expect(media.size).toBe(2);
     expect((await users.findById(user.userId))?.avatarKey).toBe(updated.avatarKey);
     expect((await users.findById(user.userId))?.avatarPlaceholder).toBe(updated.avatarPlaceholder);
   });
@@ -56,9 +60,9 @@ describe('ChangeAvatar', () => {
     const user = account();
     await users.save(user);
 
-    await expect(
-      changeAvatar.execute(user.userId, { bytes: new TextEncoder().encode('not an image'), contentType: 'image/png' })
-    ).rejects.toEqual(expect.objectContaining({ code: 'user.avatar.invalid', message: 'Invalid avatar image' }));
+    await expect(changeAvatar.execute(user.userId, new TextEncoder().encode('not an image'))).rejects.toEqual(
+      expect.objectContaining({ code: 'user.avatar.invalid', message: 'Invalid avatar image' })
+    );
     expect((await users.findById(user.userId))?.avatarKey).toBeNull();
     expect(media.size).toBe(0);
   });
@@ -66,7 +70,7 @@ describe('ChangeAvatar', () => {
   it('rejects a missing user before uploading', async () => {
     const { media, changeAvatar } = setup();
 
-    await expect(changeAvatar.execute(new UserId(), { bytes: PNG, contentType: 'image/png' })).rejects.toEqual(
+    await expect(changeAvatar.execute(new UserId(), PNG)).rejects.toEqual(
       expect.objectContaining({ code: 'user.not_found' })
     );
     expect(media.size).toBe(0);
