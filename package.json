@@ -15,8 +15,8 @@
     "lint:fix": "eslint --fix"
   },
   "dependencies": {
-    "@hono/zod-openapi": "^1.6.3",
-    "@scalar/hono-api-reference": "^0.12.29",
+    "@hono/zod-openapi": "^1.6.4",
+    "@scalar/hono-api-reference": "^0.12.30",
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "^4.13.23",
