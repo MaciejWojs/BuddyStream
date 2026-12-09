@@ -18,6 +18,14 @@ type KeyValueTestState = {
 };
 
 export class KeyValueClientTest implements IKeyValueClient {
+  private readonly channels = new Map<string, Set<KeyValueMessageHandler>>();
+
+  private readonly closeListeners = new Set<() => void>();
+
+  private readonly connectListeners = new Set<() => void>();
+
+  private stopped = false;
+
   constructor(private readonly state: KeyValueTestState) {}
 
   static create(now: () => number = () => Date.now()) {
@@ -38,8 +46,32 @@ export class KeyValueClientTest implements IKeyValueClient {
     return next;
   }
 
+  private attach() {
+    for (const [channel, listeners] of this.channels) {
+      for (const listener of listeners) {
+        this.state.subscriptions.push({ channel, handler: listener, owner: this });
+      }
+    }
+  }
+
   close() {
-    this.state.subscriptions = this.state.subscriptions.filter((subscription) => subscription.owner !== this);
+    this.stopped = true;
+    this.detach();
+    this.channels.clear();
+    for (const listener of this.closeListeners) {
+      listener();
+    }
+  }
+
+  async connect() {
+    if (this.stopped) {
+      return;
+    }
+    this.detach();
+    this.attach();
+    for (const listener of this.connectListeners) {
+      listener();
+    }
   }
 
   async decr(key: string) {
@@ -55,6 +87,17 @@ export class KeyValueClientTest implements IKeyValueClient {
       }
     }
     return removed;
+  }
+
+  private detach() {
+    this.state.subscriptions = this.state.subscriptions.filter((subscription) => subscription.owner !== this);
+  }
+
+  disconnect() {
+    this.detach();
+    for (const listener of this.closeListeners) {
+      listener();
+    }
   }
 
   duplicate() {
@@ -81,6 +124,14 @@ export class KeyValueClientTest implements IKeyValueClient {
     return this.add(key, 1);
   }
 
+  onClose(listener: () => void) {
+    this.closeListeners.add(listener);
+  }
+
+  onConnect(listener: () => void) {
+    this.connectListeners.add(listener);
+  }
+
   async publish(channel: string, message: string) {
     const listeners = this.state.subscriptions.filter((subscription) => subscription.channel === channel);
     for (const subscription of listeners) {
@@ -104,14 +155,18 @@ export class KeyValueClientTest implements IKeyValueClient {
   }
 
   async subscribe(channel: string, listener: KeyValueMessageHandler) {
-    this.state.subscriptions.push({ channel, handler: listener, owner: this });
+    const listeners = this.channels.get(channel) ?? new Set<KeyValueMessageHandler>();
+    listeners.add(listener);
+    this.channels.set(channel, listeners);
+    this.detach();
+    this.attach();
     return this.state.subscriptions.filter((subscription) => subscription.channel === channel).length;
   }
 
   async unsubscribe(channel: string) {
-    this.state.subscriptions = this.state.subscriptions.filter(
-      (subscription) => subscription.owner !== this || subscription.channel !== channel
-    );
+    this.channels.delete(channel);
+    this.detach();
+    this.attach();
   }
 }
 
