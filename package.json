@@ -20,7 +20,7 @@
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "file-type": "^22.3.0",
-    "hono": "^4.13.23",
+    "hono": "^4.13.24",
     "zod": "^4.6.7",
     "zxcvbn": "^4.4.2"
   },
@@ -30,7 +30,7 @@
     "@commitlint/format": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "^1.4.5",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
@@ -39,7 +39,7 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.75.0"
   },
   "lint-staged": {
     "*.{js,ts}": [
