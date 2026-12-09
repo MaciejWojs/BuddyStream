@@ -12,16 +12,8 @@ function repository() {
   return new ChatMessageRepository(new ChatMessageDaoTest());
 }
 
-function message(body = 'Cześć') {
-  return new ChatMessage(
-    new ChatMessageId(),
-    new StreamId(),
-    new UserId(),
-    new ChatMessageBody(body),
-    null,
-    new Date('2026-01-01T00:00:00.000Z'),
-    null
-  );
+function message(body = 'Cześć', streamId = new StreamId(), createdAt = new Date('2026-01-01T00:00:00.000Z')) {
+  return new ChatMessage(new ChatMessageId(), streamId, new UserId(), new ChatMessageBody(body), null, createdAt, null);
 }
 
 describe('ChatMessageRepository', () => {
@@ -56,5 +48,25 @@ describe('ChatMessageRepository', () => {
     const stored = await messages.findById(created.id);
     expect(stored?.deletedAt).toBeInstanceOf(Date);
     expect(stored?.body.value).toBe('Cześć');
+  });
+
+  it('returns the newest live messages of a stream, oldest first', async () => {
+    const messages = repository();
+    const streamId = new StreamId();
+    const first = message('raz', streamId, new Date('2026-01-01T00:00:00.000Z'));
+    const second = message('dwa', streamId, new Date('2026-01-01T00:00:01.000Z'));
+    const removed = message('trzy', streamId, new Date('2026-01-01T00:00:02.000Z'));
+    const other = message('obok', new StreamId(), new Date('2026-01-01T00:00:03.000Z'));
+    await messages.save(first);
+    await messages.save(second);
+    await messages.save(removed);
+    await messages.save(removed.remove());
+    await messages.save(other);
+
+    const recent = await messages.findRecentByStream(streamId, 10);
+    expect(recent.map((row) => row.body.value)).toEqual(['raz', 'dwa']);
+
+    const latest = await messages.findRecentByStream(streamId, 1);
+    expect(latest.map((row) => row.body.value)).toEqual(['dwa']);
   });
 });

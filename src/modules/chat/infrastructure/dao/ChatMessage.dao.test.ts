@@ -23,6 +23,23 @@ export class ChatMessageDaoTest implements IChatMessageDao {
     return this.copy(this.messagesById.get(id));
   }
 
+  async findRecentByStream(streamId: string, limit: number) {
+    return [...this.messagesById.values()]
+      .filter((row) => row.stream_id === streamId && row.deleted_at === null)
+      .sort((left, right) => {
+        const byTime = right.created_at.getTime() - left.created_at.getTime();
+        if (byTime !== 0) {
+          return byTime;
+        }
+        if (left.id === right.id) {
+          return 0;
+        }
+        return left.id < right.id ? 1 : -1;
+      })
+      .slice(0, limit)
+      .map((row) => ({ ...row }));
+  }
+
   private materialize(data: ChatMessageInsert): ChatMessageSelect {
     return {
       id: data.id ?? randomUUIDv7(),

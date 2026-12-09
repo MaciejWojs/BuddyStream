@@ -1,3 +1,4 @@
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
@@ -16,6 +17,11 @@ export class ChatMessageRepository implements IChatMessageRepository {
       return null;
     }
     return ChatMessageMapper.toDomain(row);
+  }
+
+  async findRecentByStream(streamId: StreamId, limit: number) {
+    const rows = await this.chatMessageDao.findRecentByStream(streamId.value, limit);
+    return rows.reverse().map((row) => ChatMessageMapper.toDomain(row));
   }
 
   async save(message: ChatMessage) {
