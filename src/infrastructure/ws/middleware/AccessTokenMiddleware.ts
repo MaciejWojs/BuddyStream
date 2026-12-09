@@ -16,6 +16,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IdError } from '@/shared/domain/errors/IdError';
 import { type IoMiddlewareParams } from '@/shared/types/ws';
 
+import { accessTokenClaimsSchema } from '../accessTokenClaims';
 import { readCookie } from '../readCookie';
 import { BaseMiddleware } from './BaseMiddleware';
 
@@ -46,19 +47,20 @@ export class AccessTokenMiddleware extends BaseMiddleware<IoMiddlewareParams> {
         EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'),
         APP_CONFIG.security.jwt_algorithm
       );
-      if (typeof payload.exp !== 'number' || typeof payload.sid !== 'string') {
+      const claims = accessTokenClaimsSchema.safeParse(payload);
+      if (!claims.success) {
         next(new Error('Unauthorized'));
         return;
       }
-      const userId = new UserId(payload.sub as string).value;
-      const sessionId = new RefreshTokenId(payload.sid).value;
+      const userId = new UserId(claims.data.sub).value;
+      const sessionId = new RefreshTokenId(claims.data.sid).value;
       if (!(await this.sessionActive(sessionId))) {
         next(new Error('Unauthorized'));
         return;
       }
       socket.data.userId = userId;
       socket.data.sessionId = sessionId;
-      socket.data.accessExpiresAt = payload.exp;
+      socket.data.accessExpiresAt = claims.data.exp;
       next();
     } catch (error) {
       if (isRejectedAccessToken(error) || error instanceof IdError || error instanceof URIError) {

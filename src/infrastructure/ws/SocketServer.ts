@@ -8,6 +8,7 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
+import { accessTokenClaimsSchema } from './accessTokenClaims';
 import { AccessTokenMiddleware } from './middleware/AccessTokenMiddleware';
 import { EventValidatorMiddleware } from './middleware/EventValidatorMiddleware';
 
@@ -220,11 +221,12 @@ export class SocketServer<
         EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'),
         APP_CONFIG.security.jwt_algorithm
       );
-      if (typeof payload.sub !== 'string' || typeof payload.exp !== 'number' || typeof payload.sid !== 'string') {
+      const claims = accessTokenClaimsSchema.safeParse(payload);
+      if (!claims.success) {
         return 'invalid';
       }
-      const sessionId = new RefreshTokenId(payload.sid).value;
-      if (new UserId(payload.sub).value !== socket.data.userId || payload.exp * 1000 <= Date.now()) {
+      const sessionId = new RefreshTokenId(claims.data.sid).value;
+      if (new UserId(claims.data.sub).value !== socket.data.userId || claims.data.exp * 1000 <= Date.now()) {
         return 'invalid';
       }
       let active = false;
@@ -242,7 +244,7 @@ export class SocketServer<
         socket.data.sessionId = sessionId;
         this.track(socket);
       }
-      socket.data.accessExpiresAt = payload.exp;
+      socket.data.accessExpiresAt = claims.data.exp;
       this.armExpiry(socket);
       return 'extended';
     } catch {
