@@ -21,23 +21,9 @@ export class EventValidatorMiddleware<Incoming extends Record<string, z.ZodType>
     }
 
     const ack = acknowledgement(packet);
-    if (!Object.hasOwn(this.incoming, eventName)) {
-      ack?.({ code: payloadCode(eventName), message: INVALID_PAYLOAD });
-      return;
-    }
-
-    if (!data || typeof data !== 'object') {
-      ack?.({ code: payloadCode(eventName), message: INVALID_PAYLOAD });
-      return;
-    }
-
-    const schema = this.incoming[eventName as keyof Incoming];
-    if (!schema) {
-      ack?.({ code: payloadCode(eventName), message: INVALID_PAYLOAD });
-      return;
-    }
-    const result = schema.safeParse(data);
-    if (!result.success) {
+    const schema = Object.hasOwn(this.incoming, eventName) ? this.incoming[eventName as keyof Incoming] : undefined;
+    const result = schema?.safeParse(data);
+    if (!result?.success) {
       ack?.({ code: payloadCode(eventName), message: INVALID_PAYLOAD });
       return;
     }
