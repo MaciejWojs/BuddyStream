@@ -17,10 +17,12 @@
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",
     "@scalar/hono-api-reference": "^0.12.30",
+    "@socket.io/bun-engine": "^0.1.2",
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "file-type": "^22.3.0",
     "hono": "^4.13.24",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7",
     "zxcvbn": "^4.4.2"
   },
