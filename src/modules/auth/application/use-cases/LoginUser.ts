@@ -62,7 +62,7 @@ export class LoginUser {
 
     //TODO: Add global role after DAO and Repository are implemented
     const accessToken = await sign(
-      { sub: user.userId.value, exp: Time.toEpochSeconds(accessExpiresAt) },
+      { exp: Time.toEpochSeconds(accessExpiresAt), sid: RT.id.value, sub: user.userId.value },
       ACCESS_TOKEN_SECRET,
       ALGORITHM
     );

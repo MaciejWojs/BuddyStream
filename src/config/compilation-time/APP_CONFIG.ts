@@ -67,6 +67,13 @@ export const APP_CONFIG = defineConfig({
       refresh_tokens: {
         min_secret_length: 32,
         max_secret_length: 128
+      },
+      auth: {
+        extends_per_second: 5
+      },
+      chat: {
+        history_size: 50,
+        messages_per_second: 5
       }
     }
   }

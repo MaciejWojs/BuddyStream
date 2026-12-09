@@ -22,6 +22,13 @@ export const domainLimitsSchema = z.strictObject({
     refresh_tokens: z.strictObject({
       min_secret_length: positiveInt,
       max_secret_length: positiveInt
+    }),
+    auth: z.strictObject({
+      extends_per_second: positiveInt
+    }),
+    chat: z.strictObject({
+      history_size: positiveInt,
+      messages_per_second: positiveInt
     })
   })
 });

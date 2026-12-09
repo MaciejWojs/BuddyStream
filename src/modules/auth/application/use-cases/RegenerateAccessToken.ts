@@ -21,7 +21,11 @@ export class RegenerateAccessToken {
 
     const accessExpiresAt = Time.expiresAt({ minutes: APP_CONFIG.security.access_token_expires_in_minutes });
     const accessToken = await sign(
-      { sub: refreshToken.userId.value, exp: Time.toEpochSeconds(accessExpiresAt) },
+      {
+        exp: Time.toEpochSeconds(accessExpiresAt),
+        sid: refreshToken.id.value,
+        sub: refreshToken.userId.value
+      },
       EnvProvider.getInstance(process.env).get('ACCESS_TOKEN_SECRET'),
       APP_CONFIG.security.jwt_algorithm
     );

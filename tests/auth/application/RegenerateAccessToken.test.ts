@@ -36,7 +36,8 @@ describe('RegenerateAccessToken', () => {
   it('issues an access token for an active refresh token', async () => {
     const { tokens, regenerate } = setup();
     const userId = new UserId();
-    await tokens.save(activeToken(userId));
+    const refreshToken = activeToken(userId);
+    await tokens.save(refreshToken);
 
     const { accessToken, accessExpiresAt } = await regenerate.execute(RefreshTokenHash.create(secret));
     const payload = await verify(
@@ -46,6 +47,7 @@ describe('RegenerateAccessToken', () => {
     );
 
     expect(payload.sub).toBe(userId.value);
+    expect(payload.sid).toBe(refreshToken.id.value);
     expect(payload.exp).toBe(Math.floor(accessExpiresAt.getTime() / 1000));
     expect(await tokens.findByHash(RefreshTokenHash.create(secret))).not.toBeNull();
   });

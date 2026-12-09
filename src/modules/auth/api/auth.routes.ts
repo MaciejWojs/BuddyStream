@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { deleteCookie, setCookie } from 'hono/cookie';
 
 import { db } from '@/infrastructure/db/client';
+import { disconnectSignedInSession } from '@/infrastructure/ws/currentSocketServer';
 import { GetUserInformation } from '@/modules/users/application/GetUserInformation';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
@@ -189,7 +190,8 @@ authRouter.openapi(logoutRoute, async (c) => {
     const refreshTokenDao = new RefreshTokenDao(db);
     const refreshTokenRepository = new RefreshTokenRepository(refreshTokenDao);
     const command = new LogoutUser(refreshTokenRepository);
-    await command.execute(refreshTokenHash);
+    const sessionId = await command.execute(refreshTokenHash);
+    disconnectSignedInSession(sessionId.value);
     return c.json({ message: 'User logged out successfully' as const }, 200);
   } catch (error) {
     const domainError = asClientDomainError(error);
