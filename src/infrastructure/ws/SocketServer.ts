@@ -83,7 +83,7 @@ export class SocketServer<
 
   close(): void {
     this.closed = true;
-    this.io?.close();
+    void this.io?.close();
   }
 
   deliver(room: string, event: string, data: unknown): void {
@@ -102,7 +102,8 @@ export class SocketServer<
     if (!sockets) {
       return;
     }
-    for (const socket of [...sockets]) {
+    const open = [...sockets];
+    for (const socket of open) {
       socket.disconnect(true);
     }
   }
