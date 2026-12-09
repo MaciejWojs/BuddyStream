@@ -8,7 +8,8 @@ export const envSchema = z.compile(
     S3_ENDPOINT: z.url().optional(),
     S3_REGION: z.string().min(1),
     S3_SECRET_ACCESS_KEY: z.string().min(1),
-    S3_SESSION_TOKEN: z.string().min(1).optional()
+    S3_SESSION_TOKEN: z.string().min(1).optional(),
+    VALKEY_URL: z.url().optional()
   })
 );
 
