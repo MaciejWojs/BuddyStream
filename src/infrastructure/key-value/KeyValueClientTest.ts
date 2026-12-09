@@ -116,6 +116,15 @@ export class KeyValueClientTest implements IKeyValueClient {
     return stored;
   }
 
+  async expire(key: string, seconds: number) {
+    const current = this.entry(key);
+    if (!current) {
+      return 0;
+    }
+    current.expiresAt = this.state.now() + seconds * 1000;
+    return 1;
+  }
+
   async get(key: string) {
     return this.entry(key)?.value ?? null;
   }

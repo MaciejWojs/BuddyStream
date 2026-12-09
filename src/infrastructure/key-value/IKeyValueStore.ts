@@ -4,6 +4,7 @@ export interface IKeyValueStore {
   close(): void;
   decrement(key: string): Promise<number>;
   delete(key: string): Promise<void>;
+  expire(key: string, ttlSeconds: number): Promise<void>;
   get(key: string): Promise<string | null>;
   increment(key: string): Promise<number>;
   onReady(listener: () => void): void;

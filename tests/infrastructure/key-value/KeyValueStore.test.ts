@@ -39,6 +39,7 @@ describe('KeyValueStore', () => {
     await expect(client.setIfAbsent('idempotency', 'once', 1.5)).rejects.toThrow(
       'TTL must be a positive whole number of seconds'
     );
+    await expect(client.expire('session', 0)).rejects.toThrow('TTL must be a positive whole number of seconds');
   });
 
   it('deletes one key', async () => {
@@ -57,6 +58,17 @@ describe('KeyValueStore', () => {
     expect(await client.increment('viewers')).toBe(1);
     expect(await client.increment('viewers')).toBe(2);
     expect(await client.decrement('viewers')).toBe(1);
+  });
+
+  it('expires a counted key', async () => {
+    let now = 1_000;
+    const client = store(() => now);
+    await client.increment('viewers');
+    await client.expire('viewers', 2);
+
+    expect(await client.get('viewers')).toBe('1');
+    now = 3_000;
+    expect(await client.get('viewers')).toBeNull();
   });
 
   it('publishes to the subscription connection', async () => {

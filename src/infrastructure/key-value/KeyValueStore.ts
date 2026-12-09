@@ -51,6 +51,10 @@ export class KeyValueStore implements IKeyValueStore {
     }
   }
 
+  async expire(key: string, ttlSeconds: number) {
+    await this.commands.expire(key, wholeSeconds(ttlSeconds));
+  }
+
   get(key: string) {
     return this.commands.get(key);
   }
@@ -94,8 +98,12 @@ export function createKeyValueStore(url: string) {
 }
 
 function seconds(ttlSeconds: number) {
+  return String(wholeSeconds(ttlSeconds));
+}
+
+function wholeSeconds(ttlSeconds: number) {
   if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1) {
     throw new Error('TTL must be a positive whole number of seconds');
   }
-  return String(ttlSeconds);
+  return ttlSeconds;
 }

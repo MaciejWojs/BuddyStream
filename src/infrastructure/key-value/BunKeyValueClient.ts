@@ -79,6 +79,10 @@ export class BunKeyValueClient implements IKeyValueClient {
     });
   }
 
+  expire(key: string, seconds: number) {
+    return this.command(() => this.client.expire(key, seconds));
+  }
+
   get(key: string) {
     return this.command(() => this.client.get(key));
   }
