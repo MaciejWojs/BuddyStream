@@ -1,22 +1,27 @@
+import { z } from 'zod';
+
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 
 export const realtimeChannel = 'backend:realtime';
 
-type RoomMessage = {
-  data: unknown;
-  event: string;
-  kind: 'room';
-  origin: string;
-  room: string;
-};
+const realtimeMessageSchema = z.compile(
+  z.discriminatedUnion('kind', [
+    z.object({
+      data: z.unknown(),
+      event: z.string().min(1),
+      kind: z.literal('room'),
+      origin: z.string().min(1),
+      room: z.string().min(1)
+    }),
+    z.object({
+      kind: z.literal('session-end'),
+      origin: z.string().min(1),
+      sessionId: z.string().min(1)
+    })
+  ])
+);
 
-type SessionEndMessage = {
-  kind: 'session-end';
-  origin: string;
-  sessionId: string;
-};
-
-type RealtimeMessage = RoomMessage | SessionEndMessage;
+type RealtimeMessage = z.infer<typeof realtimeMessageSchema>;
 
 export class RoomBroadcast {
   constructor(
@@ -63,35 +68,8 @@ export class RoomBroadcast {
 
 function parse(raw: string): RealtimeMessage | null {
   try {
-    const value: unknown = JSON.parse(raw);
-    if (typeof value !== 'object' || value === null) {
-      return null;
-    }
-    if (!('origin' in value) || typeof value.origin !== 'string' || value.origin.length === 0) {
-      return null;
-    }
-    if (!('kind' in value) || typeof value.kind !== 'string') {
-      return null;
-    }
-    if (value.kind === 'session-end') {
-      if (!('sessionId' in value) || typeof value.sessionId !== 'string' || value.sessionId.length === 0) {
-        return null;
-      }
-      return { kind: 'session-end', origin: value.origin, sessionId: value.sessionId };
-    }
-    if (value.kind !== 'room') {
-      return null;
-    }
-    if (!('data' in value) || !('event' in value) || !('room' in value)) {
-      return null;
-    }
-    if (typeof value.event !== 'string' || typeof value.room !== 'string') {
-      return null;
-    }
-    if (value.event.length === 0 || value.room.length === 0) {
-      return null;
-    }
-    return { data: value.data, event: value.event, kind: 'room', origin: value.origin, room: value.room };
+    const result = realtimeMessageSchema.safeParse(JSON.parse(raw));
+    return result.success ? result.data : null;
   } catch {
     return null;
   }
