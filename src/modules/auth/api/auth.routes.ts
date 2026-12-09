@@ -14,6 +14,7 @@ import { ENV } from '@/shared/types/HonoENV';
 
 import { LoginUser } from '../application/use-cases/LoginUser';
 import { LogoutUser } from '../application/use-cases/LogoutUser';
+import { RegenerateAccessToken } from '../application/use-cases/RegenerateAccessToken';
 import { RegisterUser } from '../application/use-cases/RegisterUser';
 import { RefreshTokenHash } from '../domain/value-objects/RefreshTokenHash';
 import { RefreshTokenDao } from '../infrastructure/dao/RefreshToken.dao';
@@ -21,6 +22,7 @@ import { RefreshTokenRepository } from '../infrastructure/repository/RefreshToke
 import { loginRoute } from './openapi/login';
 import { logoutRoute } from './openapi/logout';
 import { meRoute } from './openapi/me';
+import { refreshRoute } from './openapi/refresh';
 import { registerRoute } from './openapi/register';
 
 const authRouter = new OpenAPIHono<ENV>();
@@ -118,6 +120,40 @@ authRouter.openapi(loginRoute, async (c) => {
     return c.json(
       {
         message: 'User logged in successfully'
+      },
+      200
+    );
+  } catch (error) {
+    const domainError = asClientDomainError(error);
+    if (domainError?.status === 401) {
+      return c.json(domainError.body, 401);
+    }
+    if (domainError?.status === 422) {
+      return c.json(domainError.body, 422);
+    }
+    console.error(error);
+    return c.json({ message: 'Internal Server Error' as const }, 500);
+  }
+});
+
+authRouter.openapi(refreshRoute, async (c) => {
+  const { refreshToken } = c.req.valid('cookie');
+  try {
+    const refreshTokenDao = new RefreshTokenDao(db);
+    const refreshTokenRepository = new RefreshTokenRepository(refreshTokenDao);
+    const command = new RegenerateAccessToken(refreshTokenRepository);
+    const { accessToken, accessExpiresAt } = await command.execute(RefreshTokenHash.create(refreshToken));
+    setCookie(c, 'accessToken', accessToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+      expires: accessExpiresAt,
+      path: '/'
+    });
+    return c.json(
+      {
+        message: 'Access token refreshed successfully',
+        accessToken
       },
       200
     );
