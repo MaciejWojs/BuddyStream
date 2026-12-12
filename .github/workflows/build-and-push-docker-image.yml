@@ -59,6 +59,7 @@ jobs:
         run: |
           TAG=${GITHUB_REF_NAME#v}
           echo "image_url=ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:$TAG" | tr [:upper:] [:lower:] >> $GITHUB_OUTPUT
+
   make-pr-locally:
     runs-on: ubuntu-latest
     needs: push
@@ -67,6 +68,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
+
       - name: Create branch
         run: |
           BRANCH="image-bump-backend-${GITHUB_RUN_ID}"
@@ -88,6 +90,7 @@ jobs:
           VERSION: ${{ needs.push.outputs.image_url }}
         run: |
           yq eval -i '.services.backend.image = strenv(VERSION)' docker-compose.yaml
+
       - name: Commit and push changes
         run: |
           git add .
@@ -104,3 +107,58 @@ jobs:
             --head "$BRANCH" \
             --title "chore: bump backend image to ${{ needs.push.outputs.image_url }}" \
             --body "Automated backend image bump from ${{ github.repository }} run $GITHUB_RUN_ID"
+
+  make-pr:
+    if: ${{ success() && secrets.IAC_REPO_PAT != '' }}
+    runs-on: ubuntu-latest
+    needs: push
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: MaciejWojs/BuddyStream-IAC
+          ref: main
+          token: ${{ secrets.IAC_REPO_PAT }}
+
+      - name: Create branch
+        run: |
+          BRANCH="image-bump-backend-${GITHUB_RUN_ID}"
+          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
+          git switch -c "$BRANCH"
+
+      - name: Set up Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Install yq (YAML processor)
+        run: |
+          sudo snap install yq
+
+      - name: Update image version in manifests
+        shell: bash
+        env:
+          VERSION: ${{ needs.push.outputs.image_url }}
+        run: |
+          export TAG="${VERSION##*:}"
+          yq eval-all -i '(. | select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "backend") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/backend.yaml
+          yq eval-all -i '(. | select(.kind == "Job") | .spec.template.spec.containers[] | select(.name == "atlas") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/jobs/migrate.yaml
+
+      - name: Commit and push changes
+        env:
+          IMAGE_URL: ${{ needs.push.outputs.image_url }}
+        run: |
+          git add .
+          git commit -m "chore: Update backend image to $IMAGE_URL"
+          git push origin "$BRANCH"
+
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.IAC_REPO_PAT }}
+          IMAGE_URL: ${{ needs.push.outputs.image_url }}
+        run: |
+          gh pr create \
+            --repo MaciejWojs/BuddyStream-IAC \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: bump backend image to $IMAGE_URL" \
+            --body "Automated backend image bump from $GITHUB_REPOSITORY run $GITHUB_RUN_ID"
