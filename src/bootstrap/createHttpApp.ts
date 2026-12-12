@@ -6,6 +6,7 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import authRouter from '@/modules/auth/api/auth.routes';
 import channelsRouter from '@/modules/channels/api/channels.routes';
 import followsRouter from '@/modules/follows/api/follows.routes';
+import streamsRouter, { channelStreamsRouter } from '@/modules/streams/api/streams.routes';
 import usersRouter from '@/modules/users/api/users.routes';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { ENV } from '@/shared/types/HonoENV';
@@ -54,6 +55,8 @@ export function createHttpApp() {
 
   app.route('/auth', authRouter);
   app.route('/channels', channelsRouter);
+  app.route('/channels', channelStreamsRouter);
+  app.route('/streams', streamsRouter);
   app.route('/users', usersRouter);
   app.route('/users', followsRouter);
 
