@@ -106,9 +106,9 @@ export class AuthorizationSeed {
   }
 
   async execute() {
-    await this.createGlobal('user', 'platform_user', 'Konto platformy. Z tą rolą użytkownik nadaje.');
-    await this.createGlobal('admin', 'platform_admin', 'Administrator platformy.');
-    await this.createStreamer('moderator', 'moderator', 'Moderator kanału.');
+    await this.createGlobal('user', 'platform_user', 'Platform account. The user broadcasts with this role.');
+    await this.createGlobal('admin', 'platform_admin', 'Platform administrator.');
+    await this.createStreamer('moderator', 'moderator', 'Channel moderator.');
 
     const broadcastStart = await this.ensurePermission('broadcast.start');
     const chatDelete = await this.ensurePermission('chat.delete');
