@@ -9,7 +9,7 @@ const MIN_CODE_LENGTH = APP_CONFIG.domain.limits.permissions.min_code_length;
 const PERMISSION_CODE_SCHEMA = z.compile(
   z
     .string()
-    .regex(/^[a-zA-Z_-]+$/)
+    .regex(/^[a-zA-Z_.-]+$/)
     .min(MIN_CODE_LENGTH)
     .max(MAX_CODE_LENGTH)
 );
@@ -19,7 +19,7 @@ export class PermissionCode {
 
   constructor(code: string) {
     const newCode = code.trim();
-    const letters = newCode.replaceAll(/[_-]/g, '');
+    const letters = newCode.replaceAll(/[_.-]/g, '');
     if (letters.length === 0) {
       throw new AuthorizationError('permission.code.invalid');
     }
