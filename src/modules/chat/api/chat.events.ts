@@ -41,10 +41,44 @@ export const chatErrorEventSchema = z.compile(
   })
 );
 
+export const chatJoinAckSchema = z.compile(
+  z.union([
+    z.object({
+      messages: z.array(chatMessageEventSchema),
+      streamId: uuidSchema
+    }),
+    chatErrorEventSchema
+  ])
+);
+
+export const chatLeaveAckSchema = z.compile(
+  z.union([
+    z.object({
+      streamId: uuidSchema
+    }),
+    chatErrorEventSchema
+  ])
+);
+
+export const chatSendAckSchema = z.compile(
+  z.union([
+    z.object({
+      id: uuidSchema
+    }),
+    chatErrorEventSchema
+  ])
+);
+
 export const chatIncomingEvents = {
   'chat:join': chatJoinEventSchema,
   'chat:leave': chatLeaveEventSchema,
   'chat:send': chatSendEventSchema
+} as const satisfies Record<string, z.ZodType>;
+
+export const chatAckEvents = {
+  'chat:join': chatJoinAckSchema,
+  'chat:leave': chatLeaveAckSchema,
+  'chat:send': chatSendAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatOutgoingEvents = {
