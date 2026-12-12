@@ -1,5 +1,5 @@
 import { getCookie } from 'hono/cookie';
-import { createMiddleware } from 'hono/factory';
+import { defineMiddleware } from 'hono/handler';
 import { verify } from 'hono/jwt';
 import {
   JwtAlgorithmMismatch,
@@ -27,7 +27,7 @@ const isRejectedAccessToken = (error: unknown): boolean =>
   error instanceof JwtTokenIssuedAt ||
   error instanceof JwtTokenSignatureMismatched;
 
-export const injectJwtPayload = createMiddleware<ENV>(async (c, next) => {
+export const injectJwtPayload = defineMiddleware<ENV>(async (c, next) => {
   const accessToken = getCookie(c, APP_CONFIG.http.accessTokenCookie.name);
 
   if (!accessToken) {
