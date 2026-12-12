@@ -91,9 +91,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Install yq (YAML processor)
-        run: |
-          sudo snap install yq
+      - uses: jdx/mise-action@v5
 
       - name: Update image version in docker-compose.yaml
         shell: bash
@@ -141,9 +139,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: Install yq (YAML processor)
-        run: |
-          sudo snap install yq
+      - uses: jdx/mise-action@v5
 
       - name: Update image version in manifests
         shell: bash
