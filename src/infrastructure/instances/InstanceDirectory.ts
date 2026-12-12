@@ -44,7 +44,7 @@ export class InstanceDirectory {
   }
 
   list() {
-    return [...this.ids].sort();
+    return [...this.ids].sort((a, b) => a.localeCompare(b));
   }
 
   private async receive(raw: string) {
