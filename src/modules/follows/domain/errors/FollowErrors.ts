@@ -18,7 +18,7 @@ const followErrorCatalog = {
     message: 'User is not following this account'
   },
   'follow.self': {
-    kind: 'invariant',
+    kind: 'validation',
     message: 'User cannot follow themselves'
   }
 } as const satisfies Record<string, DomainErrorSpec>;

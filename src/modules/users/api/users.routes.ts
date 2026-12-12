@@ -6,7 +6,6 @@ import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
-import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
@@ -35,24 +34,9 @@ export function createUsersRouter(useCases: UseCaseFactory) {
       }
 
       const { username } = c.req.valid('json');
-      try {
-        const command = useCases.users.changeUsername();
-        const user = await command.execute(new UserId(jwtPayload.sub), new Username(username));
-        return c.json(toProfile(user), 200);
-      } catch (error) {
-        const domainError = asClientDomainError(error);
-        if (domainError?.status === 404) {
-          return c.json(domainError.body, 404);
-        }
-        if (domainError?.status === 409) {
-          return c.json(domainError.body, 409);
-        }
-        if (domainError?.status === 422) {
-          return c.json(domainError.body, 422);
-        }
-        console.error(error);
-        return c.json({ message: 'Internal Server Error' as const }, 500);
-      }
+      const command = useCases.users.changeUsername();
+      const user = await command.execute(new UserId(jwtPayload.sub), new Username(username));
+      return c.json(toProfile(user), 200);
     })
     .openapi(changeEmailRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
@@ -61,24 +45,9 @@ export function createUsersRouter(useCases: UseCaseFactory) {
       }
 
       const { email } = c.req.valid('json');
-      try {
-        const command = useCases.users.changeEmail();
-        const user = await command.execute(new UserId(jwtPayload.sub), new Email(email));
-        return c.json(toProfile(user), 200);
-      } catch (error) {
-        const domainError = asClientDomainError(error);
-        if (domainError?.status === 404) {
-          return c.json(domainError.body, 404);
-        }
-        if (domainError?.status === 409) {
-          return c.json(domainError.body, 409);
-        }
-        if (domainError?.status === 422) {
-          return c.json(domainError.body, 422);
-        }
-        console.error(error);
-        return c.json({ message: 'Internal Server Error' as const }, 500);
-      }
+      const command = useCases.users.changeEmail();
+      const user = await command.execute(new UserId(jwtPayload.sub), new Email(email));
+      return c.json(toProfile(user), 200);
     })
     .openapi(changeAvatarRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
@@ -87,21 +56,9 @@ export function createUsersRouter(useCases: UseCaseFactory) {
       }
 
       const { image } = c.req.valid('form');
-      try {
-        const command = useCases.users.changeAvatar();
-        const user = await command.execute(new UserId(jwtPayload.sub), image);
-        return c.json(toProfile(user), 200);
-      } catch (error) {
-        const domainError = asClientDomainError(error);
-        if (domainError?.status === 404) {
-          return c.json(domainError.body, 404);
-        }
-        if (domainError?.status === 422) {
-          return c.json(domainError.body, 422);
-        }
-        console.error(error);
-        return c.json({ message: 'Internal Server Error' as const }, 500);
-      }
+      const command = useCases.users.changeAvatar();
+      const user = await command.execute(new UserId(jwtPayload.sub), image);
+      return c.json(toProfile(user), 200);
     });
 
   return usersRouter;

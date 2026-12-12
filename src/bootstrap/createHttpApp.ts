@@ -11,6 +11,7 @@ import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
+import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
@@ -24,6 +25,12 @@ export function createHttpApp(repositories: IRepositoryFactory) {
     if (error instanceof HTTPException) {
       return c.json({ cause: error.cause, message: error.message }, error.status);
     }
+
+    const domainError = asClientDomainError(error);
+    if (domainError) {
+      return c.json(domainError.body, domainError.status);
+    }
+
     console.error(error);
     return c.json({ message: 'Internal Server Error' }, 500);
   });
