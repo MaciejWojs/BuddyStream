@@ -15,12 +15,23 @@ jobs:
     runs-on: ubuntu-latest
     needs: verify
     outputs:
+      iac_token_present: ${{ steps.iac_token.outputs.present }}
       image_url: ${{ steps.set_var.outputs.image_url }}
     permissions:
       contents: read
       packages: write
 
     steps:
+      - id: iac_token
+        env:
+          IAC_REPO_PAT: ${{ secrets.IAC_REPO_PAT }}
+        run: |
+          if [ -n "$IAC_REPO_PAT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
@@ -109,7 +120,7 @@ jobs:
             --body "Automated backend image bump from ${{ github.repository }} run $GITHUB_RUN_ID"
 
   make-pr:
-    if: ${{ success() && secrets.IAC_REPO_PAT != '' }}
+    if: ${{ needs.push.result == 'success' && needs.push.outputs.iac_token_present == 'true' }}
     runs-on: ubuntu-latest
     needs: push
     steps:
