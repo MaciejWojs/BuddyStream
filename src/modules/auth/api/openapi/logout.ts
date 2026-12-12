@@ -7,6 +7,9 @@ import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/a
 import { refreshTokenCookieSchema } from '../schemas/auth.requests.schema';
 import { logoutPayloadSchema } from '../schemas/auth.responses.schema';
 
+const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
+const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
+
 export const logoutRoute = createRoute({
   method: 'post',
   path: '/logout',
@@ -25,13 +28,13 @@ export const logoutRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: `Clears the ${APP_CONFIG.http.accessTokenCookie.name} and ${APP_CONFIG.http.refreshTokenCookie.name} cookies`,
+          description: `Clears the ${accessTokenCookieName} and ${refreshTokenCookieName} cookies`,
           schema: {
             type: 'object',
-            required: [APP_CONFIG.http.accessTokenCookie.name, APP_CONFIG.http.refreshTokenCookie.name],
+            required: [accessTokenCookieName, refreshTokenCookieName],
             properties: {
-              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' },
-              [APP_CONFIG.http.refreshTokenCookie.name]: { type: 'string' }
+              [accessTokenCookieName]: { type: 'string' },
+              [refreshTokenCookieName]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -39,10 +42,10 @@ export const logoutRoute = createRoute({
           examples: {
             cleared: {
               dataValue: {
-                [APP_CONFIG.http.accessTokenCookie.name]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax',
-                [APP_CONFIG.http.refreshTokenCookie.name]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'
+                [accessTokenCookieName]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax',
+                [refreshTokenCookieName]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'
               },
-              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax\n${APP_CONFIG.http.refreshTokenCookie.name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
+              serializedValue: `${accessTokenCookieName}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax\n${refreshTokenCookieName}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
             }
           }
         }

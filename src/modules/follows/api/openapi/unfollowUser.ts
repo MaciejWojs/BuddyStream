@@ -8,6 +8,8 @@ import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/o
 
 import { followParamsSchema } from '../schemas/follows.requests.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const unfollowUserRoute = createRoute({
   method: 'delete',
   path: '/{userId}/follow',
@@ -15,7 +17,7 @@ export const unfollowUserRoute = createRoute({
   summary: 'Unfollow user',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {

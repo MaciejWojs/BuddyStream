@@ -7,6 +7,8 @@ import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/a
 import { refreshTokenCookieSchema } from '../schemas/auth.requests.schema';
 import { refreshPayloadSchema } from '../schemas/auth.responses.schema';
 
+const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
+
 export const refreshRoute = createRoute({
   method: 'post',
   path: '/refresh',
@@ -25,12 +27,12 @@ export const refreshRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: `Replaces the ${APP_CONFIG.http.accessTokenCookie.name} cookie`,
+          description: `Replaces the ${accessTokenCookieName} cookie`,
           schema: {
             type: 'object',
-            required: [APP_CONFIG.http.accessTokenCookie.name],
+            required: [accessTokenCookieName],
             properties: {
-              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' }
+              [accessTokenCookieName]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -38,9 +40,9 @@ export const refreshRoute = createRoute({
           examples: {
             token: {
               dataValue: {
-                [APP_CONFIG.http.accessTokenCookie.name]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/'
+                [accessTokenCookieName]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/'
               },
-              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/`
+              serializedValue: `${accessTokenCookieName}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/`
             }
           }
         }

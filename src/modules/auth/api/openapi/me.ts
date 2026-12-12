@@ -8,6 +8,8 @@ import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/o
 import { accessTokenCookieSchema } from '../schemas/auth.requests.schema';
 import { mePayloadSchema } from '../schemas/auth.responses.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const meRoute = createRoute({
   method: 'get',
   path: '/me',
@@ -15,7 +17,7 @@ export const meRoute = createRoute({
   summary: 'Get authenticated user info',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {

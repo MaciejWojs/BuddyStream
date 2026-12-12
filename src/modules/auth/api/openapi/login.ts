@@ -7,6 +7,9 @@ import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/a
 import { loginBodySchema } from '../schemas/auth.requests.schema';
 import { loginPayloadSchema } from '../schemas/auth.responses.schema';
 
+const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
+const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
+
 export const loginRoute = createRoute({
   method: 'post',
   path: '/login',
@@ -32,13 +35,13 @@ export const loginRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: `Authentication cookies: ${APP_CONFIG.http.accessTokenCookie.name} and ${APP_CONFIG.http.refreshTokenCookie.name}`,
+          description: `Authentication cookies: ${accessTokenCookieName} and ${refreshTokenCookieName}`,
           schema: {
             type: 'object',
-            required: [APP_CONFIG.http.accessTokenCookie.name, APP_CONFIG.http.refreshTokenCookie.name],
+            required: [accessTokenCookieName, refreshTokenCookieName],
             properties: {
-              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' },
-              [APP_CONFIG.http.refreshTokenCookie.name]: { type: 'string' }
+              [accessTokenCookieName]: { type: 'string' },
+              [refreshTokenCookieName]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -46,10 +49,10 @@ export const loginRoute = createRoute({
           examples: {
             tokens: {
               dataValue: {
-                [APP_CONFIG.http.accessTokenCookie.name]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/',
-                [APP_CONFIG.http.refreshTokenCookie.name]: '<token>; HttpOnly; Secure; SameSite=Lax; Path=/'
+                [accessTokenCookieName]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/',
+                [refreshTokenCookieName]: '<token>; HttpOnly; Secure; SameSite=Lax; Path=/'
               },
-              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/\n${APP_CONFIG.http.refreshTokenCookie.name}=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`
+              serializedValue: `${accessTokenCookieName}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/\n${refreshTokenCookieName}=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`
             }
           }
         }

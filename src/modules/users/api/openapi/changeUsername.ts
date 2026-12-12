@@ -13,6 +13,8 @@ import {
 
 import { changeUsernameBodySchema } from '../schemas/users.requests.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const changeUsernameRoute = createRoute({
   method: 'patch',
   path: '/me/username',
@@ -20,7 +22,7 @@ export const changeUsernameRoute = createRoute({
   summary: 'Change username',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {

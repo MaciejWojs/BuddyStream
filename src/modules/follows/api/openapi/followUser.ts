@@ -12,6 +12,8 @@ import {
 
 import { followParamsSchema } from '../schemas/follows.requests.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const followUserRoute = createRoute({
   method: 'post',
   path: '/{userId}/follow',
@@ -19,7 +21,7 @@ export const followUserRoute = createRoute({
   summary: 'Follow user',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {

@@ -4,6 +4,9 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 
 import { emailSchema, jwtSchema, passwordSchema, usernameSchema } from './auth.shared.shema';
 
+const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
+const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
+
 export const registerBodySchema = z.compile(
   z.object({
     username: usernameSchema,
@@ -21,7 +24,7 @@ export const loginBodySchema = z.compile(
 
 export const refreshTokenCookieSchema = z.compile(
   z.object({
-    [APP_CONFIG.http.refreshTokenCookie.name]: z.hash('sha256').openapi({
+    [refreshTokenCookieName]: z.hash('sha256').openapi({
       description: 'Refresh token for the user'
     })
   })
@@ -29,7 +32,7 @@ export const refreshTokenCookieSchema = z.compile(
 
 export const accessTokenCookieSchema = z.compile(
   z.object({
-    [APP_CONFIG.http.accessTokenCookie.name]: jwtSchema.openapi({
+    [accessTokenCookieName]: jwtSchema.openapi({
       description: APP_CONFIG.http.accessTokenCookie.description
     })
   })

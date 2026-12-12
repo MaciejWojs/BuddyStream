@@ -9,6 +9,8 @@ import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/o
 
 import { changeAvatarBodySchema } from '../schemas/users.requests.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const changeAvatarRoute = createRoute({
   method: 'put',
   path: '/me/avatar',
@@ -16,7 +18,7 @@ export const changeAvatarRoute = createRoute({
   summary: 'Change avatar',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {

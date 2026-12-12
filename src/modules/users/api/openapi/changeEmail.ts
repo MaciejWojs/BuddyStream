@@ -13,6 +13,8 @@ import {
 
 import { changeEmailBodySchema } from '../schemas/users.requests.schema';
 
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
 export const changeEmailRoute = createRoute({
   method: 'patch',
   path: '/me/email',
@@ -20,7 +22,7 @@ export const changeEmailRoute = createRoute({
   summary: 'Change email',
   security: [
     {
-      [APP_CONFIG.http.accessTokenCookie.scheme]: []
+      [accessTokenCookieScheme]: []
     }
   ],
   request: {
