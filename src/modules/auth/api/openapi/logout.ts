@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
@@ -24,13 +25,13 @@ export const logoutRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: 'Clears the accessToken and refreshToken cookies',
+          description: `Clears the ${APP_CONFIG.http.accessTokenCookie.name} and ${APP_CONFIG.http.refreshTokenCookie.name} cookies`,
           schema: {
             type: 'object',
-            required: ['accessToken', 'refreshToken'],
+            required: [APP_CONFIG.http.accessTokenCookie.name, APP_CONFIG.http.refreshTokenCookie.name],
             properties: {
-              accessToken: { type: 'string' },
-              refreshToken: { type: 'string' }
+              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' },
+              [APP_CONFIG.http.refreshTokenCookie.name]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -38,11 +39,10 @@ export const logoutRoute = createRoute({
           examples: {
             cleared: {
               dataValue: {
-                accessToken: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax',
-                refreshToken: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'
+                [APP_CONFIG.http.accessTokenCookie.name]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax',
+                [APP_CONFIG.http.refreshTokenCookie.name]: '; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'
               },
-              serializedValue:
-                'accessToken=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax\nrefreshToken=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'
+              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax\n${APP_CONFIG.http.refreshTokenCookie.name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`
             }
           }
         }

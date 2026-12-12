@@ -9,6 +9,19 @@ export const APP_CONFIG = defineConfig({
     appVersion: appVersion,
     appDescription: 'Buddy Stream Backend for video streaming platform'
   },
+  http: {
+    basePath: '/api/v1',
+    accessTokenCookie: {
+      scheme: 'AccessTokenCookie',
+      name: 'accessToken',
+      description: 'JWT access token sent as an HttpOnly cookie'
+    },
+    refreshTokenCookie: {
+      scheme: 'RefreshTokenCookie',
+      name: 'refreshToken',
+      description: 'Refresh token for refreshing the access token'
+    }
+  },
   security: {
     hash_algorithm: 'argon2id',
     jwt_algorithm: 'HS256',

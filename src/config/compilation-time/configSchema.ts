@@ -4,11 +4,13 @@ import { z } from 'zod';
 import { coreSchema } from './partial/core';
 import { databaseLimitsSchema } from './partial/database-limits';
 import { domainLimitsSchema } from './partial/domain-limits';
+import { httpSchema } from './partial/http';
 import { securitySchema } from './partial/security';
 
 export const configSchema = z
   .strictObject({
     core: coreSchema,
+    http: httpSchema,
     security: securitySchema,
     database: z.strictObject({
       limits: databaseLimitsSchema
@@ -89,6 +91,27 @@ export const configSchema = z
         code: 'custom',
         message: 'max token hash length cannot be shorter than a SHA-256 hex digest',
         path: ['database', 'limits', 'max_token_hash_length']
+      });
+    }
+    if (config.http.basePath.length > 1 && config.http.basePath.endsWith('/')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'base path cannot end with a slash',
+        path: ['http', 'basePath']
+      });
+    }
+    if (config.http.accessTokenCookie.scheme === config.http.refreshTokenCookie.scheme) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'access and refresh token security schemes must have different names',
+        path: ['http', 'refreshTokenCookie', 'scheme']
+      });
+    }
+    if (config.http.accessTokenCookie.name === config.http.refreshTokenCookie.name) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'access and refresh token cookies must have different names',
+        path: ['http', 'refreshTokenCookie', 'name']
       });
     }
   });

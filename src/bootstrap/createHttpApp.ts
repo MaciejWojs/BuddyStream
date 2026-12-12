@@ -10,7 +10,8 @@ import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { ENV } from '@/shared/types/HonoENV';
 
 export function createHttpApp() {
-  const app = new OpenAPIHono<ENV>().basePath('/api/v1');
+  const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
+  const app = new OpenAPIHono<ENV>().basePath(basePath);
 
   app.use('*', injectJwtPayload);
 
@@ -18,18 +19,18 @@ export function createHttpApp() {
     return c.text('Hello Hono!');
   });
 
-  app.openAPIRegistry.registerComponent('securitySchemes', 'AccessTokenCookie', {
+  app.openAPIRegistry.registerComponent('securitySchemes', accessTokenCookie.scheme, {
     type: 'apiKey',
     in: 'cookie',
-    name: 'accessToken',
-    description: 'JWT access token sent as an HttpOnly cookie'
+    name: accessTokenCookie.name,
+    description: accessTokenCookie.description
   });
 
-  app.openAPIRegistry.registerComponent('securitySchemes', 'RefreshTokenCookie', {
+  app.openAPIRegistry.registerComponent('securitySchemes', refreshTokenCookie.scheme, {
     type: 'apiKey',
     in: 'cookie',
-    name: 'refreshToken',
-    description: 'Refresh token for refreshing the access token'
+    name: refreshTokenCookie.name,
+    description: refreshTokenCookie.description
   });
 
   app.doc31('/docs', (_c) => ({
@@ -43,7 +44,7 @@ export function createHttpApp() {
   app.get(
     '/docs/scalar',
     Scalar({
-      url: '/api/v1/docs',
+      url: `${basePath}/docs`,
       layout: 'classic',
       defaultOpenAllTags: true,
       theme: 'bluePlanet'

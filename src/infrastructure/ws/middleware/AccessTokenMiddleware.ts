@@ -37,7 +37,7 @@ export class AccessTokenMiddleware extends BaseMiddleware<IoMiddlewareParams> {
   private async authorize(...args: IoMiddlewareParams): Promise<void> {
     const [socket, next] = args;
     try {
-      const accessToken = readCookie(socket.handshake.headers.cookie, 'accessToken');
+      const accessToken = readCookie(socket.handshake.headers.cookie, APP_CONFIG.http.accessTokenCookie.name);
       if (!accessToken) {
         next(new Error('Unauthorized'));
         return;

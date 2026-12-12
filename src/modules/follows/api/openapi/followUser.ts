@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.requests.schema';
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
@@ -18,7 +19,7 @@ export const followUserRoute = createRoute({
   summary: 'Follow user',
   security: [
     {
-      AccessTokenCookie: []
+      [APP_CONFIG.http.accessTokenCookie.scheme]: []
     }
   ],
   request: {

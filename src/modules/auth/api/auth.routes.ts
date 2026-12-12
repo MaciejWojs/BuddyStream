@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { deleteCookie, setCookie } from 'hono/cookie';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { db } from '@/infrastructure/db/client';
 import { disconnectSignedInSession } from '@/infrastructure/ws/currentSocketServer';
 import { GetUserInformation } from '@/modules/users/application/GetUserInformation';
@@ -25,6 +26,9 @@ import { logoutRoute } from './openapi/logout';
 import { meRoute } from './openapi/me';
 import { refreshRoute } from './openapi/refresh';
 import { registerRoute } from './openapi/register';
+
+const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
+const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
 
 const authRouter = new OpenAPIHono<ENV>();
 
@@ -104,14 +108,14 @@ authRouter.openapi(loginRoute, async (c) => {
       new Email(email),
       password
     );
-    setCookie(c, 'refreshToken', refreshToken, {
+    setCookie(c, refreshTokenCookieName, refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: 'Lax',
       expires: refreshExpiresAt,
       path: '/'
     });
-    setCookie(c, 'accessToken', accessToken, {
+    setCookie(c, accessTokenCookieName, accessToken, {
       httpOnly: true,
       secure: true,
       sameSite: 'Lax',
@@ -144,7 +148,7 @@ authRouter.openapi(refreshRoute, async (c) => {
     const refreshTokenRepository = new RefreshTokenRepository(refreshTokenDao);
     const command = new RegenerateAccessToken(refreshTokenRepository);
     const { accessToken, accessExpiresAt } = await command.execute(RefreshTokenHash.create(refreshToken));
-    setCookie(c, 'accessToken', accessToken, {
+    setCookie(c, accessTokenCookieName, accessToken, {
       httpOnly: true,
       secure: true,
       sameSite: 'Lax',
@@ -173,13 +177,13 @@ authRouter.openapi(refreshRoute, async (c) => {
 
 authRouter.openapi(logoutRoute, async (c) => {
   const { refreshToken } = c.req.valid('cookie');
-  deleteCookie(c, 'refreshToken', {
+  deleteCookie(c, refreshTokenCookieName, {
     httpOnly: true,
     secure: true,
     sameSite: 'Lax',
     path: '/'
   });
-  deleteCookie(c, 'accessToken', {
+  deleteCookie(c, accessTokenCookieName, {
     httpOnly: true,
     secure: true,
     sameSite: 'Lax',

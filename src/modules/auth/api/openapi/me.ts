@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
@@ -14,7 +15,7 @@ export const meRoute = createRoute({
   summary: 'Get authenticated user info',
   security: [
     {
-      AccessTokenCookie: []
+      [APP_CONFIG.http.accessTokenCookie.scheme]: []
     }
   ],
   request: {

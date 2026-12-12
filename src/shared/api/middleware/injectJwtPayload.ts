@@ -28,7 +28,7 @@ const isRejectedAccessToken = (error: unknown): boolean =>
   error instanceof JwtTokenSignatureMismatched;
 
 export const injectJwtPayload = createMiddleware<ENV>(async (c, next) => {
-  const accessToken = getCookie(c, 'accessToken');
+  const accessToken = getCookie(c, APP_CONFIG.http.accessTokenCookie.name);
 
   if (!accessToken) {
     c.set('jwt-payload', undefined);

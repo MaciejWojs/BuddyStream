@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.requests.schema';
 import { mePayloadSchema } from '@/modules/auth/api/schemas/auth.responses.schema';
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
@@ -19,7 +20,7 @@ export const changeUsernameRoute = createRoute({
   summary: 'Change username',
   security: [
     {
-      AccessTokenCookie: []
+      [APP_CONFIG.http.accessTokenCookie.scheme]: []
     }
   ],
   request: {

@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
@@ -31,13 +32,13 @@ export const loginRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: 'Authentication cookies: accessToken and refreshToken',
+          description: `Authentication cookies: ${APP_CONFIG.http.accessTokenCookie.name} and ${APP_CONFIG.http.refreshTokenCookie.name}`,
           schema: {
             type: 'object',
-            required: ['accessToken', 'refreshToken'],
+            required: [APP_CONFIG.http.accessTokenCookie.name, APP_CONFIG.http.refreshTokenCookie.name],
             properties: {
-              accessToken: { type: 'string' },
-              refreshToken: { type: 'string' }
+              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' },
+              [APP_CONFIG.http.refreshTokenCookie.name]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -45,11 +46,10 @@ export const loginRoute = createRoute({
           examples: {
             tokens: {
               dataValue: {
-                accessToken: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/',
-                refreshToken: '<token>; HttpOnly; Secure; SameSite=Lax; Path=/'
+                [APP_CONFIG.http.accessTokenCookie.name]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/',
+                [APP_CONFIG.http.refreshTokenCookie.name]: '<token>; HttpOnly; Secure; SameSite=Lax; Path=/'
               },
-              serializedValue:
-                'accessToken=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/\nrefreshToken=<token>; HttpOnly; Secure; SameSite=Lax; Path=/'
+              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/\n${APP_CONFIG.http.refreshTokenCookie.name}=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`
             }
           }
         }

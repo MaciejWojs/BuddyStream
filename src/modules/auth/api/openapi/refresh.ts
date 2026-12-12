@@ -1,5 +1,6 @@
 import { createRoute } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
@@ -24,12 +25,12 @@ export const refreshRoute = createRoute({
       },
       headers: {
         'Set-Cookie': {
-          description: 'Replaces the accessToken cookie',
+          description: `Replaces the ${APP_CONFIG.http.accessTokenCookie.name} cookie`,
           schema: {
             type: 'object',
-            required: ['accessToken'],
+            required: [APP_CONFIG.http.accessTokenCookie.name],
             properties: {
-              accessToken: { type: 'string' }
+              [APP_CONFIG.http.accessTokenCookie.name]: { type: 'string' }
             }
           },
           style: 'simple',
@@ -37,9 +38,9 @@ export const refreshRoute = createRoute({
           examples: {
             token: {
               dataValue: {
-                accessToken: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/'
+                [APP_CONFIG.http.accessTokenCookie.name]: '<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/'
               },
-              serializedValue: 'accessToken=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/'
+              serializedValue: `${APP_CONFIG.http.accessTokenCookie.name}=<jwt>; HttpOnly; Secure; SameSite=Lax; Path=/`
             }
           }
         }

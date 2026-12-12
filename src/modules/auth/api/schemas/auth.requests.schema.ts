@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+
 import { emailSchema, jwtSchema, passwordSchema, usernameSchema } from './auth.shared.shema';
 
 export const registerBodySchema = z.compile(
@@ -19,7 +21,7 @@ export const loginBodySchema = z.compile(
 
 export const refreshTokenCookieSchema = z.compile(
   z.object({
-    refreshToken: z.hash('sha256').openapi({
+    [APP_CONFIG.http.refreshTokenCookie.name]: z.hash('sha256').openapi({
       description: 'Refresh token for the user'
     })
   })
@@ -27,8 +29,8 @@ export const refreshTokenCookieSchema = z.compile(
 
 export const accessTokenCookieSchema = z.compile(
   z.object({
-    accessToken: jwtSchema.openapi({
-      description: 'JWT access token sent as an HttpOnly cookie'
+    [APP_CONFIG.http.accessTokenCookie.name]: jwtSchema.openapi({
+      description: APP_CONFIG.http.accessTokenCookie.description
     })
   })
 );
