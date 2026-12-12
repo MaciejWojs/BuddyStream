@@ -1,9 +1,9 @@
 import { GlobalRole } from '../../domain/entities/GlobalRole';
 import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
-import { GlobalRoleRepository } from '../../infrastructure/repository/GlobalRole.repository';
+import { IGlobalRoleRepository } from '../../domain/repositories/IGlobalRole.repository';
 
 export class CreateGlobalRole {
-  constructor(private readonly globalRoleRepository: GlobalRoleRepository) {}
+  constructor(private readonly globalRoleRepository: IGlobalRoleRepository) {}
 
   async execute(globalRole: GlobalRole) {
     const existingGlobalRole = await this.globalRoleRepository.findByName(globalRole.name.value);

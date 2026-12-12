@@ -4,10 +4,10 @@ import { StreamerRole } from '../../domain/entities/StreamerRole';
 import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
 import { IStreamerRoleRepository } from '../../domain/repositories/IStreamerRole.repository';
 import { StreamerRoleId } from '../../domain/value-objects/roles/StreamerRoleId';
-import { StreamerRoleDao } from '../dao/StreamerRole.dao';
+import { type IStreamerRoleDao } from '../dao/IStreamerRole.dao';
 
 export class StreamerRoleRepository implements IStreamerRoleRepository {
-  constructor(private readonly streamerRoleDao: StreamerRoleDao) {}
+  constructor(private readonly streamerRoleDao: IStreamerRoleDao) {}
 
   async delete(id: StreamerRoleId) {
     await this.streamerRoleDao.delete(id.value);
