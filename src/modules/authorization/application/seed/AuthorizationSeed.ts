@@ -1,5 +1,15 @@
+import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+
 import { GlobalRole } from '../../domain/entities/GlobalRole';
+import { Permission } from '../../domain/entities/Permission';
 import { StreamerRole } from '../../domain/entities/StreamerRole';
+import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
+import { type IGlobalRoleRepository } from '../../domain/repositories/IGlobalRole.repository';
+import { type IPermissionRepository } from '../../domain/repositories/IPermission.repository';
+import { type IStreamerRoleRepository } from '../../domain/repositories/IStreamerRole.repository';
+import { PermissionCode } from '../../domain/value-objects/permissions/PermissionCode';
+import { PermissionDescription } from '../../domain/value-objects/permissions/PermissionDescription';
+import { PermissionId } from '../../domain/value-objects/permissions/PermissionId';
 import { GlobalRoleId } from '../../domain/value-objects/roles/GlobalRoleId';
 import { RoleCode } from '../../domain/value-objects/roles/shared/RoleCode';
 import { RoleDescription } from '../../domain/value-objects/roles/shared/RoleDescription';
@@ -7,12 +17,41 @@ import { RoleName } from '../../domain/value-objects/roles/shared/RoleName';
 import { StreamerRoleId } from '../../domain/value-objects/roles/StreamerRoleId';
 import { CreateGlobalRole } from '../use-cases/CreateGlobalRole';
 import { CreateStreamerRole } from '../use-cases/CreateStreamerRole';
+import { GrantGlobalRolePermission } from '../use-cases/GrantGlobalRolePermission';
+import { GrantStreamerRolePermission } from '../use-cases/GrantStreamerRolePermission';
 
 export class AuthorizationSeed {
-  constructor(
-    private readonly createGlobalRole: CreateGlobalRole,
-    private readonly createStreamerRole: CreateStreamerRole
-  ) {}
+  private readonly createGlobalRole: CreateGlobalRole;
+
+  private readonly createStreamerRole: CreateStreamerRole;
+
+  private readonly globalRoles: IGlobalRoleRepository;
+
+  private readonly grantGlobalRolePermission: GrantGlobalRolePermission;
+
+  private readonly grantStreamerRolePermission: GrantStreamerRolePermission;
+
+  private readonly permissions: IPermissionRepository;
+
+  private readonly streamerRoles: IStreamerRoleRepository;
+
+  constructor(repositories: IRepositoryFactory) {
+    this.createGlobalRole = new CreateGlobalRole(repositories.globalRoleRepository());
+    this.createStreamerRole = new CreateStreamerRole(repositories.streamerRoleRepository());
+    this.globalRoles = repositories.globalRoleRepository();
+    this.grantGlobalRolePermission = new GrantGlobalRolePermission(
+      repositories.globalRolePermissionRepository(),
+      repositories.globalRoleRepository(),
+      repositories.permissionRepository()
+    );
+    this.grantStreamerRolePermission = new GrantStreamerRolePermission(
+      repositories.permissionRepository(),
+      repositories.streamerRolePermissionRepository(),
+      repositories.streamerRoleRepository()
+    );
+    this.permissions = repositories.permissionRepository();
+    this.streamerRoles = repositories.streamerRoleRepository();
+  }
 
   private async createGlobal(name: string, code: string, description: string) {
     try {
@@ -48,10 +87,66 @@ export class AuthorizationSeed {
     }
   }
 
+  private async ensurePermission(code: string) {
+    const permissionCode = new PermissionCode(code);
+    const existing = await this.permissions.findByCode(permissionCode);
+    if (existing) {
+      return existing;
+    }
+
+    const created = new Permission(
+      new PermissionId(),
+      permissionCode,
+      new PermissionDescription(null),
+      new Date(),
+      null
+    );
+    await this.permissions.save(created);
+    return created;
+  }
+
   async execute() {
     await this.createGlobal('user', 'platform_user', 'Konto platformy. Z tą rolą użytkownik nadaje.');
     await this.createGlobal('admin', 'platform_admin', 'Administrator platformy.');
     await this.createStreamer('moderator', 'moderator', 'Moderator kanału.');
+
+    const broadcastStart = await this.ensurePermission('broadcast.start');
+    const chatDelete = await this.ensurePermission('chat.delete');
+    const chatRestore = await this.ensurePermission('chat.restore');
+    const userManage = await this.ensurePermission('user.manage');
+
+    await this.grantGlobal('user', broadcastStart);
+    await this.grantGlobal('admin', chatDelete);
+    await this.grantGlobal('admin', chatRestore);
+    await this.grantGlobal('admin', userManage);
+    await this.grantStreamer('moderator', chatDelete);
+    await this.grantStreamer('moderator', chatRestore);
+  }
+
+  private async grantGlobal(roleName: string, permission: Permission) {
+    const role = await this.globalRoles.findByName(roleName);
+    if (!role) {
+      throw new AuthorizationError('role.global.not_found');
+    }
+
+    try {
+      await this.grantGlobalRolePermission.execute(role.id, permission.id);
+    } catch (error) {
+      this.ignoreExisting(error, 'Permission already granted to role');
+    }
+  }
+
+  private async grantStreamer(roleName: string, permission: Permission) {
+    const role = await this.streamerRoles.findByName(roleName);
+    if (!role) {
+      throw new AuthorizationError('role.streamer.not_found');
+    }
+
+    try {
+      await this.grantStreamerRolePermission.execute(role.id, permission.id);
+    } catch (error) {
+      this.ignoreExisting(error, 'Permission already granted to role');
+    }
   }
 
   private ignoreExisting(error: unknown, alreadyExistsMessage: string) {
