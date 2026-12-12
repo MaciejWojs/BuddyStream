@@ -1,6 +1,6 @@
-import type { z } from 'zod';
+import type { ZodType } from 'zod';
 
-type SocketEventSchemas = Record<string, z.ZodType>;
+type SocketEventSchemas = Record<string, ZodType>;
 
 export type SocketEventMap = {
   ack?: SocketEventSchemas;
