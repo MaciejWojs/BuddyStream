@@ -21,6 +21,10 @@ export class PermissionDaoTest implements IPermissionDao {
     return { ...row };
   }
 
+  async findByCode(code: string) {
+    return this.copy(this.byCode.get(code));
+  }
+
   async findById(id: string) {
     return this.copy(this.byId.get(id));
   }

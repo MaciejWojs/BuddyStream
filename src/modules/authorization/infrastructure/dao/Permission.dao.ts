@@ -18,6 +18,11 @@ export class PermissionDao implements IPermissionDao {
     return permission;
   }
 
+  async findByCode(code: string) {
+    const [permission] = await this.db.select().from(permissions).where(eq(permissions.code, code));
+    return permission ?? null;
+  }
+
   async findById(id: string) {
     const [permission] = await this.db.select().from(permissions).where(eq(permissions.id, id));
     return permission ?? null;
