@@ -1,0 +1,24 @@
+---
+description: Commit messages in this workspace are written in English
+alwaysApply: true
+---
+
+# Commit messages in English
+
+Every git commit in this workspace is in English: subject, body, and footers. This covers backend, frontend, iac, and the thesis repository.
+
+Use [Conventional Commits](https://www.conventionalcommits.org/). `type` and `scope` stay in English. The description is an imperative sentence without a trailing period.
+
+```
+feat(streams): add live streaming and thumbnail updates
+
+Store the thumbnail next to the stream so the channel page can render it
+without a second request.
+```
+
+```
+# bad — Polish description
+feat(streams): dodaj transmisję i zmianę miniatury
+```
+
+Do not generate a Polish commit message for these repositories. Write English even when a Polish commit skill would otherwise apply. Switch to Polish only when the current user message explicitly asks for a Polish commit message.
