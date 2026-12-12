@@ -205,3 +205,97 @@ describe('chat:join', () => {
     expect(opened.rooms.has(streamRoom(streamId))).toBe(false);
   });
 });
+
+describe('message:edit', () => {
+  const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
+  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
+  const updatedAt = new Date('2026-12-12T12:00:00.000Z');
+
+  function editSocket() {
+    const opened = openSocket();
+    opened.socket.data.userId = userId;
+    const calls: { body: string; messageId: string; streamId: string; userId: string }[] = [];
+    const broadcasts: Record<string, unknown>[] = [];
+    const handlers = new Map<
+      string,
+      (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
+    >();
+    const errors: Record<string, unknown>[] = [];
+    const deps = {
+      admission: { allow: async () => true },
+      editChatMessage: {
+        async execute(
+          id: { value: string },
+          body: { value: string },
+          editor: { value: string },
+          stream: { value: string }
+        ) {
+          calls.push({ body: body.value, messageId: id.value, streamId: stream.value, userId: editor.value });
+          return {
+            message: {
+              body,
+              id,
+              streamId: stream,
+              updatedAt
+            }
+          };
+        }
+      }
+    } as unknown as ChatSocketDeps;
+    const server = {
+      emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
+        errors.push(payload);
+      },
+      emitToOthers(_socket: Socket, _room: string, _event: 'message:edit', payload: Record<string, unknown>) {
+        broadcasts.push(payload);
+        return true;
+      },
+      hasSession() {
+        return true;
+      },
+      isClosed() {
+        return false;
+      },
+      on(
+        _socket: Socket,
+        event: string,
+        handler: (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
+      ) {
+        handlers.set(event, handler);
+      }
+    } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
+    registerChatSocket(opened.socket, server, deps);
+    return { broadcasts, calls, errors, handlers, rooms: opened.rooms };
+  }
+
+  test('refuses an edit until the socket has joined the stream', () => {
+    const { calls, errors, handlers } = editSocket();
+    const replies: Record<string, unknown>[] = [];
+    const handler = handlers.get('message:edit');
+    handler?.({ body: 'Druga', messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    expect(replies[0]).toEqual({ code: 'chat.room.not_joined', message: 'Join the stream before sending' });
+    expect(errors[0]).toEqual(replies[0]);
+    expect(calls).toEqual([]);
+  });
+
+  test('acknowledges the new body and broadcasts it to the room', async () => {
+    const { broadcasts, calls, handlers, rooms } = editSocket();
+    rooms.add(streamRoom(streamId));
+    const replies: Record<string, unknown>[] = [];
+    const handler = handlers.get('message:edit');
+    handler?.({ body: 'Druga', messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    await until(() => replies.length === 1);
+    expect(calls).toEqual([{ body: 'Druga', messageId, streamId, userId }]);
+    expect(replies[0]).toEqual({
+      body: 'Druga',
+      id: messageId,
+      streamId,
+      updatedAt: updatedAt.toISOString()
+    });
+    expect(broadcasts[0]).toEqual(replies[0]);
+  });
+});

@@ -39,10 +39,11 @@ function acknowledgement(packet: ReadonlyArray<unknown>): ((payload: Record<stri
 }
 
 function payloadCode(eventName: string): string {
-  if (eventName.startsWith('chat:')) {
+  const scope = eventName.slice(0, eventName.indexOf(':'));
+  if (scope === 'chat' || scope === 'message') {
     return 'chat.payload.invalid';
   }
-  if (eventName.startsWith('auth:')) {
+  if (scope === 'auth') {
     return 'auth.payload.invalid';
   }
   return 'socket.payload.invalid';

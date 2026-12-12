@@ -46,6 +46,15 @@ describe('EditChatMessage', () => {
     expect((await edits.findById(edited.edit.id))?.previousBody.value).toBe('Pierwsza');
   });
 
+  it('rejects a message from another stream before saving', async () => {
+    const { messages, editChatMessage, sent } = await liveMessage();
+
+    await expect(
+      editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), new UserId(), new StreamId())
+    ).rejects.toEqual(expect.objectContaining({ code: 'chat.message.not_found', message: 'Chat message not found' }));
+    expect((await messages.findById(sent.id))?.body.value).toBe('Pierwsza');
+  });
+
   it('rejects a missing message', async () => {
     const { editChatMessage } = appTest();
 

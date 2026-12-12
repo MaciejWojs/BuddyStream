@@ -57,6 +57,12 @@ describe('EventValidatorMiddleware', () => {
     expect(acked).toEqual([{ code: 'auth.payload.invalid', message: 'Invalid payload' }]);
   });
 
+  test('rejects an edit payload with the chat code', () => {
+    const { acked, continued } = validate('message:edit', { streamId });
+    expect(continued).toBe(false);
+    expect(acked).toEqual([{ code: 'chat.payload.invalid', message: 'Invalid payload' }]);
+  });
+
   test('rejects a name outside chat and auth', () => {
     const { acked, continued } = validate('nope', {});
     expect(continued).toBe(false);

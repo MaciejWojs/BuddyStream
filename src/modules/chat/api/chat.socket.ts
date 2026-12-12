@@ -5,11 +5,13 @@ import { type IStreamRepository } from '@/modules/streams/domain/repositories/IS
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
+import { EditChatMessage } from '../application/usecases/EditChatMessage';
 import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 import { ChatError } from '../domain/errors/ChatErrors';
 import { ChatMessageBody } from '../domain/value-objects/ChatMessageBody';
+import { ChatMessageId } from '../domain/value-objects/ChatMessageId';
 import { chatIncomingEvents, chatOutgoingEvents } from './chat.events';
 import { type ChatAdmission } from './chatAdmission';
 import { chatClientError } from './chatClientError';
@@ -22,6 +24,7 @@ const SESSION_EXPIRED = { code: 'auth.access_token.expired', message: 'Unauthori
 
 export type ChatSocketDeps = {
   admission: ChatAdmission;
+  editChatMessage: EditChatMessage;
   listRecentChatMessages: ListRecentChatMessages;
   sendChatMessage: SendChatMessage;
   streams: IStreamRepository;
@@ -83,6 +86,18 @@ function wireMessage(message: ChatMessage) {
     createdAt: message.createdAt.toISOString(),
     id: message.id.value,
     streamId: message.streamId.value
+  };
+}
+
+function wireEdit(message: ChatMessage) {
+  if (!message.updatedAt) {
+    throw new Error('Edited chat message is missing updatedAt');
+  }
+  return {
+    body: message.body.value,
+    id: message.id.value,
+    streamId: message.streamId.value,
+    updatedAt: message.updatedAt.toISOString()
   };
 }
 
@@ -210,6 +225,44 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
         }
       } catch (error) {
         console.error('chat broadcast dropped', message.id.value, error);
+      }
+    })();
+  });
+
+  sockets.on(socket, 'message:edit', (data, ack) => {
+    void (async () => {
+      if (refuse(sockets, socket, ack)) {
+        return;
+      }
+      if (!socket.rooms.has(streamRoom(data.streamId))) {
+        reply(sockets, socket, ack, NOT_JOINED);
+        return;
+      }
+      if (!(await admit(ack))) {
+        return;
+      }
+      let message: ChatMessage;
+      try {
+        const edited = await deps.editChatMessage.execute(
+          new ChatMessageId(data.messageId),
+          new ChatMessageBody(data.body),
+          new UserId(socket.data.userId),
+          new StreamId(data.streamId)
+        );
+        message = edited.message;
+      } catch (error) {
+        fail(sockets, socket, ack, error);
+        return;
+      }
+      const payload = wireEdit(message);
+      ack?.(payload);
+      try {
+        const delivered = sockets.emitToOthers(socket, streamRoom(message.streamId.value), 'message:edit', payload);
+        if (!delivered) {
+          console.error('chat edit broadcast dropped', message.id.value);
+        }
+      } catch (error) {
+        console.error('chat edit broadcast dropped', message.id.value, error);
       }
     })();
   });

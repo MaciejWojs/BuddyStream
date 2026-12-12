@@ -1,4 +1,5 @@
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
@@ -20,10 +21,11 @@ export class EditChatMessage {
   async execute(
     messageId: ChatMessageId,
     nextBody: ChatMessageBody,
-    editedBy: UserId
+    editedBy: UserId,
+    streamId?: StreamId
   ): Promise<{ message: ChatMessage; edit: ChatMessageEdit }> {
     const message = await this.chatMessageRepository.findById(messageId);
-    if (!message) {
+    if (!message || (streamId && message.streamId.value !== streamId.value)) {
       throw new ChatError('chat.message.not_found');
     }
 
