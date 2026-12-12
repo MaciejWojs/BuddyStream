@@ -1,0 +1,60 @@
+import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
+import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
+import { StreamerRoleRepository } from '@/modules/authorization/infrastructure/repository/StreamerRole.repository';
+import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
+import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
+import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
+import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
+import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
+import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
+import { type IMediaStorage } from '@/shared/media/IMediaStorage';
+
+import { type IDbDaoFactory } from './IDbDaoFactory';
+import { type IRepositoryFactory } from './IRepositoryFactory';
+
+export class RepositoryFactory implements IRepositoryFactory {
+  constructor(
+    private readonly dao: IDbDaoFactory,
+    private readonly media: IMediaStorage
+  ) {}
+
+  channelRepository() {
+    return new ChannelRepository(this.dao.channelDao());
+  }
+
+  chatMessageEditRepository() {
+    return new ChatMessageEditRepository(this.dao.chatMessageEditDao());
+  }
+
+  chatMessageRepository() {
+    return new ChatMessageRepository(this.dao.chatMessageDao());
+  }
+
+  followRepository() {
+    return new FollowRepository(this.dao.followDao());
+  }
+
+  globalRoleRepository() {
+    return new GlobalRoleRepository(this.dao.globalRoleDao());
+  }
+
+  mediaStorage() {
+    return this.media;
+  }
+
+  refreshTokenRepository() {
+    return new RefreshTokenRepository(this.dao.refreshTokenDao());
+  }
+
+  streamerRoleRepository() {
+    return new StreamerRoleRepository(this.dao.streamerRoleDao());
+  }
+
+  streamRepository() {
+    return new StreamRepository(this.dao.streamDao());
+  }
+
+  userRepository() {
+    return new UserRepository(this.dao.userDao());
+  }
+}
