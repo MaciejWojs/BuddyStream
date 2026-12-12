@@ -9,6 +9,8 @@ export function createAppTest() {
   const useCases = new UseCaseFactory(repositories);
 
   return {
+    assignGlobalRole: useCases.authorization.assignGlobalRole(),
+    assignStreamerRole: useCases.authorization.assignStreamerRole(),
     changeAvatar: useCases.users.changeAvatar(),
     changeEmail: useCases.users.changeEmail(),
     changeThumbnail: useCases.streams.changeStreamThumbnail(),
@@ -24,7 +26,9 @@ export function createAppTest() {
     media,
     messages: repositories.chatMessageRepository(),
     regenerate: useCases.auth.regenerateAccessToken(),
+    revokeGlobalRole: useCases.authorization.revokeGlobalRole(),
     revokeGlobalRolePermission: useCases.authorization.revokeGlobalRolePermission(),
+    revokeStreamerRole: useCases.authorization.revokeStreamerRole(),
     revokeStreamerRolePermission: useCases.authorization.revokeStreamerRolePermission(),
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),

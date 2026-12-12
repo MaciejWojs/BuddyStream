@@ -1,9 +1,11 @@
 import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
 import { GlobalRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao.test';
 import { GlobalRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao.test';
+import { GlobalUserRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalUserRole.dao.test';
 import { PermissionDaoTest } from '@/modules/authorization/infrastructure/dao/Permission.dao.test';
 import { StreamerRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao.test';
 import { StreamerRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRolePermission.dao.test';
+import { StreamerUserRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerUserRole.dao.test';
 import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageEditDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessageEdit.dao.test';
@@ -26,6 +28,8 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
 
   private globalRoles: GlobalRoleDaoTest | undefined;
 
+  private globalUserRoles: GlobalUserRoleDaoTest | undefined;
+
   private permissions: PermissionDaoTest | undefined;
 
   private refreshTokens: RefreshTokenDaoTest | undefined;
@@ -33,6 +37,8 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   private streamerRolePermissions: StreamerRolePermissionDaoTest | undefined;
 
   private streamerRoles: StreamerRoleDaoTest | undefined;
+
+  private streamerUserRoles: StreamerUserRoleDaoTest | undefined;
 
   private streams: StreamDaoTest | undefined;
 
@@ -68,6 +74,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
     return this.globalRolePermissions;
   }
 
+  globalUserRoleDao() {
+    this.globalUserRoles ??= new GlobalUserRoleDaoTest();
+    return this.globalUserRoles;
+  }
+
   permissionDao() {
     this.permissions ??= new PermissionDaoTest();
     return this.permissions;
@@ -91,6 +102,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   streamerRolePermissionDao() {
     this.streamerRolePermissions ??= new StreamerRolePermissionDaoTest();
     return this.streamerRolePermissions;
+  }
+
+  streamerUserRoleDao() {
+    this.streamerUserRoles ??= new StreamerUserRoleDaoTest();
+    return this.streamerUserRoles;
   }
 
   userDao() {

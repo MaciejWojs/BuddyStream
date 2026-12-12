@@ -13,6 +13,22 @@ const authorizationErrorCatalog = {
     kind: 'not_found',
     message: 'Permission not found'
   },
+  'role.assignment.already_exists': {
+    kind: 'conflict',
+    message: 'Role already assigned'
+  },
+  'role.assignment.not_found': {
+    kind: 'not_found',
+    message: 'Role assignment not found'
+  },
+  'role.assignment.streamer_not_found': {
+    kind: 'not_found',
+    message: 'Streamer not found'
+  },
+  'role.assignment.user_not_found': {
+    kind: 'not_found',
+    message: 'User not found'
+  },
   'role.code.invalid': {
     kind: 'validation',
     message: 'Invalid role code'
@@ -48,6 +64,10 @@ const authorizationErrorCatalog = {
   'role.streamer.not_found': {
     kind: 'not_found',
     message: 'Streamer role not found'
+  },
+  'role.streamer.self': {
+    kind: 'invariant',
+    message: 'Streamer cannot receive their own role'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 
