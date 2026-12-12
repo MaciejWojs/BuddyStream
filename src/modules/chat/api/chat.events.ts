@@ -88,22 +88,42 @@ export const chatSendAckSchema = z.compile(
 
 export const chatEditAckSchema = z.compile(z.union([chatEditResultSchema, chatErrorEventSchema]));
 
+export const chatDeleteEventSchema = z.compile(
+  z.object({
+    messageId: uuidSchema,
+    streamId: uuidSchema
+  })
+);
+
+export const chatDeleteResultSchema = z.compile(
+  z.object({
+    deletedAt: z.iso.datetime(),
+    id: uuidSchema,
+    streamId: uuidSchema
+  })
+);
+
+export const chatDeleteAckSchema = z.compile(z.union([chatDeleteResultSchema, chatErrorEventSchema]));
+
 export const chatIncomingEvents = {
   'chat:join': chatJoinEventSchema,
   'chat:leave': chatLeaveEventSchema,
   'chat:send': chatSendEventSchema,
-  'chat:edit': chatEditEventSchema
+  'chat:edit': chatEditEventSchema,
+  'chat:delete': chatDeleteEventSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatAckEvents = {
   'chat:join': chatJoinAckSchema,
   'chat:leave': chatLeaveAckSchema,
   'chat:send': chatSendAckSchema,
-  'chat:edit': chatEditAckSchema
+  'chat:edit': chatEditAckSchema,
+  'chat:delete': chatDeleteAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatOutgoingEvents = {
   'chat:error': chatErrorEventSchema,
   'chat:message': chatMessageEventSchema,
-  'chat:edit': chatEditResultSchema
+  'chat:edit': chatEditResultSchema,
+  'chat:delete': chatDeleteResultSchema
 } as const satisfies Record<string, z.ZodType>;

@@ -7,6 +7,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { EditChatMessage } from '../application/usecases/EditChatMessage';
 import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
+import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 import { ChatError } from '../domain/errors/ChatErrors';
@@ -26,6 +27,7 @@ export type ChatSocketDeps = {
   admission: ChatAdmission;
   editChatMessage: EditChatMessage;
   listRecentChatMessages: ListRecentChatMessages;
+  removeChatMessage: RemoveChatMessage;
   sendChatMessage: SendChatMessage;
   streams: IStreamRepository;
 };
@@ -98,6 +100,17 @@ function wireEdit(message: ChatMessage) {
     id: message.id.value,
     streamId: message.streamId.value,
     updatedAt: message.updatedAt.toISOString()
+  };
+}
+
+function wireDelete(message: ChatMessage) {
+  if (!message.deletedAt) {
+    throw new Error('Deleted chat message is missing deletedAt');
+  }
+  return {
+    deletedAt: message.deletedAt.toISOString(),
+    id: message.id.value,
+    streamId: message.streamId.value
   };
 }
 
@@ -263,6 +276,50 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
         }
       } catch (error) {
         console.error('chat edit broadcast dropped', message.id.value, error);
+      }
+    })();
+  });
+
+  sockets.on(socket, 'chat:delete', (data, ack) => {
+    void (async () => {
+      if (refuse(sockets, socket, ack)) {
+        return;
+      }
+      if (!socket.rooms.has(streamRoom(data.streamId))) {
+        reply(sockets, socket, ack, NOT_JOINED);
+        return;
+      }
+      if (!(await admit(ack))) {
+        return;
+      }
+      let removed: Awaited<ReturnType<RemoveChatMessage['execute']>>;
+      try {
+        removed = await deps.removeChatMessage.execute(
+          new ChatMessageId(data.messageId),
+          new UserId(socket.data.userId),
+          new StreamId(data.streamId)
+        );
+      } catch (error) {
+        fail(sockets, socket, ack, error);
+        return;
+      }
+      const payload = wireDelete(removed.message);
+      ack?.(payload);
+      if (!removed.changed) {
+        return;
+      }
+      try {
+        const delivered = sockets.emitToOthers(
+          socket,
+          streamRoom(removed.message.streamId.value),
+          'chat:delete',
+          payload
+        );
+        if (!delivered) {
+          console.error('chat delete broadcast dropped', removed.message.id.value);
+        }
+      } catch (error) {
+        console.error('chat delete broadcast dropped', removed.message.id.value, error);
       }
     })();
   });

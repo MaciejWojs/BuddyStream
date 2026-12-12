@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { chatClientError } from '@/modules/chat/api/chatClientError';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 
@@ -22,6 +23,11 @@ describe('chatClientError', () => {
   test('surfaces an edit by someone other than the author', () => {
     const error = new ChatError('chat.message.not_author');
     expect(chatClientError(error)).toEqual({ code: 'chat.message.not_author', message: error.message });
+  });
+
+  test('surfaces a denied chat deletion', () => {
+    const error = new AuthorizationError('permission.denied');
+    expect(chatClientError(error)).toEqual({ code: 'permission.denied', message: 'Permission denied' });
   });
 
   test('hides an unexpected error', () => {

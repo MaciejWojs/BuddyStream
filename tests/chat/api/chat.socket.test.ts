@@ -3,8 +3,10 @@ import { describe, expect, spyOn, test } from 'bun:test';
 import type { Socket } from 'socket.io';
 
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
+import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket, streamRoom } from '@/modules/chat/api/chat.socket';
+import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 
 const streamId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2910';
 const SUPERSEDED = { code: 'chat.join.superseded', message: 'Join was replaced' };
@@ -297,5 +299,153 @@ describe('chat:edit', () => {
       updatedAt: updatedAt.toISOString()
     });
     expect(broadcasts[0]).toEqual(replies[0]);
+  });
+});
+
+describe('chat:delete', () => {
+  const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
+  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
+  const deletedAt = new Date('2026-12-12T12:00:00.000Z');
+
+  function deleteSocket(
+    execute: () => Promise<{
+      changed: boolean;
+      message: { deletedAt: Date; id: { value: string }; streamId: { value: string } };
+    }>
+  ) {
+    const opened = openSocket();
+    opened.socket.data.userId = userId;
+    const calls: { messageId: string; streamId: string; userId: string }[] = [];
+    const broadcasts: Record<string, unknown>[] = [];
+    const handlers = new Map<
+      string,
+      (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
+    >();
+    const errors: Record<string, unknown>[] = [];
+    const deps = {
+      admission: { allow: async () => true },
+      removeChatMessage: {
+        async execute(id: { value: string }, actor: { value: string }, stream: { value: string }) {
+          calls.push({ messageId: id.value, streamId: stream.value, userId: actor.value });
+          return execute();
+        }
+      }
+    } as unknown as ChatSocketDeps;
+    const server = {
+      emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
+        errors.push(payload);
+      },
+      emitToOthers(_socket: Socket, _room: string, _event: 'chat:delete', payload: Record<string, unknown>) {
+        broadcasts.push(payload);
+        return true;
+      },
+      hasSession() {
+        return true;
+      },
+      isClosed() {
+        return false;
+      },
+      on(
+        _socket: Socket,
+        event: string,
+        handler: (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
+      ) {
+        handlers.set(event, handler);
+      }
+    } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
+    registerChatSocket(opened.socket, server, deps);
+    return { broadcasts, calls, errors, handlers, rooms: opened.rooms };
+  }
+
+  test('refuses a delete until the socket has joined the stream', () => {
+    const { calls, errors, handlers } = deleteSocket(async () => {
+      throw new Error('unused');
+    });
+    const replies: Record<string, unknown>[] = [];
+    handlers.get('chat:delete')?.({ messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    expect(replies[0]).toEqual({ code: 'chat.room.not_joined', message: 'Join the stream before sending' });
+    expect(errors[0]).toEqual(replies[0]);
+    expect(calls).toEqual([]);
+  });
+
+  test('acknowledges the deletion and broadcasts it to the room', async () => {
+    const { broadcasts, calls, handlers, rooms } = deleteSocket(async () => ({
+      changed: true,
+      message: {
+        deletedAt,
+        id: { value: messageId },
+        streamId: { value: streamId }
+      }
+    }));
+    rooms.add(streamRoom(streamId));
+    const replies: Record<string, unknown>[] = [];
+    handlers.get('chat:delete')?.({ messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    await until(() => replies.length === 1);
+    expect(calls).toEqual([{ messageId, streamId, userId }]);
+    expect(replies[0]).toEqual({
+      deletedAt: deletedAt.toISOString(),
+      id: messageId,
+      streamId
+    });
+    expect(broadcasts[0]).toEqual(replies[0]);
+  });
+
+  test('acknowledges a repeated delete without broadcasting it again', async () => {
+    const { broadcasts, handlers, rooms } = deleteSocket(async () => ({
+      changed: false,
+      message: {
+        deletedAt,
+        id: { value: messageId },
+        streamId: { value: streamId }
+      }
+    }));
+    rooms.add(streamRoom(streamId));
+    const replies: Record<string, unknown>[] = [];
+    handlers.get('chat:delete')?.({ messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    await until(() => replies.length === 1);
+    expect(replies[0]).toEqual({
+      deletedAt: deletedAt.toISOString(),
+      id: messageId,
+      streamId
+    });
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('returns a permission denial to the sender', async () => {
+    const { broadcasts, errors, handlers, rooms } = deleteSocket(async () => {
+      throw new AuthorizationError('permission.denied');
+    });
+    rooms.add(streamRoom(streamId));
+    const replies: Record<string, unknown>[] = [];
+    handlers.get('chat:delete')?.({ messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    await until(() => replies.length === 1);
+    expect(replies[0]).toEqual({ code: 'permission.denied', message: 'Permission denied' });
+    expect(errors[0]).toEqual(replies[0]);
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('returns a stream that is not live', async () => {
+    const { errors, handlers, rooms } = deleteSocket(async () => {
+      throw new ChatError('chat.stream.not_live');
+    });
+    rooms.add(streamRoom(streamId));
+    const replies: Record<string, unknown>[] = [];
+    handlers.get('chat:delete')?.({ messageId, streamId }, (payload) => {
+      replies.push(payload);
+    });
+    await until(() => replies.length === 1);
+    expect(replies[0]).toEqual({
+      code: 'chat.stream.not_live',
+      message: 'Chat is only available while the stream is live'
+    });
+    expect(errors[0]).toEqual(replies[0]);
   });
 });

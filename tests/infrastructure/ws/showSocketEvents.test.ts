@@ -70,9 +70,12 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:send' },
       { direction: 'IN', name: 'chat:edit' },
       { direction: 'ACK', name: 'chat:edit' },
+      { direction: 'IN', name: 'chat:delete' },
+      { direction: 'ACK', name: 'chat:delete' },
       { direction: 'OUT', name: 'chat:error' },
       { direction: 'OUT', name: 'chat:message' },
-      { direction: 'OUT', name: 'chat:edit' }
+      { direction: 'OUT', name: 'chat:edit' },
+      { direction: 'OUT', name: 'chat:delete' }
     ]);
   });
 });
@@ -140,6 +143,16 @@ describe('socket acknowledgements', () => {
     expect(
       chatAckEvents['chat:edit'].safeParse({ code: 'chat.message.not_found', message: 'Chat message not found' })
         .success
+    ).toBe(true);
+    expect(
+      chatAckEvents['chat:delete'].safeParse({
+        deletedAt: message.createdAt,
+        id: message.id,
+        streamId
+      }).success
+    ).toBe(true);
+    expect(
+      chatAckEvents['chat:delete'].safeParse({ code: 'permission.denied', message: 'Permission denied' }).success
     ).toBe(true);
   });
 });
