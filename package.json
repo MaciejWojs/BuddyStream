@@ -21,7 +21,7 @@
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
     "file-type": "^22.3.0",
-    "hono": "^5.0.1",
+    "hono": "^5.0.2",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7",
     "zxcvbn": "^4.4.2"
