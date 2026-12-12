@@ -1,0 +1,34 @@
+import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { AuthUseCases } from '@/modules/auth/application/AuthUseCases';
+import { AuthorizationUseCases } from '@/modules/authorization/application/AuthorizationUseCases';
+import { ChannelUseCases } from '@/modules/channels/application/ChannelUseCases';
+import { ChatUseCases } from '@/modules/chat/application/ChatUseCases';
+import { FollowUseCases } from '@/modules/follows/application/FollowUseCases';
+import { StreamUseCases } from '@/modules/streams/application/StreamUseCases';
+import { UserUseCases } from '@/modules/users/application/UserUseCases';
+
+export class UseCaseFactory {
+  readonly auth: AuthUseCases;
+
+  readonly authorization: AuthorizationUseCases;
+
+  readonly channels: ChannelUseCases;
+
+  readonly chat: ChatUseCases;
+
+  readonly follows: FollowUseCases;
+
+  readonly streams: StreamUseCases;
+
+  readonly users: UserUseCases;
+
+  constructor(repositories: IRepositoryFactory) {
+    this.auth = new AuthUseCases(repositories);
+    this.authorization = new AuthorizationUseCases(repositories);
+    this.channels = new ChannelUseCases(repositories);
+    this.chat = new ChatUseCases(repositories);
+    this.follows = new FollowUseCases(repositories);
+    this.streams = new StreamUseCases(repositories);
+    this.users = new UserUseCases(repositories);
+  }
+}
