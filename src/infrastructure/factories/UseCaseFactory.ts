@@ -26,7 +26,11 @@ export class UseCaseFactory {
     this.auth = new AuthUseCases(repositories);
     this.authorization = new AuthorizationUseCases(repositories);
     this.channels = new ChannelUseCases(repositories);
-    this.chat = new ChatUseCases(repositories);
+    this.chat = new ChatUseCases(
+      repositories,
+      this.authorization.getGlobalUserPermission(),
+      this.authorization.getStreamerUserPermission()
+    );
     this.follows = new FollowUseCases(repositories);
     this.streams = new StreamUseCases(repositories);
     this.users = new UserUseCases(repositories);

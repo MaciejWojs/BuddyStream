@@ -5,6 +5,10 @@ const authorizationErrorCatalog = {
     kind: 'validation',
     message: 'Invalid permission code'
   },
+  'permission.denied': {
+    kind: 'invariant',
+    message: 'Permission denied'
+  },
   'permission.description.invalid': {
     kind: 'validation',
     message: 'Invalid permission description'

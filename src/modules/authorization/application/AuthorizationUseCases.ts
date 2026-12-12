@@ -4,6 +4,10 @@ import { AssignGlobalRole } from './use-cases/AssignGlobalRole';
 import { AssignStreamerRole } from './use-cases/AssignStreamerRole';
 import { CreateGlobalRole } from './use-cases/CreateGlobalRole';
 import { CreateStreamerRole } from './use-cases/CreateStreamerRole';
+import { GetGlobalUserPermission } from './use-cases/GetGlobalUserPermission';
+import { GetGlobalUserRoles } from './use-cases/GetGlobalUserRoles';
+import { GetStreamerUserPermission } from './use-cases/GetStreamerUserPermission';
+import { GetStreamerUserRoles } from './use-cases/GetStreamerUserRoles';
 import { GrantGlobalRolePermission } from './use-cases/GrantGlobalRolePermission';
 import { GrantStreamerRolePermission } from './use-cases/GrantStreamerRolePermission';
 import { RevokeGlobalRole } from './use-cases/RevokeGlobalRole';
@@ -36,6 +40,36 @@ export class AuthorizationUseCases {
 
   createStreamerRole() {
     return new CreateStreamerRole(this.repositories.streamerRoleRepository());
+  }
+
+  getGlobalUserPermission() {
+    return new GetGlobalUserPermission(
+      this.getGlobalUserRoles(),
+      this.repositories.permissionRepository(),
+      this.repositories.globalRolePermissionRepository()
+    );
+  }
+
+  getGlobalUserRoles() {
+    return new GetGlobalUserRoles(
+      this.repositories.globalRoleRepository(),
+      this.repositories.globalUserRoleRepository()
+    );
+  }
+
+  getStreamerUserPermission() {
+    return new GetStreamerUserPermission(
+      this.getStreamerUserRoles(),
+      this.repositories.permissionRepository(),
+      this.repositories.streamerRolePermissionRepository()
+    );
+  }
+
+  getStreamerUserRoles() {
+    return new GetStreamerUserRoles(
+      this.repositories.streamerRoleRepository(),
+      this.repositories.streamerUserRoleRepository()
+    );
   }
 
   grantGlobalRolePermission() {
