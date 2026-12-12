@@ -32,6 +32,14 @@ export class StreamerUserRoleDao implements IStreamerUserRoleDao {
     });
   }
 
+  async listRoleIds(streamerId: string, userId: string) {
+    const rows = await this.db
+      .select({ streamer_role_id: streamerUserRoles.streamer_role_id })
+      .from(streamerUserRoles)
+      .where(and(eq(streamerUserRoles.streamer_id, streamerId), eq(streamerUserRoles.user_id, userId)));
+    return rows.map((row) => row.streamer_role_id);
+  }
+
   async revoke(streamerId: string, userId: string, streamerRoleId: string) {
     const removed = await this.db
       .delete(streamerUserRoles)

@@ -15,6 +15,11 @@ export class StreamerUserRoleRepository implements IStreamerUserRoleRepository {
     await this.streamerUserRoleDao.grant(streamerId.value, userId.value, streamerRoleId.value);
   }
 
+  async listRoleIds(streamerId: UserId, userId: UserId) {
+    const ids = await this.streamerUserRoleDao.listRoleIds(streamerId.value, userId.value);
+    return ids.map((id) => new StreamerRoleId(id));
+  }
+
   async revoke(streamerId: UserId, userId: UserId, streamerRoleId: StreamerRoleId) {
     return this.streamerUserRoleDao.revoke(streamerId.value, userId.value, streamerRoleId.value);
   }

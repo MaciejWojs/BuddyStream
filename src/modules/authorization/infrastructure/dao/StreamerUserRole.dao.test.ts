@@ -19,6 +19,11 @@ export class StreamerUserRoleDaoTest implements IStreamerUserRoleDao {
     this.triples.add(key);
   }
 
+  async listRoleIds(streamerId: string, userId: string) {
+    const prefix = `${streamerId}:${userId}:`;
+    return [...this.triples].filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length));
+  }
+
   async revoke(streamerId: string, userId: string, streamerRoleId: string) {
     const key = this.tripleKey(streamerId, userId, streamerRoleId);
     if (!this.triples.has(key)) {

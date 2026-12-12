@@ -15,6 +15,11 @@ export class GlobalUserRoleRepository implements IGlobalUserRoleRepository {
     await this.globalUserRoleDao.grant(userId.value, globalRoleId.value);
   }
 
+  async listRoleIds(userId: UserId) {
+    const ids = await this.globalUserRoleDao.listRoleIds(userId.value);
+    return ids.map((id) => new GlobalRoleId(id));
+  }
+
   async revoke(userId: UserId, globalRoleId: GlobalRoleId) {
     return this.globalUserRoleDao.revoke(userId.value, globalRoleId.value);
   }

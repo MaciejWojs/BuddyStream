@@ -15,6 +15,11 @@ export class GlobalUserRoleDaoTest implements IGlobalUserRoleDao {
     this.pairs.add(key);
   }
 
+  async listRoleIds(userId: string) {
+    const prefix = `${userId}:`;
+    return [...this.pairs].filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length));
+  }
+
   private pairKey(userId: string, globalRoleId: string) {
     return `${userId}:${globalRoleId}`;
   }

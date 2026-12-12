@@ -25,6 +25,14 @@ export class GlobalUserRoleDao implements IGlobalUserRoleDao {
     });
   }
 
+  async listRoleIds(userId: string) {
+    const rows = await this.db
+      .select({ global_role_id: globalUserRoles.global_role_id })
+      .from(globalUserRoles)
+      .where(eq(globalUserRoles.user_id, userId));
+    return rows.map((row) => row.global_role_id);
+  }
+
   async revoke(userId: string, globalRoleId: string) {
     const removed = await this.db
       .delete(globalUserRoles)
