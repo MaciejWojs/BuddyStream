@@ -229,7 +229,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     })();
   });
 
-  sockets.on(socket, 'message:edit', (data, ack) => {
+  sockets.on(socket, 'chat:edit', (data, ack) => {
     void (async () => {
       if (refuse(sockets, socket, ack)) {
         return;
@@ -257,7 +257,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       const payload = wireEdit(message);
       ack?.(payload);
       try {
-        const delivered = sockets.emitToOthers(socket, streamRoom(message.streamId.value), 'message:edit', payload);
+        const delivered = sockets.emitToOthers(socket, streamRoom(message.streamId.value), 'chat:edit', payload);
         if (!delivered) {
           console.error('chat edit broadcast dropped', message.id.value);
         }

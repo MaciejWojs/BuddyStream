@@ -68,11 +68,11 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:leave' },
       { direction: 'IN', name: 'chat:send' },
       { direction: 'ACK', name: 'chat:send' },
-      { direction: 'IN', name: 'message:edit' },
-      { direction: 'ACK', name: 'message:edit' },
+      { direction: 'IN', name: 'chat:edit' },
+      { direction: 'ACK', name: 'chat:edit' },
       { direction: 'OUT', name: 'chat:error' },
       { direction: 'OUT', name: 'chat:message' },
-      { direction: 'OUT', name: 'message:edit' }
+      { direction: 'OUT', name: 'chat:edit' }
     ]);
   });
 });
@@ -130,7 +130,7 @@ describe('socket acknowledgements', () => {
     ).toBe(true);
     expect(chatAckEvents['chat:join'].safeParse({ messages: [], streamId: 'not-a-uuid' }).success).toBe(false);
     expect(
-      chatAckEvents['message:edit'].safeParse({
+      chatAckEvents['chat:edit'].safeParse({
         body: 'edited',
         id: message.id,
         streamId,
@@ -138,7 +138,7 @@ describe('socket acknowledgements', () => {
       }).success
     ).toBe(true);
     expect(
-      chatAckEvents['message:edit'].safeParse({ code: 'chat.message.not_found', message: 'Chat message not found' })
+      chatAckEvents['chat:edit'].safeParse({ code: 'chat.message.not_found', message: 'Chat message not found' })
         .success
     ).toBe(true);
   });

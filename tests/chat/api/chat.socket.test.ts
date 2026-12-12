@@ -206,7 +206,7 @@ describe('chat:join', () => {
   });
 });
 
-describe('message:edit', () => {
+describe('chat:edit', () => {
   const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
   const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
   const updatedAt = new Date('2026-12-12T12:00:00.000Z');
@@ -246,7 +246,7 @@ describe('message:edit', () => {
       emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
         errors.push(payload);
       },
-      emitToOthers(_socket: Socket, _room: string, _event: 'message:edit', payload: Record<string, unknown>) {
+      emitToOthers(_socket: Socket, _room: string, _event: 'chat:edit', payload: Record<string, unknown>) {
         broadcasts.push(payload);
         return true;
       },
@@ -271,7 +271,7 @@ describe('message:edit', () => {
   test('refuses an edit until the socket has joined the stream', () => {
     const { calls, errors, handlers } = editSocket();
     const replies: Record<string, unknown>[] = [];
-    const handler = handlers.get('message:edit');
+    const handler = handlers.get('chat:edit');
     handler?.({ body: 'Druga', messageId, streamId }, (payload) => {
       replies.push(payload);
     });
@@ -284,7 +284,7 @@ describe('message:edit', () => {
     const { broadcasts, calls, handlers, rooms } = editSocket();
     rooms.add(streamRoom(streamId));
     const replies: Record<string, unknown>[] = [];
-    const handler = handlers.get('message:edit');
+    const handler = handlers.get('chat:edit');
     handler?.({ body: 'Druga', messageId, streamId }, (payload) => {
       replies.push(payload);
     });
