@@ -26,6 +26,7 @@ export function createAppTest() {
     media,
     messages: repositories.chatMessageRepository(),
     regenerate: useCases.auth.regenerateAccessToken(),
+    registerUser: useCases.auth.registerUser(),
     revokeGlobalRole: useCases.authorization.revokeGlobalRole(),
     revokeGlobalRolePermission: useCases.authorization.revokeGlobalRolePermission(),
     revokeStreamerRole: useCases.authorization.revokeStreamerRole(),

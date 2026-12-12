@@ -1,4 +1,5 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { AssignGlobalRole } from '@/modules/authorization/application/use-cases/AssignGlobalRole';
 
 import { LoginUser } from './use-cases/LoginUser';
 import { LogoutUser } from './use-cases/LogoutUser';
@@ -21,6 +22,14 @@ export class AuthUseCases {
   }
 
   registerUser() {
-    return new RegisterUser(this.repositories.userRepository());
+    return new RegisterUser(
+      new AssignGlobalRole(
+        this.repositories.globalRoleRepository(),
+        this.repositories.globalUserRoleRepository(),
+        this.repositories.userRepository()
+      ),
+      this.repositories.globalRoleRepository(),
+      this.repositories.userRepository()
+    );
   }
 }

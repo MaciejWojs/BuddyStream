@@ -60,7 +60,6 @@ export class LoginUser {
 
     const ACCESS_TOKEN_SECRET = envProvider.get('ACCESS_TOKEN_SECRET');
 
-    //TODO: Add global role after DAO and Repository are implemented
     const accessToken = await sign(
       { exp: Time.toEpochSeconds(accessExpiresAt), sid: RT.id.value, sub: user.userId.value },
       ACCESS_TOKEN_SECRET,

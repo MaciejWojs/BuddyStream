@@ -20,6 +20,8 @@ import { CreateStreamerRole } from '../use-cases/CreateStreamerRole';
 import { GrantGlobalRolePermission } from '../use-cases/GrantGlobalRolePermission';
 import { GrantStreamerRolePermission } from '../use-cases/GrantStreamerRolePermission';
 
+export const PLATFORM_USER_ROLE_NAME = 'user';
+
 export class AuthorizationSeed {
   private readonly createGlobalRole: CreateGlobalRole;
 
@@ -106,7 +108,11 @@ export class AuthorizationSeed {
   }
 
   async execute() {
-    await this.createGlobal('user', 'platform_user', 'Platform account. The user broadcasts with this role.');
+    await this.createGlobal(
+      PLATFORM_USER_ROLE_NAME,
+      'platform_user',
+      'Platform account. The user broadcasts with this role.'
+    );
     await this.createGlobal('admin', 'platform_admin', 'Platform administrator.');
     await this.createStreamer('moderator', 'moderator', 'Channel moderator.');
 
