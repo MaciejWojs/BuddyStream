@@ -1,6 +1,6 @@
 {
   "name": "buddy-stream-backend",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "private": true,
   "scripts": {
     "dev": "bun run --hot src/index.ts",
