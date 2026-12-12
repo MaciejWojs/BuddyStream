@@ -8,7 +8,7 @@ export class Permission {
     readonly code: PermissionCode,
     readonly description: PermissionDescription,
     readonly createdAt: Date,
-    readonly updatedAt: Date
+    readonly updatedAt: Date | null
   ) {}
 
   private copy(changes: Partial<Permission>) {

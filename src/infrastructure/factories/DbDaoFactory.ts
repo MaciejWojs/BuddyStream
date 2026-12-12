@@ -1,6 +1,7 @@
 import { db } from '@/infrastructure/db/client';
 import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
 import { GlobalRoleDao } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao';
+import { PermissionDao } from '@/modules/authorization/infrastructure/dao/Permission.dao';
 import { StreamerRoleDao } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao';
 import { ChannelDao } from '@/modules/channels/infrastructure/dao/Channel.dao';
 import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
@@ -30,6 +31,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   globalRoleDao() {
     return new GlobalRoleDao(db);
+  }
+
+  permissionDao() {
+    return new PermissionDao(db);
   }
 
   refreshTokenDao() {

@@ -1,5 +1,6 @@
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
+import { PermissionRepository } from '@/modules/authorization/infrastructure/repository/Permission.repository';
 import { StreamerRoleRepository } from '@/modules/authorization/infrastructure/repository/StreamerRole.repository';
 import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
@@ -40,6 +41,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   mediaStorage() {
     return this.media;
+  }
+
+  permissionRepository() {
+    return new PermissionRepository(this.dao.permissionDao());
   }
 
   refreshTokenRepository() {

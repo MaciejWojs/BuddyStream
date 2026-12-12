@@ -1,5 +1,6 @@
 import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
 import { GlobalRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao.test';
+import { PermissionDaoTest } from '@/modules/authorization/infrastructure/dao/Permission.dao.test';
 import { StreamerRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao.test';
 import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
@@ -20,6 +21,8 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   private follows: FollowDaoTest | undefined;
 
   private globalRoles: GlobalRoleDaoTest | undefined;
+
+  private permissions: PermissionDaoTest | undefined;
 
   private refreshTokens: RefreshTokenDaoTest | undefined;
 
@@ -52,6 +55,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   globalRoleDao() {
     this.globalRoles ??= new GlobalRoleDaoTest();
     return this.globalRoles;
+  }
+
+  permissionDao() {
+    this.permissions ??= new PermissionDaoTest();
+    return this.permissions;
   }
 
   refreshTokenDao() {

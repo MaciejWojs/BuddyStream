@@ -1,5 +1,6 @@
 import { type IRefreshTokenDao } from '@/modules/auth/infrastructure/dao/IRefreshToken.dao';
 import { type IGlobalRoleDao } from '@/modules/authorization/infrastructure/dao/IGlobalRole.dao';
+import { type IPermissionDao } from '@/modules/authorization/infrastructure/dao/IPermission.dao';
 import { type IStreamerRoleDao } from '@/modules/authorization/infrastructure/dao/IStreamerRole.dao';
 import { type IChannelDao } from '@/modules/channels/infrastructure/dao/IChannel.dao';
 import { type IChatMessageDao } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
@@ -14,6 +15,7 @@ export interface IDbDaoFactory {
   chatMessageEditDao(): IChatMessageEditDao;
   followDao(): IFollowDao;
   globalRoleDao(): IGlobalRoleDao;
+  permissionDao(): IPermissionDao;
   refreshTokenDao(): IRefreshTokenDao;
   streamDao(): IStreamDao;
   streamerRoleDao(): IStreamerRoleDao;

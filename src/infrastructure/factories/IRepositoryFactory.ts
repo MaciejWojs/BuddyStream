@@ -1,5 +1,6 @@
 import { type IRefreshTokenRepository } from '@/modules/auth/domain/repositories/IRefreshToken.repository';
 import { type IGlobalRoleRepository } from '@/modules/authorization/domain/repositories/IGlobalRole.repository';
+import { type IPermissionRepository } from '@/modules/authorization/domain/repositories/IPermission.repository';
 import { type IStreamerRoleRepository } from '@/modules/authorization/domain/repositories/IStreamerRole.repository';
 import { type IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/IChatMessage.repository';
@@ -16,8 +17,9 @@ export interface IRepositoryFactory {
   followRepository(): IFollowRepository;
   globalRoleRepository(): IGlobalRoleRepository;
   mediaStorage(): IMediaStorage;
+  permissionRepository(): IPermissionRepository;
   refreshTokenRepository(): IRefreshTokenRepository;
-  streamRepository(): IStreamRepository;
   streamerRoleRepository(): IStreamerRoleRepository;
+  streamRepository(): IStreamRepository;
   userRepository(): IUserRepository;
 }
