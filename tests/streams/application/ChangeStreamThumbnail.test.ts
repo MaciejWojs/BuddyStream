@@ -1,40 +1,21 @@
 import { describe, expect, it } from 'bun:test';
 
-import { CreateChannel } from '@/modules/channels/application/usecases/CreateChannel';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
-import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
-import { ChangeStreamThumbnail } from '@/modules/streams/application/usecases/ChangeStreamThumbnail';
-import { CreateStream } from '@/modules/streams/application/usecases/CreateStream';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { imageObjectKey } from '@/shared/media/encodeImage';
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+
+import { appTest } from '../../appTestContext';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64'
 );
 
-function setup() {
-  const channels = new ChannelRepository(new ChannelDaoTest());
-  const streams = new StreamRepository(new StreamDaoTest());
-  const media = new MediaStorageTest();
-  return {
-    streams,
-    media,
-    createChannel: new CreateChannel(channels),
-    createStream: new CreateStream(streams, channels),
-    changeThumbnail: new ChangeStreamThumbnail(streams, channels, media)
-  };
-}
-
 describe('ChangeStreamThumbnail', () => {
   it('stores the image and a Bun placeholder together', async () => {
-    const { streams, media, createChannel, createStream, changeThumbnail } = setup();
+    const { streams, media, createChannel, createStream, changeThumbnail } = appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
     const stream = await createStream.execute(
@@ -58,7 +39,7 @@ describe('ChangeStreamThumbnail', () => {
   });
 
   it('leaves the stream unchanged when the bytes are not an image', async () => {
-    const { streams, media, createChannel, createStream, changeThumbnail } = setup();
+    const { streams, media, createChannel, createStream, changeThumbnail } = appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
     const stream = await createStream.execute(
@@ -76,7 +57,7 @@ describe('ChangeStreamThumbnail', () => {
   });
 
   it('rejects a missing stream before uploading', async () => {
-    const { media, changeThumbnail } = setup();
+    const { media, changeThumbnail } = appTest();
 
     await expect(changeThumbnail.execute(new UserId(), new StreamId(), PNG)).rejects.toEqual(
       expect.objectContaining({ code: 'stream.not_found', message: 'Stream not found' })
@@ -85,7 +66,7 @@ describe('ChangeStreamThumbnail', () => {
   });
 
   it('rejects an owner of another channel', async () => {
-    const { streams, media, createChannel, createStream, changeThumbnail } = setup();
+    const { streams, media, createChannel, createStream, changeThumbnail } = appTest();
     const channel = await createChannel.execute(new UserId());
     const stream = await createStream.execute(
       channel.ownerId,

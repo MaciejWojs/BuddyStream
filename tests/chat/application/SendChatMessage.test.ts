@@ -1,38 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
-import { CreateChannel } from '@/modules/channels/application/usecases/CreateChannel';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
-import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
-import { SendChatMessage } from '@/modules/chat/application/usecases/SendChatMessage';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
-import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
-import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
-import { CreateStream } from '@/modules/streams/application/usecases/CreateStream';
-import { MarkStreamLive } from '@/modules/streams/application/usecases/MarkStreamLive';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
-function setup() {
-  const channels = new ChannelRepository(new ChannelDaoTest());
-  const streams = new StreamRepository(new StreamDaoTest());
-  const messages = new ChatMessageRepository(new ChatMessageDaoTest());
-  return {
-    messages,
-    streams,
-    createChannel: new CreateChannel(channels),
-    createStream: new CreateStream(streams, channels),
-    markStreamLive: new MarkStreamLive(streams),
-    sendChatMessage: new SendChatMessage(messages, streams)
-  };
-}
+import { appTest } from '../../appTestContext';
 
 async function liveStream() {
-  const context = setup();
+  const context = appTest();
   const ownerId = new UserId();
   const channel = await context.createChannel.execute(ownerId);
   const created = await context.createStream.execute(
@@ -66,7 +44,7 @@ describe('SendChatMessage', () => {
   });
 
   it('rejects a missing stream', async () => {
-    const { sendChatMessage } = setup();
+    const { sendChatMessage } = appTest();
 
     await expect(sendChatMessage.execute(new UserId(), new StreamId(), new ChatMessageBody('Cześć'))).rejects.toEqual(
       expect.objectContaining({ code: 'chat.stream.not_found', message: 'Stream not found' })
@@ -74,7 +52,7 @@ describe('SendChatMessage', () => {
   });
 
   it('rejects a stream that is not live', async () => {
-    const { createChannel, createStream, sendChatMessage } = setup();
+    const { createChannel, createStream, sendChatMessage } = appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
     const stream = await createStream.execute(

@@ -1,4 +1,7 @@
 preload = ["zod/compile"]
+
+[test]
+preload = ["./tests/setup.ts"]
 [fmt]
 sortImports = true
 jsdoc = true

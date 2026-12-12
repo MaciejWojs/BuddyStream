@@ -1,30 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 
-import { CreateChannel } from '@/modules/channels/application/usecases/CreateChannel';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
-import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
-import { CreateStream } from '@/modules/streams/application/usecases/CreateStream';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
-function setup() {
-  const channels = new ChannelRepository(new ChannelDaoTest());
-  const streams = new StreamRepository(new StreamDaoTest());
-  return {
-    channels,
-    streams,
-    createChannel: new CreateChannel(channels),
-    createStream: new CreateStream(streams, channels)
-  };
-}
+import { appTest } from '../../appTestContext';
 
 describe('CreateStream', () => {
   it('creates a ready stream when the owner has a channel and no active stream', async () => {
-    const { streams, createChannel, createStream } = setup();
+    const { streams, createChannel, createStream } = appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
 
@@ -44,7 +29,7 @@ describe('CreateStream', () => {
   });
 
   it('rejects a stream when the channel does not exist', async () => {
-    const { createStream } = setup();
+    const { createStream } = appTest();
 
     await expect(
       createStream.execute(new UserId(), new ChannelId(), new StreamTitle('Wieczór'), new StreamDescription('Rozmowa'))
@@ -52,7 +37,7 @@ describe('CreateStream', () => {
   });
 
   it('rejects a stream for a channel owned by someone else', async () => {
-    const { createChannel, createStream } = setup();
+    const { createChannel, createStream } = appTest();
     const channel = await createChannel.execute(new UserId());
 
     await expect(
@@ -61,7 +46,7 @@ describe('CreateStream', () => {
   });
 
   it('rejects a second active stream on the same channel', async () => {
-    const { createChannel, createStream } = setup();
+    const { createChannel, createStream } = appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
     await createStream.execute(ownerId, channel.id, new StreamTitle('Wieczór'), new StreamDescription('Rozmowa'));

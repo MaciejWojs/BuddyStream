@@ -1,18 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { ChangeEmail } from '@/modules/users/application/ChangeEmail';
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
-import { UserDaoTest } from '@/modules/users/infrastructure/dao/User.dao.test';
-import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
 
-function setup() {
-  const users = new UserRepository(new UserDaoTest());
-  return { users, changeEmail: new ChangeEmail(users) };
-}
+import { appTest } from '../../appTestContext';
 
 function user(username: string, email: string) {
   return new User(
@@ -29,7 +23,7 @@ function user(username: string, email: string) {
 
 describe('ChangeEmail', () => {
   it('changes the address when it is free', async () => {
-    const { users, changeEmail } = setup();
+    const { users, changeEmail } = appTest();
     const account = user('ada', 'ada@example.com');
     await users.save(account);
 
@@ -41,7 +35,7 @@ describe('ChangeEmail', () => {
   });
 
   it('keeps the user when the address does not change', async () => {
-    const { users, changeEmail } = setup();
+    const { users, changeEmail } = appTest();
     const account = user('ada', 'ada@example.com');
     await users.save(account);
 
@@ -52,7 +46,7 @@ describe('ChangeEmail', () => {
   });
 
   it('rejects an address that another user already has', async () => {
-    const { users, changeEmail } = setup();
+    const { users, changeEmail } = appTest();
     const ada = user('ada', 'ada@example.com');
     const grace = user('grace', 'grace@example.com');
     await users.save(ada);
@@ -65,7 +59,7 @@ describe('ChangeEmail', () => {
   });
 
   it('rejects a missing user', async () => {
-    const { changeEmail } = setup();
+    const { changeEmail } = appTest();
 
     await expect(changeEmail.execute(new UserId(), new Email('ada@example.com'))).rejects.toEqual(
       expect.objectContaining({ code: 'user.not_found', message: 'User not found' })

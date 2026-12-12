@@ -1,0 +1,31 @@
+import { DbDaoFactoryTest } from '@/infrastructure/factories/DbDaoFactoryTest';
+import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
+import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+
+export function createAppTest() {
+  const media = new MediaStorageTest();
+  const repositories = new RepositoryFactory(new DbDaoFactoryTest(), media);
+  const useCases = new UseCaseFactory(repositories);
+
+  return {
+    changeAvatar: useCases.users.changeAvatar(),
+    changeEmail: useCases.users.changeEmail(),
+    changeThumbnail: useCases.streams.changeStreamThumbnail(),
+    changeUsername: useCases.users.changeUsername(),
+    channels: repositories.channelRepository(),
+    createChannel: useCases.channels.createChannel(),
+    createStream: useCases.streams.createStream(),
+    editChatMessage: useCases.chat.editChatMessage(),
+    edits: repositories.chatMessageEditRepository(),
+    markStreamLive: useCases.streams.markStreamLive(),
+    media,
+    messages: repositories.chatMessageRepository(),
+    regenerate: useCases.auth.regenerateAccessToken(),
+    repositories,
+    sendChatMessage: useCases.chat.sendChatMessage(),
+    streams: repositories.streamRepository(),
+    tokens: repositories.refreshTokenRepository(),
+    users: repositories.userRepository()
+  };
+}

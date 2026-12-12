@@ -1,7 +1,8 @@
 import type { WebSocketData } from '@socket.io/bun-engine';
 
 import { EnvProvider } from '@/config/runtime/EnvProvider';
-import { db } from '@/infrastructure/db/client';
+import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory';
 import { createKeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { bindSessionEnd, bindSocketServer } from '@/infrastructure/ws/currentSocketServer';
@@ -10,17 +11,9 @@ import { SocketServer } from '@/infrastructure/ws/SocketServer';
 import { authIncomingEvents } from '@/modules/auth/api/auth.events';
 import { registerAuthSocket } from '@/modules/auth/api/auth.socket';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
-import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
-import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
-import { ListRecentChatMessages } from '@/modules/chat/application/usecases/ListRecentChatMessages';
-import { SendChatMessage } from '@/modules/chat/application/usecases/SendChatMessage';
-import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
-import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
-import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 
 function publishedId(data: unknown): unknown {
   if (typeof data !== 'object' || data === null || !('id' in data)) {
@@ -29,13 +22,13 @@ function publishedId(data: unknown): unknown {
   return data.id;
 }
 
-export async function startRealtime() {
+export async function startRealtime(repositories: IRepositoryFactory) {
   const env = EnvProvider.getInstance();
-  const streams = new StreamRepository(new StreamDao(db));
-  const chatMessages = new ChatMessageRepository(new ChatMessageDao(db));
-  const listRecentChatMessages = new ListRecentChatMessages(chatMessages);
-  const sendChatMessage = new SendChatMessage(chatMessages, streams);
-  const refreshTokens = new RefreshTokenRepository(new RefreshTokenDao(db));
+  const useCases = new UseCaseFactory(repositories);
+  const streams = repositories.streamRepository();
+  const listRecentChatMessages = useCases.chat.listRecentChatMessages();
+  const sendChatMessage = useCases.chat.sendChatMessage();
+  const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
     {
       incoming: { ...authIncomingEvents, ...chatIncomingEvents },

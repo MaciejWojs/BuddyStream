@@ -1,57 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 
-import { $, OpenAPIHono } from '@hono/zod-openapi';
-import { hc } from 'hono/client';
-import { sign } from 'hono/jwt';
-
-import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
-import { EnvProvider } from '@/config/runtime/EnvProvider';
-import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
-import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
-import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
-import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
-import { ENV } from '@/shared/types/HonoENV';
+import { maxStreamTextLength, openStreaming, statusCode, userId } from './streamingClient';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64'
 );
 
-const MAX_TEXT_LENGTH = APP_CONFIG.database.limits.streams.max_title_length;
-
-function streamingApp() {
-  const channels = new ChannelRepository(new ChannelDaoTest());
-  const streams = new StreamRepository(new StreamDaoTest());
-  const media = new MediaStorageTest();
-  const app = $(new OpenAPIHono<ENV>().basePath(APP_CONFIG.http.basePath).use('*', injectJwtPayload))
-    .route('/channels', createChannelsRouter(channels))
-    .route('/channels', createChannelStreamsRouter(channels, streams))
-    .route('/streams', createStreamsRouter(channels, streams, media));
-  const client = hc<typeof app>('http://localhost', { fetch: app.request });
-  return { client, media };
-}
-
-async function accessToken(userId: string, secret = EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET')) {
-  const expiresAt = Math.floor(Date.now() / 1000) + APP_CONFIG.security.access_token_expires_in_minutes * 60;
-  return sign({ exp: expiresAt, sub: userId }, secret, APP_CONFIG.security.jwt_algorithm);
-}
-
-function cookie(token: string) {
-  return { cookie: { [APP_CONFIG.http.accessTokenCookie.name]: token } };
-}
-
-function statusCode(response: { status: number }) {
-  return response.status;
-}
-
 describe('streaming HTTP API', () => {
   it('rejects an access token that is not a JWT before creating a channel', async () => {
-    const { client } = streamingApp();
+    const { client, cookie } = openStreaming();
 
     const response = await client.api.v1.channels.$post(cookie('not-a-jwt'));
 
@@ -59,8 +17,8 @@ describe('streaming HTTP API', () => {
   });
 
   it('rejects an access token signed with another secret', async () => {
-    const { client } = streamingApp();
-    const token = await accessToken(new UserId().value, 'not-the-server-secret');
+    const { accessToken, client, cookie } = openStreaming();
+    const token = await accessToken(userId(), 'not-the-server-secret');
 
     const response = await client.api.v1.channels.$post(cookie(token));
 
@@ -69,8 +27,8 @@ describe('streaming HTTP API', () => {
   });
 
   it('creates one channel for the owner and rejects the second', async () => {
-    const { client } = streamingApp();
-    const ownerId = new UserId().value;
+    const { accessToken, client, cookie } = openStreaming();
+    const ownerId = userId();
     const token = await accessToken(ownerId);
 
     const created = await client.api.v1.channels.$post(cookie(token));
@@ -93,18 +51,14 @@ describe('streaming HTTP API', () => {
   });
 
   it('creates a ready stream and rejects a second active one', async () => {
-    const { client } = streamingApp();
-    const token = await accessToken(new UserId().value);
-    const channel = await client.api.v1.channels.$post(cookie(token));
-    if (channel.status !== 201) {
-      throw new Error('channel was not created');
-    }
-    const { id: channelId } = await channel.json();
+    const { accessToken, channel, client, cookie } = openStreaming();
+    const token = await accessToken(userId());
+    const { id: channelId } = await channel(token);
 
     const created = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(token),
-      param: { channelId },
-      json: { title: '  Opening night  ', description: 'First broadcast' }
+      json: { description: 'First broadcast', title: '  Opening night  ' },
+      param: { channelId }
     });
     expect(created.status).toBe(201);
     if (created.status !== 201) {
@@ -113,16 +67,16 @@ describe('streaming HTTP API', () => {
     const stream = await created.json();
     expect(stream).toMatchObject({
       channelId,
-      title: 'Opening night',
       description: 'First broadcast',
-      status: 'ready'
+      status: 'ready',
+      title: 'Opening night'
     });
     expect(Object.keys(stream).sort()).toEqual(['channelId', 'createdAt', 'description', 'id', 'status', 'title']);
 
     const conflict = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(token),
-      param: { channelId },
-      json: { title: 'Another', description: 'Still active' }
+      json: { description: 'Still active', title: 'Another' },
+      param: { channelId }
     });
     expect(conflict.status).toBe(409);
     expect(await conflict.json()).toEqual({
@@ -132,25 +86,21 @@ describe('streaming HTTP API', () => {
   });
 
   it('hides a missing channel and a channel owned by someone else', async () => {
-    const { client } = streamingApp();
-    const owner = await accessToken(new UserId().value);
-    const stranger = await accessToken(new UserId().value);
-    const channel = await client.api.v1.channels.$post(cookie(owner));
-    if (channel.status !== 201) {
-      throw new Error('channel was not created');
-    }
-    const { id: channelId } = await channel.json();
-    const body = { title: 'Hidden', description: 'Not yours' };
+    const { accessToken, channel, client, cookie } = openStreaming();
+    const owner = await accessToken(userId());
+    const stranger = await accessToken(userId());
+    const { id: channelId } = await channel(owner);
+    const body = { description: 'Not yours', title: 'Hidden' };
 
     const missing = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(owner),
-      param: { channelId: new UserId().value },
-      json: body
+      json: body,
+      param: { channelId: userId() }
     });
     const foreign = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(stranger),
-      param: { channelId },
-      json: body
+      json: body,
+      param: { channelId }
     });
 
     expect(missing.status).toBe(404);
@@ -160,23 +110,19 @@ describe('streaming HTTP API', () => {
   });
 
   it('rejects a title or description that breaks the domain rule', async () => {
-    const { client } = streamingApp();
-    const token = await accessToken(new UserId().value);
-    const channel = await client.api.v1.channels.$post(cookie(token));
-    if (channel.status !== 201) {
-      throw new Error('channel was not created');
-    }
-    const { id: channelId } = await channel.json();
+    const { accessToken, channel, client, cookie } = openStreaming();
+    const token = await accessToken(userId());
+    const { id: channelId } = await channel(token);
 
     const blankTitle = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(token),
-      param: { channelId },
-      json: { title: '   ', description: 'Visible' }
+      json: { description: 'Visible', title: '   ' },
+      param: { channelId }
     });
     const longDescription = await client.api.v1.channels[':channelId'].streams.$post({
       ...cookie(token),
-      param: { channelId },
-      json: { title: 'Visible', description: 'a'.repeat(MAX_TEXT_LENGTH + 1) }
+      json: { description: 'a'.repeat(maxStreamTextLength + 1), title: 'Visible' },
+      param: { channelId }
     });
 
     expect(blankTitle.status).toBe(422);
@@ -189,27 +135,18 @@ describe('streaming HTTP API', () => {
   });
 
   it('stores a thumbnail and rejects a file that is not an image', async () => {
-    const { client, media } = streamingApp();
-    const token = await accessToken(new UserId().value);
-    const channel = await client.api.v1.channels.$post(cookie(token));
-    if (channel.status !== 201) {
-      throw new Error('channel was not created');
-    }
-    const { id: channelId } = await channel.json();
-    const stream = await client.api.v1.channels[':channelId'].streams.$post({
-      ...cookie(token),
-      param: { channelId },
-      json: { title: 'With picture', description: 'Thumbnail follows' }
+    const { accessToken, channel, client, cookie, media, stream } = openStreaming();
+    const token = await accessToken(userId());
+    const { id: channelId } = await channel(token);
+    const { id: streamId } = await stream(token, channelId, {
+      description: 'Thumbnail follows',
+      title: 'With picture'
     });
-    if (stream.status !== 201) {
-      throw new Error('stream was not created');
-    }
-    const { id: streamId } = await stream.json();
 
     const invalid = await client.api.v1.streams[':streamId'].thumbnail.$put({
       ...cookie(token),
-      param: { streamId },
-      form: { image: new File([new TextEncoder().encode('not an image')], 'note.txt', { type: 'text/plain' }) }
+      form: { image: new File([new TextEncoder().encode('not an image')], 'note.txt', { type: 'text/plain' }) },
+      param: { streamId }
     });
     expect(invalid.status).toBe(422);
     expect(await invalid.json()).toEqual({ code: 'stream.thumbnail.invalid', message: 'Invalid thumbnail image' });
@@ -217,8 +154,8 @@ describe('streaming HTTP API', () => {
 
     const updated = await client.api.v1.streams[':streamId'].thumbnail.$put({
       ...cookie(token),
-      param: { streamId },
-      form: { image: new File([PNG], 'thumb.png', { type: 'image/png' }) }
+      form: { image: new File([PNG], 'thumb.png', { type: 'image/png' }) },
+      param: { streamId }
     });
     expect(updated.status).toBe(200);
     if (updated.status !== 200) {
@@ -231,34 +168,22 @@ describe('streaming HTTP API', () => {
   });
 
   it('hides a missing stream and a stream owned by someone else', async () => {
-    const { client } = streamingApp();
-    const owner = await accessToken(new UserId().value);
-    const stranger = await accessToken(new UserId().value);
-    const channel = await client.api.v1.channels.$post(cookie(owner));
-    if (channel.status !== 201) {
-      throw new Error('channel was not created');
-    }
-    const { id: channelId } = await channel.json();
-    const stream = await client.api.v1.channels[':channelId'].streams.$post({
-      ...cookie(owner),
-      param: { channelId },
-      json: { title: 'Owned', description: 'Private thumbnail' }
-    });
-    if (stream.status !== 201) {
-      throw new Error('stream was not created');
-    }
-    const { id: streamId } = await stream.json();
+    const { accessToken, channel, client, cookie, stream } = openStreaming();
+    const owner = await accessToken(userId());
+    const stranger = await accessToken(userId());
+    const { id: channelId } = await channel(owner);
+    const { id: streamId } = await stream(owner, channelId, { description: 'Private thumbnail', title: 'Owned' });
     const image = new File([PNG], 'thumb.png', { type: 'image/png' });
 
     const missing = await client.api.v1.streams[':streamId'].thumbnail.$put({
       ...cookie(owner),
-      param: { streamId: new UserId().value },
-      form: { image }
+      form: { image },
+      param: { streamId: userId() }
     });
     const foreign = await client.api.v1.streams[':streamId'].thumbnail.$put({
       ...cookie(stranger),
-      param: { streamId },
-      form: { image }
+      form: { image },
+      param: { streamId }
     });
 
     expect(missing.status).toBe(404);

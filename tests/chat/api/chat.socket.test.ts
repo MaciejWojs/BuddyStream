@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import type { Socket } from 'socket.io';
 
@@ -129,16 +129,15 @@ describe('chat:join', () => {
       secondReplies.push(payload);
     });
     await until(() => reads.gates.length === 2);
-    const logged: unknown[] = [];
-    const report = console.error;
-    console.error = (error: unknown) => {
-      logged.push(error);
-    };
+    let reported: unknown;
+    const logged = spyOn(console, 'error').mockImplementation((error: unknown) => {
+      reported = error;
+    });
     try {
       reads.gates[0]?.reject(new Error('database unavailable'));
       await first;
     } finally {
-      console.error = report;
+      logged.mockRestore();
     }
     reads.gates[1]?.resolve([]);
     await second;
@@ -147,7 +146,7 @@ describe('chat:join', () => {
     expect(errors[0]).toEqual(SUPERSEDED);
     expect(secondReplies[0]).toEqual({ messages: [], streamId });
     expect(opened.rooms.has(streamRoom(streamId))).toBe(true);
-    expect(logged[0]).toBeInstanceOf(Error);
+    expect(reported).toBeInstanceOf(Error);
   });
 
   test('leaves the room when the only history read fails', async () => {
@@ -159,22 +158,21 @@ describe('chat:join', () => {
       replies.push(payload);
     });
     await until(() => reads.gates.length === 1);
-    const logged: unknown[] = [];
-    const report = console.error;
-    console.error = (error: unknown) => {
-      logged.push(error);
-    };
+    let reported: unknown;
+    const logged = spyOn(console, 'error').mockImplementation((error: unknown) => {
+      reported = error;
+    });
     try {
       reads.gates[0]?.reject(new Error('database unavailable'));
       await pending;
     } finally {
-      console.error = report;
+      logged.mockRestore();
     }
 
     expect(replies[0]).toEqual({ code: 'internal', message: 'Internal Server Error' });
     expect(errors[0]).toEqual({ code: 'internal', message: 'Internal Server Error' });
     expect(opened.rooms.has(streamRoom(streamId))).toBe(false);
-    expect(logged[0]).toBeInstanceOf(Error);
+    expect(reported).toBeInstanceOf(Error);
   });
 
   test('leaves the room when a newer join finds a stream that is not live', async () => {

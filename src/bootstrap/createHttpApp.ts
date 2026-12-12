@@ -3,34 +3,19 @@ import { Scalar } from '@scalar/hono-api-reference';
 import { showRoutes } from 'hono/dev';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
-import { EnvProvider } from '@/config/runtime/EnvProvider';
-import { db } from '@/infrastructure/db/client';
-import authRouter from '@/modules/auth/api/auth.routes';
+import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
-import { ChannelDao } from '@/modules/channels/infrastructure/dao/Channel.dao';
-import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
-import followsRouter from '@/modules/follows/api/follows.routes';
+import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
-import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
-import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
-import usersRouter from '@/modules/users/api/users.routes';
+import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
-import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 import { ENV } from '@/shared/types/HonoENV';
 
-export function createHttpApp() {
+export function createHttpApp(repositories: IRepositoryFactory) {
+  const useCases = new UseCaseFactory(repositories);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
-  const env = EnvProvider.getInstance();
-  const channelRepository = new ChannelRepository(new ChannelDao(db));
-  const streamRepository = new StreamRepository(new StreamDao(db));
-  const mediaStorage = createMediaStorageS3({
-    accessKeyId: env.get('S3_ACCESS_KEY_ID'),
-    bucket: env.get('S3_BUCKET'),
-    endpoint: env.get('S3_ENDPOINT'),
-    region: env.get('S3_REGION'),
-    secretAccessKey: env.get('S3_SECRET_ACCESS_KEY'),
-    sessionToken: env.get('S3_SESSION_TOKEN')
-  });
   const app = new OpenAPIHono<ENV>().basePath(basePath);
 
   app.use('*', injectJwtPayload);
@@ -71,13 +56,14 @@ export function createHttpApp() {
     })
   );
 
-  app.route('/auth', authRouter);
-  app.route('/channels', createChannelsRouter(channelRepository));
-  app.route('/channels', createChannelStreamsRouter(channelRepository, streamRepository));
-  app.route('/streams', createStreamsRouter(channelRepository, streamRepository, mediaStorage));
-  app.route('/users', usersRouter);
-  app.route('/users', followsRouter);
+  const mounted = app
+    .route('/auth', createAuthRouter(useCases))
+    .route('/users', createUsersRouter(useCases))
+    .route('/users', createFollowsRouter(useCases))
+    .route('/channels', createChannelsRouter(useCases))
+    .route('/channels', createChannelStreamsRouter(useCases))
+    .route('/streams', createStreamsRouter(useCases));
 
-  showRoutes(app);
-  return app;
+  showRoutes(mounted);
+  return mounted;
 }

@@ -4,20 +4,14 @@ import { verify } from 'hono/jwt';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { EnvProvider } from '@/config/runtime/EnvProvider';
-import { RegenerateAccessToken } from '@/modules/auth/application/use-cases/RegenerateAccessToken';
 import { RefreshToken } from '@/modules/auth/domain/entities/RefreshToken';
 import { RefreshTokenHash } from '@/modules/auth/domain/value-objects/RefreshTokenHash';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
-import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
-import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
-const secret = 'a'.repeat(32);
+import { appTest } from '../../appTestContext';
 
-function setup() {
-  const tokens = new RefreshTokenRepository(new RefreshTokenDaoTest());
-  return { tokens, regenerate: new RegenerateAccessToken(tokens) };
-}
+const secret = 'a'.repeat(32);
 
 function activeToken(userId: UserId) {
   const createdAt = new Date();
@@ -34,7 +28,7 @@ function activeToken(userId: UserId) {
 
 describe('RegenerateAccessToken', () => {
   it('issues an access token for an active refresh token', async () => {
-    const { tokens, regenerate } = setup();
+    const { tokens, regenerate } = appTest();
     const userId = new UserId();
     const refreshToken = activeToken(userId);
     await tokens.save(refreshToken);
@@ -53,7 +47,7 @@ describe('RegenerateAccessToken', () => {
   });
 
   it('rejects a missing refresh token', async () => {
-    const { regenerate } = setup();
+    const { regenerate } = appTest();
 
     await expect(regenerate.execute(RefreshTokenHash.create(secret))).rejects.toEqual(
       expect.objectContaining({ code: 'auth.refresh_token.invalid', message: 'Invalid refresh token' })
@@ -61,7 +55,7 @@ describe('RegenerateAccessToken', () => {
   });
 
   it('rejects a revoked refresh token', async () => {
-    const { tokens, regenerate } = setup();
+    const { tokens, regenerate } = appTest();
     const createdAt = new Date();
     await tokens.save(
       RefreshToken.issue(
@@ -81,7 +75,7 @@ describe('RegenerateAccessToken', () => {
   });
 
   it('rejects an expired refresh token', async () => {
-    const { tokens, regenerate } = setup();
+    const { tokens, regenerate } = appTest();
     const createdAt = new Date(Date.now() - 120_000);
     await tokens.save(
       RefreshToken.reconstitute(

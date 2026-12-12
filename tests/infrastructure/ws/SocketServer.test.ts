@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import { randomUUIDv7 } from 'bun';
 import { sign as signJwt } from 'hono/jwt';
@@ -197,18 +197,17 @@ describe('SocketServer session', () => {
       secret,
       APP_CONFIG.security.jwt_algorithm
     );
-    const logged: unknown[] = [];
-    const report = console.error;
-    console.error = (error: unknown) => {
-      logged.push(error);
-    };
+    let reported: unknown;
+    const logged = spyOn(console, 'error').mockImplementation((error: unknown) => {
+      reported = error;
+    });
     try {
       expect(await sockets.replaceAccessToken(socket, accessToken)).toBe('invalid');
     } finally {
-      console.error = report;
+      logged.mockRestore();
     }
 
-    expect(logged[0]).toBeInstanceOf(Error);
+    expect(reported).toBeInstanceOf(Error);
     expect(socket.data.sessionId).toBe(sessionId);
     expect(socket.data.accessExpiresAt).toBe(exp);
   });

@@ -9,6 +9,10 @@ export class MediaStorageTest implements IMediaStorage {
 
   private readonly root = join(tmpdir(), `platforma-media-${crypto.randomUUID()}`);
 
+  close() {
+    rmSync(this.root, { force: true, recursive: true });
+  }
+
   async delete(key: string) {
     this.opened.delete(key);
     rmSync(join(this.root, key), { force: true });

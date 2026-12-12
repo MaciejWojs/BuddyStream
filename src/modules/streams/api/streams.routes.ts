@@ -1,17 +1,13 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 
-import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
+import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { ChangeStreamThumbnail } from '@/modules/streams/application/usecases/ChangeStreamThumbnail';
-import { CreateStream } from '@/modules/streams/application/usecases/CreateStream';
 import { Stream } from '@/modules/streams/domain/entities/Stream';
-import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
-import { type IMediaStorage } from '@/shared/media/IMediaStorage';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
@@ -39,8 +35,8 @@ function toThumbnail(stream: Stream): StreamThumbnailPayload {
   };
 }
 
-export function createChannelStreamsRouter(channelRepository: IChannelRepository, streamRepository: IStreamRepository) {
-  return new OpenAPIHono<ENV>().openapi(createStreamRoute, async (c) => {
+export function createChannelStreamsRouter(useCases: UseCaseFactory) {
+  const channelStreamsRouter = new OpenAPIHono<ENV>().openapi(createStreamRoute, async (c) => {
     const jwtPayload = c.get('jwt-payload');
     if (!jwtPayload) {
       return c.json({ message: 'Unauthorized' }, 401);
@@ -49,7 +45,7 @@ export function createChannelStreamsRouter(channelRepository: IChannelRepository
     const { channelId } = c.req.valid('param');
     const { title, description } = c.req.valid('json');
     try {
-      const command = new CreateStream(streamRepository, channelRepository);
+      const command = useCases.streams.createStream();
       const stream = await command.execute(
         new UserId(jwtPayload.sub),
         new ChannelId(channelId),
@@ -72,14 +68,12 @@ export function createChannelStreamsRouter(channelRepository: IChannelRepository
       return c.json({ message: 'Internal Server Error' }, 500);
     }
   });
+
+  return channelStreamsRouter;
 }
 
-export function createStreamsRouter(
-  channelRepository: IChannelRepository,
-  streamRepository: IStreamRepository,
-  mediaStorage: IMediaStorage
-) {
-  return new OpenAPIHono<ENV>().openapi(changeStreamThumbnailRoute, async (c) => {
+export function createStreamsRouter(useCases: UseCaseFactory) {
+  const streamsRouter = new OpenAPIHono<ENV>().openapi(changeStreamThumbnailRoute, async (c) => {
     const jwtPayload = c.get('jwt-payload');
     if (!jwtPayload) {
       return c.json({ message: 'Unauthorized' }, 401);
@@ -88,7 +82,7 @@ export function createStreamsRouter(
     const { streamId } = c.req.valid('param');
     const { image } = c.req.valid('form');
     try {
-      const command = new ChangeStreamThumbnail(streamRepository, channelRepository, mediaStorage);
+      const command = useCases.streams.changeStreamThumbnail();
       const stream = await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId), image);
       return c.json(toThumbnail(stream), 200);
     } catch (error) {
@@ -103,4 +97,6 @@ export function createStreamsRouter(
       return c.json({ message: 'Internal Server Error' }, 500);
     }
   });
+
+  return streamsRouter;
 }

@@ -1,26 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 
-import { ChangeAvatar } from '@/modules/users/application/ChangeAvatar';
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
-import { UserDaoTest } from '@/modules/users/infrastructure/dao/User.dao.test';
-import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
 import { imageObjectKey } from '@/shared/media/encodeImage';
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+
+import { appTest } from '../../appTestContext';
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64'
 );
-
-function setup() {
-  const users = new UserRepository(new UserDaoTest());
-  const media = new MediaStorageTest();
-  return { users, media, changeAvatar: new ChangeAvatar(users, media) };
-}
 
 function account() {
   return new User(
@@ -37,7 +29,7 @@ function account() {
 
 describe('ChangeAvatar', () => {
   it('stores the image and a Bun placeholder together', async () => {
-    const { users, media, changeAvatar } = setup();
+    const { users, media, changeAvatar } = appTest();
     const user = account();
     await users.save(user);
 
@@ -56,7 +48,7 @@ describe('ChangeAvatar', () => {
   });
 
   it('leaves the user unchanged when the bytes are not an image', async () => {
-    const { users, media, changeAvatar } = setup();
+    const { users, media, changeAvatar } = appTest();
     const user = account();
     await users.save(user);
 
@@ -68,7 +60,7 @@ describe('ChangeAvatar', () => {
   });
 
   it('rejects a missing user before uploading', async () => {
-    const { media, changeAvatar } = setup();
+    const { media, changeAvatar } = appTest();
 
     await expect(changeAvatar.execute(new UserId(), PNG)).rejects.toEqual(
       expect.objectContaining({ code: 'user.not_found' })
