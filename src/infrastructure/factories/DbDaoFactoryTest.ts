@@ -1,7 +1,9 @@
 import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
 import { GlobalRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao.test';
+import { GlobalRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao.test';
 import { PermissionDaoTest } from '@/modules/authorization/infrastructure/dao/Permission.dao.test';
 import { StreamerRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao.test';
+import { StreamerRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRolePermission.dao.test';
 import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageEditDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessageEdit.dao.test';
@@ -20,11 +22,15 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
 
   private follows: FollowDaoTest | undefined;
 
+  private globalRolePermissions: GlobalRolePermissionDaoTest | undefined;
+
   private globalRoles: GlobalRoleDaoTest | undefined;
 
   private permissions: PermissionDaoTest | undefined;
 
   private refreshTokens: RefreshTokenDaoTest | undefined;
+
+  private streamerRolePermissions: StreamerRolePermissionDaoTest | undefined;
 
   private streamerRoles: StreamerRoleDaoTest | undefined;
 
@@ -57,6 +63,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
     return this.globalRoles;
   }
 
+  globalRolePermissionDao() {
+    this.globalRolePermissions ??= new GlobalRolePermissionDaoTest();
+    return this.globalRolePermissions;
+  }
+
   permissionDao() {
     this.permissions ??= new PermissionDaoTest();
     return this.permissions;
@@ -75,6 +86,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   streamerRoleDao() {
     this.streamerRoles ??= new StreamerRoleDaoTest();
     return this.streamerRoles;
+  }
+
+  streamerRolePermissionDao() {
+    this.streamerRolePermissions ??= new StreamerRolePermissionDaoTest();
+    return this.streamerRolePermissions;
   }
 
   userDao() {

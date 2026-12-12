@@ -9,6 +9,10 @@ const authorizationErrorCatalog = {
     kind: 'validation',
     message: 'Invalid permission description'
   },
+  'permission.not_found': {
+    kind: 'not_found',
+    message: 'Permission not found'
+  },
   'role.code.invalid': {
     kind: 'validation',
     message: 'Invalid role code'
@@ -21,13 +25,29 @@ const authorizationErrorCatalog = {
     kind: 'conflict',
     message: 'Global role already exists'
   },
+  'role.global.not_found': {
+    kind: 'not_found',
+    message: 'Global role not found'
+  },
   'role.name.invalid': {
     kind: 'validation',
     message: 'Invalid role name'
   },
+  'role.permission.already_granted': {
+    kind: 'conflict',
+    message: 'Permission already granted to role'
+  },
+  'role.permission.not_granted': {
+    kind: 'not_found',
+    message: 'Permission is not granted to role'
+  },
   'role.streamer.already_exists': {
     kind: 'conflict',
     message: 'Streamer role already exists'
+  },
+  'role.streamer.not_found': {
+    kind: 'not_found',
+    message: 'Streamer role not found'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 

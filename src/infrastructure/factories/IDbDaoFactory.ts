@@ -1,7 +1,9 @@
 import { type IRefreshTokenDao } from '@/modules/auth/infrastructure/dao/IRefreshToken.dao';
 import { type IGlobalRoleDao } from '@/modules/authorization/infrastructure/dao/IGlobalRole.dao';
+import { type IGlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/IGlobalRolePermission.dao';
 import { type IPermissionDao } from '@/modules/authorization/infrastructure/dao/IPermission.dao';
 import { type IStreamerRoleDao } from '@/modules/authorization/infrastructure/dao/IStreamerRole.dao';
+import { type IStreamerRolePermissionDao } from '@/modules/authorization/infrastructure/dao/IStreamerRolePermission.dao';
 import { type IChannelDao } from '@/modules/channels/infrastructure/dao/IChannel.dao';
 import { type IChatMessageDao } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 import { type IChatMessageEditDao } from '@/modules/chat/infrastructure/dao/IChatMessageEdit.dao';
@@ -15,9 +17,11 @@ export interface IDbDaoFactory {
   chatMessageEditDao(): IChatMessageEditDao;
   followDao(): IFollowDao;
   globalRoleDao(): IGlobalRoleDao;
+  globalRolePermissionDao(): IGlobalRolePermissionDao;
   permissionDao(): IPermissionDao;
   refreshTokenDao(): IRefreshTokenDao;
   streamDao(): IStreamDao;
   streamerRoleDao(): IStreamerRoleDao;
+  streamerRolePermissionDao(): IStreamerRolePermissionDao;
   userDao(): IUserDao;
 }

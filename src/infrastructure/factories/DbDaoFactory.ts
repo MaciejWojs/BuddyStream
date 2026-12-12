@@ -1,8 +1,10 @@
 import { db } from '@/infrastructure/db/client';
 import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
 import { GlobalRoleDao } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao';
+import { GlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao';
 import { PermissionDao } from '@/modules/authorization/infrastructure/dao/Permission.dao';
 import { StreamerRoleDao } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao';
+import { StreamerRolePermissionDao } from '@/modules/authorization/infrastructure/dao/StreamerRolePermission.dao';
 import { ChannelDao } from '@/modules/channels/infrastructure/dao/Channel.dao';
 import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
 import { ChatMessageEditDao } from '@/modules/chat/infrastructure/dao/ChatMessageEdit.dao';
@@ -33,6 +35,10 @@ export class DbDaoFactory implements IDbDaoFactory {
     return new GlobalRoleDao(db);
   }
 
+  globalRolePermissionDao() {
+    return new GlobalRolePermissionDao(db);
+  }
+
   permissionDao() {
     return new PermissionDao(db);
   }
@@ -47,6 +53,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   streamerRoleDao() {
     return new StreamerRoleDao(db);
+  }
+
+  streamerRolePermissionDao() {
+    return new StreamerRolePermissionDao(db);
   }
 
   userDao() {

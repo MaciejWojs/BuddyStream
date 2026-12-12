@@ -1,7 +1,9 @@
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
+import { GlobalRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/GlobalRolePermission.repository';
 import { PermissionRepository } from '@/modules/authorization/infrastructure/repository/Permission.repository';
 import { StreamerRoleRepository } from '@/modules/authorization/infrastructure/repository/StreamerRole.repository';
+import { StreamerRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/StreamerRolePermission.repository';
 import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
 import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
@@ -35,6 +37,10 @@ export class RepositoryFactory implements IRepositoryFactory {
     return new FollowRepository(this.dao.followDao());
   }
 
+  globalRolePermissionRepository() {
+    return new GlobalRolePermissionRepository(this.dao.globalRolePermissionDao());
+  }
+
   globalRoleRepository() {
     return new GlobalRoleRepository(this.dao.globalRoleDao());
   }
@@ -49,6 +55,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   refreshTokenRepository() {
     return new RefreshTokenRepository(this.dao.refreshTokenDao());
+  }
+
+  streamerRolePermissionRepository() {
+    return new StreamerRolePermissionRepository(this.dao.streamerRolePermissionDao());
   }
 
   streamerRoleRepository() {
