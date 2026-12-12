@@ -1,0 +1,130 @@
+import { describe, expect, test } from 'bun:test';
+
+import { randomUUIDv7 } from 'bun';
+import { z } from 'zod';
+
+import { inspectSocketEvents, showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
+import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
+import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
+
+const sampleEvents = {
+  ack: {
+    'auth:extend': z.object({ exp: z.number() }),
+    'chat:join': z.object({ streamId: z.string() }),
+    orphan: z.object({})
+  },
+  incoming: {
+    'auth:extend': z.object({ accessToken: z.string() }),
+    'chat:join': z.object({ streamId: z.string() }),
+    'chat:send': z.object({ body: z.string() })
+  },
+  outgoing: {
+    'chat:error': z.object({ code: z.string() }),
+    'chat:message': z.object({ id: z.string() })
+  }
+};
+
+function capture(show: () => void): string[] {
+  const lines: string[] = [];
+  const log = console.log;
+  console.log = (...args: unknown[]) => {
+    lines.push(args.map(String).join(' '));
+  };
+  try {
+    show();
+  } finally {
+    console.log = log;
+  }
+  return lines;
+}
+
+describe('inspectSocketEvents', () => {
+  test('lists an acknowledgement after its event, then outgoing responses', () => {
+    expect(inspectSocketEvents(sampleEvents)).toEqual([
+      { direction: 'IN', name: 'auth:extend' },
+      { direction: 'ACK', name: 'auth:extend' },
+      { direction: 'IN', name: 'chat:join' },
+      { direction: 'ACK', name: 'chat:join' },
+      { direction: 'IN', name: 'chat:send' },
+      { direction: 'ACK', name: 'orphan' },
+      { direction: 'OUT', name: 'chat:error' },
+      { direction: 'OUT', name: 'chat:message' }
+    ]);
+  });
+
+  test('lists the registered socket contract', () => {
+    expect(
+      inspectSocketEvents({
+        ack: { ...authAckEvents, ...chatAckEvents },
+        incoming: { ...authIncomingEvents, ...chatIncomingEvents },
+        outgoing: { ...chatOutgoingEvents }
+      })
+    ).toEqual([
+      { direction: 'IN', name: 'auth:extend' },
+      { direction: 'ACK', name: 'auth:extend' },
+      { direction: 'IN', name: 'chat:join' },
+      { direction: 'ACK', name: 'chat:join' },
+      { direction: 'IN', name: 'chat:leave' },
+      { direction: 'ACK', name: 'chat:leave' },
+      { direction: 'IN', name: 'chat:send' },
+      { direction: 'ACK', name: 'chat:send' },
+      { direction: 'OUT', name: 'chat:error' },
+      { direction: 'OUT', name: 'chat:message' }
+    ]);
+  });
+});
+
+describe('showSocketEvents', () => {
+  test('aligns directions the same way Hono aligns methods', () => {
+    const lines = capture(() => {
+      showSocketEvents(sampleEvents, { colorize: false });
+    });
+    expect(lines).toEqual([
+      'IN   auth:extend',
+      'ACK  auth:extend',
+      'IN   chat:join',
+      'ACK  chat:join',
+      'IN   chat:send',
+      'ACK  orphan',
+      'OUT  chat:error',
+      'OUT  chat:message'
+    ]);
+  });
+
+  test('colors only the direction label', () => {
+    const lines = capture(() => {
+      showSocketEvents({ incoming: { 'chat:send': z.object({}) }, outgoing: {} }, { colorize: true });
+    });
+    expect(lines).toEqual(['\x1b[32mIN\x1b[0m  chat:send']);
+  });
+});
+
+describe('socket acknowledgements', () => {
+  const streamId = randomUUIDv7();
+  const message = {
+    authorId: randomUUIDv7(),
+    body: 'hi',
+    createdAt: '2026-12-12T12:00:00.000Z',
+    id: randomUUIDv7(),
+    streamId
+  };
+
+  test('accepts the auth:extend expiry and an error', () => {
+    expect(authAckEvents['auth:extend'].safeParse({ exp: 1_700_000_000 }).success).toBe(true);
+    expect(
+      authAckEvents['auth:extend'].safeParse({ code: 'auth.rate_limited', message: 'Too many session extensions' })
+        .success
+    ).toBe(true);
+    expect(authAckEvents['auth:extend'].safeParse({ exp: 'soon' }).success).toBe(false);
+  });
+
+  test('accepts chat acknowledgements and their errors', () => {
+    expect(chatAckEvents['chat:join'].safeParse({ messages: [message], streamId }).success).toBe(true);
+    expect(chatAckEvents['chat:leave'].safeParse({ streamId }).success).toBe(true);
+    expect(chatAckEvents['chat:send'].safeParse({ id: message.id }).success).toBe(true);
+    expect(
+      chatAckEvents['chat:send'].safeParse({ code: 'chat.room.not_joined', message: 'Join the stream' }).success
+    ).toBe(true);
+    expect(chatAckEvents['chat:join'].safeParse({ messages: [], streamId: 'not-a-uuid' }).success).toBe(false);
+  });
+});

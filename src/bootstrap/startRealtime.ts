@@ -7,11 +7,12 @@ import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory'
 import { createKeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { bindSessionEnd, bindSocketServer } from '@/infrastructure/ws/currentSocketServer';
 import { RoomBroadcast } from '@/infrastructure/ws/RoomBroadcast';
+import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
-import { authIncomingEvents } from '@/modules/auth/api/auth.events';
+import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
 import { registerAuthSocket } from '@/modules/auth/api/auth.socket';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
-import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
+import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 
@@ -22,7 +23,14 @@ function publishedId(data: unknown): unknown {
   return data.id;
 }
 
+const socketEvents = {
+  ack: { ...authAckEvents, ...chatAckEvents },
+  incoming: { ...authIncomingEvents, ...chatIncomingEvents },
+  outgoing: { ...chatOutgoingEvents }
+};
+
 export async function startRealtime(repositories: IRepositoryFactory) {
+  showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories);
   const streams = repositories.streamRepository();
@@ -31,8 +39,8 @@ export async function startRealtime(repositories: IRepositoryFactory) {
   const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
     {
-      incoming: { ...authIncomingEvents, ...chatIncomingEvents },
-      outgoing: { ...chatOutgoingEvents }
+      incoming: socketEvents.incoming,
+      outgoing: socketEvents.outgoing
     },
     async (sessionId) => {
       const token = await refreshTokens.findById(new RefreshTokenId(sessionId));
