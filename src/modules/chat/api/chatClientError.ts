@@ -2,7 +2,11 @@ import { asClientDomainError, type ClientDomainErrorBody } from '@/shared/api/er
 
 import { ChatError } from '../domain/errors/ChatErrors';
 
-const CONFLICT_CODES = new Set<ChatError['code']>(['chat.message.deleted', 'chat.stream.not_live']);
+const CONFLICT_CODES = new Set<ChatError['code']>([
+  'chat.message.deleted',
+  'chat.message.not_author',
+  'chat.stream.not_live'
+]);
 
 export function chatClientError(error: unknown): ClientDomainErrorBody | null {
   if (error instanceof ChatError && CONFLICT_CODES.has(error.code)) {

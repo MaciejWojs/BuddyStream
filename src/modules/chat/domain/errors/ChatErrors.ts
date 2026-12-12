@@ -9,6 +9,10 @@ const chatErrorCatalog = {
     kind: 'invariant',
     message: 'Deleted chat message cannot be edited'
   },
+  'chat.message.not_author': {
+    kind: 'invariant',
+    message: 'Only the author can edit a chat message'
+  },
   'chat.message.not_found': {
     kind: 'not_found',
     message: 'Chat message not found'

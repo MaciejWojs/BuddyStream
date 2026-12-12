@@ -33,15 +33,14 @@ async function liveMessage() {
 
 describe('EditChatMessage', () => {
   it('replaces the body and stores the previous one while the stream is live', async () => {
-    const { edits, messages, editChatMessage, sent } = await liveMessage();
-    const editorId = new UserId();
+    const { authorId, edits, messages, editChatMessage, sent } = await liveMessage();
 
-    const edited = await editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), editorId);
+    const edited = await editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), authorId);
 
     expect(edited.message.body.value).toBe('Druga');
     expect(edited.message.authorId.value).toBe(sent.authorId.value);
     expect(edited.edit.previousBody.value).toBe('Pierwsza');
-    expect(edited.edit.editedBy.value).toBe(editorId.value);
+    expect(edited.edit.editedBy.value).toBe(authorId.value);
     expect((await messages.findById(sent.id))?.body.value).toBe('Druga');
     expect((await edits.findById(edited.edit.id))?.previousBody.value).toBe('Pierwsza');
   });
@@ -63,12 +62,24 @@ describe('EditChatMessage', () => {
     ).rejects.toEqual(expect.objectContaining({ code: 'chat.message.not_found', message: 'Chat message not found' }));
   });
 
+  it('rejects an editor who is not the author', async () => {
+    const { messages, editChatMessage, sent } = await liveMessage();
+
+    await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), new UserId())).rejects.toEqual(
+      expect.objectContaining({
+        code: 'chat.message.not_author',
+        message: 'Only the author can edit a chat message'
+      })
+    );
+    expect((await messages.findById(sent.id))?.body.value).toBe('Pierwsza');
+  });
+
   it('rejects a deleted message', async () => {
     const { messages, editChatMessage, sent } = await liveMessage();
     const stored = await messages.findById(sent.id);
     await messages.save(stored!.remove());
 
-    await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), new UserId())).rejects.toEqual(
+    await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), sent.authorId)).rejects.toEqual(
       expect.objectContaining({ code: 'chat.message.deleted', message: 'Deleted chat message cannot be edited' })
     );
     expect((await messages.findById(sent.id))?.body.value).toBe('Pierwsza');

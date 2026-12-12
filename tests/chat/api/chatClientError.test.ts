@@ -19,6 +19,11 @@ describe('chatClientError', () => {
     expect(chatClientError(error)).toEqual({ code: 'chat.message.deleted', message: error.message });
   });
 
+  test('surfaces an edit by someone other than the author', () => {
+    const error = new ChatError('chat.message.not_author');
+    expect(chatClientError(error)).toEqual({ code: 'chat.message.not_author', message: error.message });
+  });
+
   test('hides an unexpected error', () => {
     expect(chatClientError(new Error('database'))).toBeNull();
   });

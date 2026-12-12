@@ -36,6 +36,9 @@ export class EditChatMessage {
     if (stream.status.value !== 'live') {
       throw new ChatError('chat.stream.not_live');
     }
+    if (message.authorId.value !== editedBy.value) {
+      throw new ChatError('chat.message.not_author');
+    }
 
     const edited = message.edit(nextBody, editedBy, new ChatMessageEditId());
     await this.chatMessageRepository.save(edited.message);
