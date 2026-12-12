@@ -9,6 +9,7 @@ import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { RefreshTokenHash } from '../domain/value-objects/RefreshTokenHash';
@@ -22,7 +23,7 @@ const accessTokenCookieName = APP_CONFIG.http.accessTokenCookie.name;
 const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
 
 export function createAuthRouter(useCases: UseCaseFactory) {
-  const authRouter = new OpenAPIHono<ENV>()
+  const authRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(meRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
       if (!jwtPayload) {

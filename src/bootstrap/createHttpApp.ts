@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 import { showRoutes } from 'hono/dev';
+import { HTTPException } from 'hono/http-exception';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
@@ -11,12 +12,21 @@ import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 export function createHttpApp(repositories: IRepositoryFactory) {
   const useCases = new UseCaseFactory(repositories);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
-  const app = new OpenAPIHono<ENV>().basePath(basePath);
+  const app = new OpenAPIHono<ENV>({ defaultHook }).basePath(basePath);
+
+  app.onError((error, c) => {
+    if (error instanceof HTTPException) {
+      return c.json({ cause: error.cause, message: error.message }, error.status);
+    }
+    console.error(error);
+    return c.json({ message: 'Internal Server Error' }, 500);
+  });
 
   app.use('*', injectJwtPayload);
 

@@ -4,6 +4,7 @@ import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { createChannelRoute } from './openapi/createChannel';
@@ -18,7 +19,7 @@ function toChannel(channel: Channel): ChannelPayload {
 }
 
 export function createChannelsRouter(useCases: UseCaseFactory) {
-  const channelsRouter = new OpenAPIHono<ENV>().openapi(createChannelRoute, async (c) => {
+  const channelsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(createChannelRoute, async (c) => {
     const jwtPayload = c.get('jwt-payload');
     if (!jwtPayload) {
       return c.json({ message: 'Unauthorized' as const }, 401);

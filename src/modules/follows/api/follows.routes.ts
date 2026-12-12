@@ -4,13 +4,14 @@ import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { FollowError } from '@/modules/follows/domain/errors/FollowErrors';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { followUserRoute } from './openapi/followUser';
 import { unfollowUserRoute } from './openapi/unfollowUser';
 
 export function createFollowsRouter(useCases: UseCaseFactory) {
-  const followsRouter = new OpenAPIHono<ENV>()
+  const followsRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(followUserRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
       if (!jwtPayload) {

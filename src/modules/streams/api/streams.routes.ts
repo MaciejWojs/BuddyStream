@@ -8,6 +8,7 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
@@ -36,7 +37,7 @@ function toThumbnail(stream: Stream): StreamThumbnailPayload {
 }
 
 export function createChannelStreamsRouter(useCases: UseCaseFactory) {
-  const channelStreamsRouter = new OpenAPIHono<ENV>().openapi(createStreamRoute, async (c) => {
+  const channelStreamsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(createStreamRoute, async (c) => {
     const jwtPayload = c.get('jwt-payload');
     if (!jwtPayload) {
       return c.json({ message: 'Unauthorized' }, 401);
@@ -73,7 +74,7 @@ export function createChannelStreamsRouter(useCases: UseCaseFactory) {
 }
 
 export function createStreamsRouter(useCases: UseCaseFactory) {
-  const streamsRouter = new OpenAPIHono<ENV>().openapi(changeStreamThumbnailRoute, async (c) => {
+  const streamsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(changeStreamThumbnailRoute, async (c) => {
     const jwtPayload = c.get('jwt-payload');
     if (!jwtPayload) {
       return c.json({ message: 'Unauthorized' }, 401);

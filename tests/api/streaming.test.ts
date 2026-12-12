@@ -13,7 +13,12 @@ describe('streaming HTTP API', () => {
 
     const response = await client.api.v1.channels.$post(cookie('not-a-jwt'));
 
-    expect(statusCode(response)).toBe(400);
+    expect(statusCode(response)).toBe(422);
+    const body: unknown = await response.json();
+    expect(body).toEqual({
+      cause: [{ error: 'Invalid JWT', field: 'accessToken' }],
+      message: 'ValidationError'
+    });
   });
 
   it('rejects an access token signed with another secret', async () => {

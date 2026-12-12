@@ -7,6 +7,7 @@ import { Email } from '@/modules/users/domain/value-objects/Email';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { changeAvatarRoute } from './openapi/changeAvatar';
@@ -26,7 +27,7 @@ function toProfile(user: User): MePayload {
 }
 
 export function createUsersRouter(useCases: UseCaseFactory) {
-  const usersRouter = new OpenAPIHono<ENV>()
+  const usersRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(changeUsernameRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
       if (!jwtPayload) {
