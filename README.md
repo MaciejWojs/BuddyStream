@@ -1,13 +1,89 @@
-To install dependencies:
+# buddy-stream-backend
+
+BuddyStream is a social live-video platform. A person registers, follows other people, opens a channel, and goes live. Viewers play that broadcast and talk in its chat. Amazon IVS accepts the video and serves playback. This service keeps the application side: accounts, roles, channel and stream records, follows, avatars, thumbnails, and the chat.
+
+One Bun process serves HTTP and Socket.IO. Hono handles HTTP under `/api/v1`. Socket.IO handles chat and session extension at `/socket.io/`. Access and refresh tokens travel as HttpOnly cookies (`accessToken`, `refreshToken`).
+
+## Stack
+
+- [Bun](https://bun.sh) 1.4
+- [Hono](https://hono.dev) with Zod OpenAPI and [Scalar](https://scalar.com)
+- PostgreSQL 18, Drizzle schema, [Atlas](https://atlasgo.io) migrations
+- Socket.IO on `@socket.io/bun-engine`
+- S3-compatible storage for avatars and stream thumbnails
+- Optional [Valkey](https://valkey.io) for chat rate limits and fan-out across instances
+
+## Requirements
+
+- Bun 1.4
+- PostgreSQL 18
+- [mise](https://mise.jdx.dev) when generating or applying migrations (`atlas` is pinned in `mise.toml`)
+- Docker when generating a migration (`atlas.hcl` boots a throwaway Postgres 18)
+
+## Configuration
+
+Put these in `.env`. The file is gitignored. `bun run dev` loads it.
+
+| Variable               | Required | Role                                                                         |
+| ---------------------- | -------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`         | yes      | PostgreSQL URL for the SQL client and Drizzle Kit                            |
+| `ACCESS_TOKEN_SECRET`  | yes      | HMAC secret for access JWTs, 15–64 characters                                |
+| `CLIENT_ORIGIN`        | yes      | Origin allowed by Socket.IO CORS (`credentials: true`)                       |
+| `S3_ACCESS_KEY_ID`     | yes      | Object storage credentials                                                   |
+| `S3_SECRET_ACCESS_KEY` | yes      | Object storage credentials                                                   |
+| `S3_BUCKET`            | yes      | Bucket for avatars and thumbnails                                            |
+| `S3_REGION`            | yes      | Bucket region                                                                |
+| `S3_ENDPOINT`          | no       | Custom S3 endpoint                                                           |
+| `S3_SESSION_TOKEN`     | no       | Temporary credentials                                                        |
+| `VALKEY_URL`           | no       | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
+| `PORT`                 | no       | Listen port. Defaults to `3000`                                              |
+
+## Run locally
 
 ```sh
 bun install
-```
-
-To run:
-
-```sh
+bun run db-apply
 bun run dev
 ```
 
-open http://localhost:3000
+Postgres must already be reachable at `DATABASE_URL`.
+
+- API reference: http://localhost:3000/api/v1/docs/scalar
+- OpenAPI document: http://localhost:3000/api/v1/docs
+
+HTTP routes cover auth, the signed-in user, channels, streams, and follows. Chat is Socket.IO only. Notes for both live in `docs/api-endpoints.md` and `docs/ws-endpoints.md`.
+
+## Database
+
+The Drizzle schema is `src/infrastructure/db/schema`. Atlas stores SQL in `atlas/migrations`.
+
+```sh
+bun run db-diff   # write a migration from the current schema
+bun run db-apply  # apply atlas/migrations using DATABASE_URL from .env
+```
+
+`db-diff` needs a running Docker daemon. `db-apply` sources `.env` itself.
+
+## Checks
+
+```sh
+bun run format:check
+bun run lint
+bun run typecheck
+bun test
+```
+
+`bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, and `bun audit` (see `.github/workflows/check.yaml`).
+
+## Layout
+
+```
+src/bootstrap     HTTP app and the Socket.IO server
+src/config        compile-time app settings and runtime env
+src/modules       auth, users, channels, streams, follows, chat, authorization
+src/infrastructure  database, factories, sockets, object storage
+docs              endpoint and authorization notes
+atlas/migrations  SQL applied to Postgres
+```
+
+Each module splits into `api`, `application`, `domain`, and `infrastructure`.
