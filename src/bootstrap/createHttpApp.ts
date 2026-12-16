@@ -1,9 +1,11 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
+import { cors } from 'hono/cors';
 import { showRoutes } from 'hono/dev';
 import { HTTPException } from 'hono/http-exception';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
@@ -35,6 +37,7 @@ export function createHttpApp(repositories: IRepositoryFactory) {
     return c.json({ message: 'Internal Server Error' }, 500);
   });
 
+  app.use('*', cors({ credentials: true, origin: EnvProvider.getInstance().get('CLIENT_ORIGIN') }));
   app.use('*', injectJwtPayload);
 
   app.get('/', (c) => {

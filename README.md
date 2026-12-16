@@ -28,7 +28,7 @@ Put these in `.env`. The file is gitignored. `bun run dev` loads it.
 | ---------------------- | -------- | ---------------------------------------------------------------------------- |
 | `DATABASE_URL`         | yes      | PostgreSQL URL for the SQL client and Drizzle Kit                            |
 | `ACCESS_TOKEN_SECRET`  | yes      | HMAC secret for access JWTs, 15–64 characters                                |
-| `CLIENT_ORIGIN`        | yes      | Origin allowed by Socket.IO CORS (`credentials: true`)                       |
+| `CLIENT_ORIGIN`        | yes      | Frontend origin allowed by HTTP and Socket.IO CORS (`credentials: true`)     |
 | `S3_ACCESS_KEY_ID`     | yes      | Object storage credentials                                                   |
 | `S3_SECRET_ACCESS_KEY` | yes      | Object storage credentials                                                   |
 | `S3_BUCKET`            | yes      | Bucket for avatars and thumbnails                                            |
