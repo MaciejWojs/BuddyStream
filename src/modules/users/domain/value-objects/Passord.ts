@@ -62,6 +62,7 @@ export class Password {
   }
 
   async verify(pass: string): Promise<boolean> {
-    return bunPassword.verify(pass, this.hashedPass);
+    // `create` hashes the trimmed password.
+    return bunPassword.verify(pass.trim(), this.hashedPass);
   }
 }

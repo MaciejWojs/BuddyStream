@@ -69,12 +69,12 @@ describe('Password', () => {
       expect(await password.verify(`${strongRawPassword}x`)).toBe(false);
     });
 
-    // Known bug: `create` trims the password and `verify` does not. Change to `it` once it is fixed.
-    it.failing('accepts the same characters that created the password, outer spaces included', async () => {
+    it('ignores outer spaces, just like create', async () => {
       const typed = ` ${strongRawPassword} `;
       const password = await Password.create(typed);
 
       expect(await password.verify(typed)).toBe(true);
+      expect(await password.verify(strongRawPassword)).toBe(true);
     });
   });
 });
