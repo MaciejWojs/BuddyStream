@@ -72,10 +72,13 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:edit' },
       { direction: 'IN', name: 'chat:delete' },
       { direction: 'ACK', name: 'chat:delete' },
+      { direction: 'IN', name: 'chat:restore' },
+      { direction: 'ACK', name: 'chat:restore' },
       { direction: 'OUT', name: 'chat:error' },
       { direction: 'OUT', name: 'chat:message' },
       { direction: 'OUT', name: 'chat:edit' },
-      { direction: 'OUT', name: 'chat:delete' }
+      { direction: 'OUT', name: 'chat:delete' },
+      { direction: 'OUT', name: 'chat:restore' }
     ]);
   });
 });

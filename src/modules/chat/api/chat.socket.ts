@@ -8,6 +8,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { EditChatMessage } from '../application/usecases/EditChatMessage';
 import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
+import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 import { ChatError } from '../domain/errors/ChatErrors';
@@ -28,6 +29,7 @@ export type ChatSocketDeps = {
   editChatMessage: EditChatMessage;
   listRecentChatMessages: ListRecentChatMessages;
   removeChatMessage: RemoveChatMessage;
+  restoreChatMessage: RestoreChatMessage;
   sendChatMessage: SendChatMessage;
   streams: IStreamRepository;
 };
@@ -320,6 +322,51 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
         }
       } catch (error) {
         console.error('chat delete broadcast dropped', removed.message.id.value, error);
+      }
+    })();
+  });
+
+  sockets.on(socket, 'chat:restore', (data, ack) => {
+    void (async () => {
+      if (refuse(sockets, socket, ack)) {
+        return;
+      }
+      if (!socket.rooms.has(streamRoom(data.streamId))) {
+        reply(sockets, socket, ack, NOT_JOINED);
+        return;
+      }
+      if (!(await admit(ack))) {
+        return;
+      }
+      let restored: Awaited<ReturnType<RestoreChatMessage['execute']>>;
+      try {
+        restored = await deps.restoreChatMessage.execute(
+          new ChatMessageId(data.messageId),
+          new UserId(socket.data.userId),
+          new StreamId(data.streamId)
+        );
+      } catch (error) {
+        fail(sockets, socket, ack, error);
+        return;
+      }
+      // The others have dropped the message, so they need all of it, not only its id.
+      const payload = wireMessage(restored.message);
+      ack?.(payload);
+      if (!restored.changed) {
+        return;
+      }
+      try {
+        const delivered = sockets.emitToOthers(
+          socket,
+          streamRoom(restored.message.streamId.value),
+          'chat:restore',
+          payload
+        );
+        if (!delivered) {
+          console.error('chat restore broadcast dropped', restored.message.id.value);
+        }
+      } catch (error) {
+        console.error('chat restore broadcast dropped', restored.message.id.value, error);
       }
     })();
   });

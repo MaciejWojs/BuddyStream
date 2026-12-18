@@ -449,3 +449,91 @@ describe('chat:delete', () => {
     expect(errors[0]).toEqual(replies[0]);
   });
 });
+
+describe('chat:restore', () => {
+  const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
+  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
+  const authorId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2913';
+  const restoredMessage = {
+    authorId: { value: authorId },
+    body: { value: 'Pierwsza' },
+    createdAt: new Date('2026-12-12T12:00:00.000Z'),
+    id: { value: messageId },
+    streamId: { value: streamId }
+  };
+
+  /** Sends one `chat:restore` and returns what the sender and the room got. */
+  async function restore(execute: () => Promise<unknown>, joined = true) {
+    const opened = openSocket();
+    opened.socket.data.userId = userId;
+    if (joined) {
+      opened.rooms.add(streamRoom(streamId));
+    }
+    const calls: string[][] = [];
+    const broadcasts: unknown[][] = [];
+    const handlers = new Map<string, (data: unknown, ack: (payload: unknown) => void) => void>();
+    const deps = {
+      admission: { allow: async () => true },
+      restoreChatMessage: {
+        execute(...ids: { value: string }[]) {
+          calls.push(ids.map((id) => id.value));
+          return execute();
+        }
+      }
+    } as unknown as ChatSocketDeps;
+    const server = {
+      emit() {},
+      emitToOthers(_socket: Socket, ...broadcast: unknown[]) {
+        broadcasts.push(broadcast);
+        return true;
+      },
+      hasSession: () => true,
+      isClosed: () => false,
+      on(_socket: Socket, event: string, handler: (data: unknown, ack: (payload: unknown) => void) => void) {
+        handlers.set(event, handler);
+      }
+    } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
+    registerChatSocket(opened.socket, server, deps);
+    const reply = await new Promise((resolve) => {
+      handlers.get('chat:restore')?.({ messageId, streamId }, resolve);
+    });
+    return { broadcasts, calls, reply };
+  }
+
+  test('sends the whole message to the sender and to the room', async () => {
+    const { broadcasts, calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }));
+
+    expect(calls).toEqual([[messageId, userId, streamId]]);
+    expect(reply).toEqual({
+      authorId,
+      body: 'Pierwsza',
+      createdAt: '2026-12-12T12:00:00.000Z',
+      id: messageId,
+      streamId
+    });
+    expect(broadcasts).toEqual([[streamRoom(streamId), 'chat:restore', reply]]);
+  });
+
+  test('does not broadcast a message that was not deleted', async () => {
+    const { broadcasts, reply } = await restore(async () => ({ changed: false, message: restoredMessage }));
+
+    expect(reply).toEqual(expect.objectContaining({ id: messageId }));
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('returns a permission denial to the sender only', async () => {
+    const { broadcasts, reply } = await restore(async () => {
+      throw new AuthorizationError('permission.denied');
+    });
+
+    expect(reply).toEqual({ code: 'permission.denied', message: 'Permission denied' });
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('refuses a socket that has not joined the stream', async () => {
+    const { calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }), false);
+
+    expect(reply).toEqual({ code: 'chat.room.not_joined', message: 'Join the stream before sending' });
+    expect(calls).toEqual([]);
+  });
+});

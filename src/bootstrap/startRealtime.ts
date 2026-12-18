@@ -37,6 +37,7 @@ export async function startRealtime(repositories: IRepositoryFactory) {
   const editChatMessage = useCases.chat.editChatMessage();
   const listRecentChatMessages = useCases.chat.listRecentChatMessages();
   const removeChatMessage = useCases.chat.removeChatMessage();
+  const restoreChatMessage = useCases.chat.restoreChatMessage();
   const sendChatMessage = useCases.chat.sendChatMessage();
   const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
@@ -57,6 +58,7 @@ export async function startRealtime(repositories: IRepositoryFactory) {
     editChatMessage,
     listRecentChatMessages,
     removeChatMessage,
+    restoreChatMessage,
     sendChatMessage,
     streams
   };
