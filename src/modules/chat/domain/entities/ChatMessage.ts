@@ -42,4 +42,12 @@ export class ChatMessage {
     const deletedAt = new Date();
     return new ChatMessage(this.id, this.streamId, this.authorId, this.body, deletedAt, this.createdAt, deletedAt);
   }
+
+  restore(): ChatMessage {
+    if (this.deletedAt === null) {
+      return this;
+    }
+
+    return new ChatMessage(this.id, this.streamId, this.authorId, this.body, null, this.createdAt, new Date());
+  }
 }

@@ -3,7 +3,6 @@ import { describe, expect, it } from 'bun:test';
 import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -11,28 +10,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../../appTestContext';
 import { account, globalRole, permission, streamerRole } from '../../authorization/application/fixtures';
-
-async function liveMessage() {
-  const context = appTest();
-  const owner = account('ada', 'ada@example.com');
-  const author = account('bob', 'bob@example.com');
-  await context.repositories.userRepository().save(owner);
-  await context.repositories.userRepository().save(author);
-  const channel = await context.createChannel.execute(owner.userId);
-  const created = await context.createStream.execute(
-    owner.userId,
-    channel.id,
-    new StreamTitle('Wieczór'),
-    new StreamDescription('Rozmowa')
-  );
-  const stream = await context.markStreamLive.execute(
-    created.id,
-    new Date('2026-01-01T00:00:00.000Z'),
-    new IvsStreamId('st-1a2b3c')
-  );
-  const sent = await context.sendChatMessage.execute(author.userId, stream.id, new ChatMessageBody('Pierwsza'));
-  return { ...context, author, owner, sent, stream };
-}
+import { liveMessage } from './fixtures';
 
 describe('RemoveChatMessage', () => {
   it('deletes a live message for its author', async () => {

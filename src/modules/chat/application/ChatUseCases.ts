@@ -6,6 +6,7 @@ import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { EditChatMessage } from './usecases/EditChatMessage';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
+import { RestoreChatMessage } from './usecases/RestoreChatMessage';
 import { SendChatMessage } from './usecases/SendChatMessage';
 
 export class ChatUseCases {
@@ -38,6 +39,10 @@ export class ChatUseCases {
 
   removeChatMessage() {
     return new RemoveChatMessage(this.access(), this.repositories.chatMessageRepository());
+  }
+
+  restoreChatMessage() {
+    return new RestoreChatMessage(this.access(), this.repositories.chatMessageRepository());
   }
 
   sendChatMessage() {

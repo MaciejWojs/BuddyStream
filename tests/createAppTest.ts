@@ -34,6 +34,7 @@ export function createAppTest() {
     regenerate: useCases.auth.regenerateAccessToken(),
     registerUser: useCases.auth.registerUser(),
     removeChatMessage: useCases.chat.removeChatMessage(),
+    restoreChatMessage: useCases.chat.restoreChatMessage(),
     revokeGlobalRole: useCases.authorization.revokeGlobalRole(),
     revokeGlobalRolePermission: useCases.authorization.revokeGlobalRolePermission(),
     revokeStreamerRole: useCases.authorization.revokeStreamerRole(),
