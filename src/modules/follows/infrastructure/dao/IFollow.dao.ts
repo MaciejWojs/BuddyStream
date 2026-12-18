@@ -7,6 +7,7 @@ export type FollowInsert = typeof followers.$inferInsert;
 export interface IFollowDao {
   findByFollowerIdAndFolloweeId(followerId: string, followeeId: string): Promise<FollowSelect | null>;
   findById(id: string): Promise<FollowSelect | null>;
+  findFollowerIds(followeeId: string): Promise<string[]>;
   save(follow: FollowInsert): Promise<FollowSelect>;
   delete(follow: FollowSelect): Promise<void>;
 }
