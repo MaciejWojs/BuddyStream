@@ -1,4 +1,5 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { AuthUseCases } from '@/modules/auth/application/AuthUseCases';
 import { AuthorizationUseCases } from '@/modules/authorization/application/AuthorizationUseCases';
 import { ChannelUseCases } from '@/modules/channels/application/ChannelUseCases';
@@ -32,7 +33,7 @@ export class UseCaseFactory {
       this.authorization.getStreamerUserPermission()
     );
     this.follows = new FollowUseCases(repositories);
-    this.streams = new StreamUseCases(repositories);
+    this.streams = new StreamUseCases(repositories, userEvents);
     this.users = new UserUseCases(repositories);
   }
 }
