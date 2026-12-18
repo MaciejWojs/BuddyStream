@@ -5,7 +5,8 @@ import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
 
 export function createAppTest() {
   const media = new MediaStorageTest();
-  const repositories = new RepositoryFactory(new DbDaoFactoryTest(), media);
+  const dao = new DbDaoFactoryTest();
+  const repositories = new RepositoryFactory(dao, media);
   const useCases = new UseCaseFactory(repositories);
 
   return {
@@ -28,6 +29,7 @@ export function createAppTest() {
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
     markStreamLive: useCases.streams.markStreamLive(),
     media,
+    messageEvents: dao.chatMessageDao().events,
     messages: repositories.chatMessageRepository(),
     regenerate: useCases.auth.regenerateAccessToken(),
     registerUser: useCases.auth.registerUser(),

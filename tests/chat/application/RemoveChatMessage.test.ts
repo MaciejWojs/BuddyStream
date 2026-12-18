@@ -47,12 +47,19 @@ describe('RemoveChatMessage', () => {
   });
 
   it('deletes a live message for the channel owner', async () => {
-    const { messages, removeChatMessage, owner, sent } = await liveMessage();
+    const { messageEvents, messages, removeChatMessage, owner, sent } = await liveMessage();
 
     const removed = await removeChatMessage.execute(sent.id, owner.userId);
 
     expect(removed.changed).toBe(true);
     expect((await messages.findById(sent.id))?.deletedAt).toBeInstanceOf(Date);
+    expect(messageEvents).toEqual([
+      expect.objectContaining({
+        actor_id: owner.userId.value,
+        message_id: sent.id.value,
+        payload: { type: 'deleted' }
+      })
+    ]);
   });
 
   it('deletes a live message for a moderator of that streamer', async () => {
@@ -91,21 +98,23 @@ describe('RemoveChatMessage', () => {
   });
 
   it('rejects someone who is not the author, the owner, or a holder of chat.delete', async () => {
-    const { messages, removeChatMessage, sent } = await liveMessage();
+    const { messageEvents, messages, removeChatMessage, sent } = await liveMessage();
 
     await expect(removeChatMessage.execute(sent.id, new UserId())).rejects.toEqual(
       expect.objectContaining({ code: 'permission.denied', message: 'Permission denied' })
     );
+    expect(messageEvents).toEqual([]);
     expect((await messages.findById(sent.id))?.deletedAt).toBeNull();
   });
 
   it('keeps the original deletedAt when the message is removed again', async () => {
-    const { messages, removeChatMessage, author, sent } = await liveMessage();
+    const { messageEvents, messages, removeChatMessage, author, sent } = await liveMessage();
 
     const first = await removeChatMessage.execute(sent.id, author.userId);
     const second = await removeChatMessage.execute(sent.id, author.userId);
 
     expect(second.changed).toBe(false);
+    expect(messageEvents).toHaveLength(1);
     expect(second.message.deletedAt?.toISOString()).toBe(first.message.deletedAt?.toISOString());
     expect((await messages.findById(sent.id))?.deletedAt?.toISOString()).toBe(first.message.deletedAt?.toISOString());
   });

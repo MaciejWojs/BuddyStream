@@ -1,8 +1,15 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type ChatMessageInsert, type ChatMessageSelect, IChatMessageDao } from './IChatMessage.dao';
+import {
+  type ChatMessageEventInsert,
+  type ChatMessageInsert,
+  type ChatMessageSelect,
+  IChatMessageDao
+} from './IChatMessage.dao';
 
 export class ChatMessageDaoTest implements IChatMessageDao {
+  readonly events: ChatMessageEventInsert[] = [];
+
   private readonly messagesById = new Map<string, ChatMessageSelect>();
 
   private copy(row: ChatMessageSelect | undefined) {
@@ -50,6 +57,11 @@ export class ChatMessageDaoTest implements IChatMessageDao {
       created_at: data.created_at ?? new Date(),
       updated_at: data.updated_at ?? null
     };
+  }
+
+  async moderate(message: ChatMessageSelect, event: ChatMessageEventInsert) {
+    await this.update(message);
+    this.events.push(event);
   }
 
   async update(message: ChatMessageSelect) {

@@ -12,6 +12,6 @@ export const chatMessageEvents = pgTable('chat_message_events', {
   actor_id: uuid()
     .notNull()
     .references(() => users.id, { onDelete: 'restrict' }),
-  payload: jsonb().notNull(),
+  payload: jsonb().$type<{ type: 'deleted' | 'restored' }>().notNull(),
   ...timestamps
 });

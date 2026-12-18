@@ -1,7 +1,9 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { ChatMessageEventMapper } from '@/shared/mappers/ChatMessageEventMapper';
 import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
+import { ChatMessageEvent } from '../../domain/entities/ChatMessageEvent';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
 import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
 import { IChatMessageDao } from '../dao/IChatMessage.dao';
@@ -22,6 +24,13 @@ export class ChatMessageRepository implements IChatMessageRepository {
   async findRecentByStream(streamId: StreamId, limit: number) {
     const rows = await this.chatMessageDao.findRecentByStream(streamId.value, limit);
     return rows.reverse().map((row) => ChatMessageMapper.toDomain(row));
+  }
+
+  async moderate(message: ChatMessage, event: ChatMessageEvent) {
+    await this.chatMessageDao.moderate(
+      ChatMessageMapper.toPersistence(message),
+      ChatMessageEventMapper.toPersistence(event)
+    );
   }
 
   async save(message: ChatMessage) {

@@ -2,8 +2,9 @@ import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { chat } from '@/infrastructure/db/schema/streaming/chat/chat';
+import { chatMessageEvents } from '@/infrastructure/db/schema/streaming/chat/chat-message-events';
 
-import { ChatMessageInsert, ChatMessageSelect, IChatMessageDao } from './IChatMessage.dao';
+import { ChatMessageEventInsert, ChatMessageInsert, ChatMessageSelect, IChatMessageDao } from './IChatMessage.dao';
 
 export class ChatMessageDao implements IChatMessageDao {
   constructor(private readonly db: DatabaseClient) {
@@ -30,6 +31,16 @@ export class ChatMessageDao implements IChatMessageDao {
       .where(and(eq(chat.stream_id, streamId), isNull(chat.deleted_at)))
       .orderBy(desc(chat.created_at), desc(chat.id))
       .limit(limit);
+  }
+
+  async moderate(message: ChatMessageSelect, event: ChatMessageEventInsert) {
+    await this.db.transaction(async (tx) => {
+      const [row] = await tx.update(chat).set(message).where(eq(chat.id, message.id)).returning();
+      if (!row) {
+        throw new Error('Failed to save chat message');
+      }
+      await tx.insert(chatMessageEvents).values(event);
+    });
   }
 
   async update(message: ChatMessageSelect) {
