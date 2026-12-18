@@ -24,6 +24,8 @@ function publishedId(data: unknown): unknown {
   return data.id;
 }
 
+const LEAVE_TIMEOUT_MS = 1000;
+
 const socketEvents = {
   ack: { ...authAckEvents, ...chatAckEvents },
   incoming: { ...authIncomingEvents, ...chatIncomingEvents },
@@ -70,17 +72,6 @@ export function startRealtime(repositories: IRepositoryFactory) {
   let instances: InstanceDirectory | undefined;
   let rooms: RoomBroadcast | undefined;
   let joined: Promise<unknown> = Promise.resolve();
-  const stop = () => {
-    socketServer.close();
-    if (instances) {
-      void instances.leave();
-    }
-    if (rooms) {
-      void rooms.leave();
-    }
-  };
-  process.once('SIGTERM', stop);
-  process.once('SIGINT', stop);
   if (store) {
     const id = crypto.randomUUID();
     instances = new InstanceDirectory(store, id);
@@ -118,6 +109,13 @@ export function startRealtime(repositories: IRepositoryFactory) {
     idleTimeout: sockets.idleTimeout,
     /** Settles once the instance hears the others. It waits for Valkey for as long as it takes. */
     joined,
+    /** Closes the chat and SSE connections. The clients reconnect to another instance. */
+    async stop() {
+      socketServer.close();
+      userEvents.close();
+      // Telling the others waits for Valkey, so without it there is no point in waiting long.
+      await Promise.race([Promise.allSettled([instances?.leave(), rooms?.leave()]), Bun.sleep(LEAVE_TIMEOUT_MS)]);
+    },
     websocket: sockets.websocket
   };
 }
