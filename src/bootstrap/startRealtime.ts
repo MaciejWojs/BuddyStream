@@ -5,6 +5,7 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory';
 import { createKeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
+import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { bindSessionEnd, bindSocketServer } from '@/infrastructure/ws/currentSocketServer';
 import { RoomBroadcast } from '@/infrastructure/ws/RoomBroadcast';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
@@ -104,6 +105,7 @@ export async function startRealtime(repositories: IRepositoryFactory) {
     });
     await instances.join();
     await rooms.join();
+    await userEvents.join(store, id);
   }
 
   return {

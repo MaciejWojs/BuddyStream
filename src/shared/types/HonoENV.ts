@@ -1,4 +1,6 @@
 export type JwtPayload = {
+  /** Seconds since the epoch. */
+  exp: number;
   sub: string;
 };
 
