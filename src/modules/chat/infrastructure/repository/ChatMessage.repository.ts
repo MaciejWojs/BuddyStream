@@ -1,4 +1,5 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { ChatMessageEventMapper } from '@/shared/mappers/ChatMessageEventMapper';
 import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
 
@@ -19,6 +20,11 @@ export class ChatMessageRepository implements IChatMessageRepository {
       return null;
     }
     return ChatMessageMapper.toDomain(row);
+  }
+
+  async findDeletedBy(id: ChatMessageId) {
+    const actorId = await this.chatMessageDao.findDeletedBy(id.value);
+    return actorId ? new UserId(actorId) : null;
   }
 
   async findRecentByStream(streamId: StreamId, limit: number) {

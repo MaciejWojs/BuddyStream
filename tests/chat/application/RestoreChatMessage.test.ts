@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -88,6 +89,24 @@ describe('RestoreChatMessage', () => {
     );
     expect((await messages.findById(sent.id))?.deletedAt).toBeInstanceOf(Date);
     expect(messageEvents).toHaveLength(1);
+  });
+
+  it('leaves a message deleted by its author deleted', async () => {
+    const { author, messages, owner, removeChatMessage, restoreChatMessage, sent } = await liveMessage();
+    await removeChatMessage.execute(sent.id, author.userId);
+
+    await expect(restoreChatMessage.execute(sent.id, owner.userId)).rejects.toEqual(
+      expect.objectContaining({ code: 'chat.message.deleted_by_author' })
+    );
+    expect((await messages.findById(sent.id))?.deletedAt).toBeInstanceOf(Date);
+  });
+
+  it('lets the channel owner undo the deletion of an own message', async () => {
+    const { owner, removeChatMessage, restoreChatMessage, sendChatMessage, stream } = await liveMessage();
+    const own = await sendChatMessage.execute(owner.userId, stream.id, new ChatMessageBody('Moja'));
+    await removeChatMessage.execute(own.id, owner.userId);
+
+    expect((await restoreChatMessage.execute(own.id, owner.userId)).changed).toBe(true);
   });
 
   it('changes and logs nothing when the message is not deleted', async () => {

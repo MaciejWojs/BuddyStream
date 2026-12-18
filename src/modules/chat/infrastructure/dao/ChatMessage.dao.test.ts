@@ -30,6 +30,13 @@ export class ChatMessageDaoTest implements IChatMessageDao {
     return this.copy(this.messagesById.get(id));
   }
 
+  async findDeletedBy(id: string) {
+    return (
+      this.events.findLast(({ message_id, payload }) => message_id === id && payload.type === 'deleted')?.actor_id ??
+      null
+    );
+  }
+
   async findRecentByStream(streamId: string, limit: number) {
     return [...this.messagesById.values()]
       .filter((row) => row.stream_id === streamId && row.deleted_at === null)

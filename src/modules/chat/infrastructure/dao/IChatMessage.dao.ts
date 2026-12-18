@@ -10,6 +10,7 @@ export type ChatMessageEventInsert = typeof chatMessageEvents.$inferInsert;
 export interface IChatMessageDao {
   create(message: ChatMessageInsert): Promise<ChatMessageSelect>;
   findById(id: string): Promise<ChatMessageSelect | null>;
+  findDeletedBy(id: string): Promise<string | null>;
   findRecentByStream(streamId: string, limit: number): Promise<ChatMessageSelect[]>;
   /** Updates the message and logs the event in one transaction. */
   moderate(message: ChatMessageSelect, event: ChatMessageEventInsert): Promise<void>;

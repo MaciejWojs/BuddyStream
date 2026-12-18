@@ -3,6 +3,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatMessageEvent } from '../../domain/entities/ChatMessageEvent';
+import { ChatError } from '../../domain/errors/ChatErrors';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
 import { ChatMessageEventId } from '../../domain/value-objects/ChatMessageEventId';
 import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
@@ -27,6 +28,10 @@ export class RestoreChatMessage {
 
     if (message.deletedAt === null) {
       return { changed: false, message };
+    }
+    const deletedBy = await this.chatMessageRepository.findDeletedBy(message.id);
+    if (deletedBy?.value === message.authorId.value && actorId.value !== message.authorId.value) {
+      throw new ChatError('chat.message.deleted_by_author');
     }
     const restored = message.restore();
     await this.chatMessageRepository.moderate(

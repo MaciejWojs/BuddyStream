@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { chat } from '@/infrastructure/db/schema/streaming/chat/chat';
@@ -22,6 +22,16 @@ export class ChatMessageDao implements IChatMessageDao {
   async findById(id: string) {
     const [row] = await this.db.select().from(chat).where(eq(chat.id, id));
     return row ?? null;
+  }
+
+  async findDeletedBy(id: string) {
+    const [row] = await this.db
+      .select({ actorId: chatMessageEvents.actor_id })
+      .from(chatMessageEvents)
+      .where(and(eq(chatMessageEvents.message_id, id), sql`${chatMessageEvents.payload}->>'type' = 'deleted'`))
+      .orderBy(desc(chatMessageEvents.created_at), desc(chatMessageEvents.id))
+      .limit(1);
+    return row?.actorId ?? null;
   }
 
   async findRecentByStream(streamId: string, limit: number) {
