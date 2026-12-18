@@ -27,7 +27,12 @@ export class StreamUseCases {
   markStreamLive() {
     return new MarkStreamLive(
       this.repositories.streamRepository(),
-      new AnnounceStream(this.repositories.channelRepository(), this.repositories.followRepository(), this.userEvents)
+      new AnnounceStream(
+        this.repositories.channelRepository(),
+        this.repositories.followRepository(),
+        this.repositories.userRepository(),
+        this.userEvents
+      )
     );
   }
 }

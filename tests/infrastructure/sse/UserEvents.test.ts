@@ -7,7 +7,7 @@ import { type UserEvent } from '@/shared/events/UserEvent';
 
 const event: UserEvent = {
   data: {
-    ownerId: Bun.randomUUIDv7(),
+    owner: { avatar_key: null, avatar_placeholder: null, id: Bun.randomUUIDv7(), username: 'ada' },
     startedAt: '2026-12-18T12:00:00.000Z',
     streamId: Bun.randomUUIDv7(),
     title: 'Wieczór'

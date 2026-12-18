@@ -7,7 +7,13 @@ export const userEventSchema = z.compile(
   z.discriminatedUnion('type', [
     z.object({
       data: z.object({
-        ownerId: uuidSchema,
+        // Enough to show „ada is live” without another request.
+        owner: z.object({
+          avatar_key: z.string().nullable(),
+          avatar_placeholder: z.string().nullable(),
+          id: uuidSchema,
+          username: z.string()
+        }),
         startedAt: z.iso.datetime(),
         streamId: uuidSchema,
         title: z.string()

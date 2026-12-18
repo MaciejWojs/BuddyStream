@@ -10,9 +10,11 @@ import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
+import { User } from '@/modules/users/domain/entities/User';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../appTestContext';
+import { account } from '../authorization/application/fixtures';
 
 const startedAt = new Date('2026-01-01T00:00:00.000Z');
 
@@ -26,8 +28,11 @@ async function open(userId: UserId, secondsLeft = 60) {
   return { next: async () => (await reader.read()).value, reader, response };
 }
 
+/** A stream of a user called ada, who is saved as well: the announcement says their name. */
 async function readyStream(ownerId: UserId) {
-  const { createChannel, createStream } = appTest();
+  const { createChannel, createStream, users } = appTest();
+  const { email, password, username } = account('ada', 'ada@example.com');
+  await users.save(new User(ownerId, username, email, password, null, null, new Date(), null));
   const channel = await createChannel.execute(ownerId);
   return createStream.execute(ownerId, channel.id, new StreamTitle('Wieczór'), new StreamDescription('Rozmowa'));
 }
@@ -47,7 +52,7 @@ describe('GET /events', () => {
     const lines = (await next())!.split('\n');
     expect(lines[0]).toBe('event: stream_started');
     expect(JSON.parse(lines[1]!.replace('data: ', ''))).toEqual({
-      ownerId: owner.value,
+      owner: { avatar_key: null, avatar_placeholder: null, id: owner.value, username: 'ada' },
       startedAt: startedAt.toISOString(),
       streamId: stream.id.value,
       title: 'Wieczór'
