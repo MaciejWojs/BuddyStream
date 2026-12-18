@@ -30,7 +30,7 @@ const socketEvents = {
   outgoing: { ...chatOutgoingEvents }
 };
 
-export async function startRealtime(repositories: IRepositoryFactory) {
+export function startRealtime(repositories: IRepositoryFactory) {
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories);
@@ -69,6 +69,7 @@ export async function startRealtime(repositories: IRepositoryFactory) {
 
   let instances: InstanceDirectory | undefined;
   let rooms: RoomBroadcast | undefined;
+  let joined: Promise<unknown> = Promise.resolve();
   const stop = () => {
     socketServer.close();
     if (instances) {
@@ -103,9 +104,11 @@ export async function startRealtime(repositories: IRepositoryFactory) {
         console.error(error);
       });
     });
-    await instances.join();
-    await rooms.join();
-    await userEvents.join(store, id);
+    joined = (async () => {
+      await instances.join();
+      await rooms.join();
+      await userEvents.join(store, id);
+    })();
   }
 
   return {
@@ -113,6 +116,8 @@ export async function startRealtime(repositories: IRepositoryFactory) {
       return socketServer.engine.handleRequest(request, server);
     },
     idleTimeout: sockets.idleTimeout,
+    /** Settles once the instance hears the others. It waits for Valkey for as long as it takes. */
+    joined,
     websocket: sockets.websocket
   };
 }
