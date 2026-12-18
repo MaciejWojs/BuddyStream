@@ -13,13 +13,15 @@ import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
+import { createSystemRouter } from '@/modules/system/api/system.routes';
+import { SystemState } from '@/modules/system/application/SystemState';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
-export function createHttpApp(repositories: IRepositoryFactory) {
+export function createHttpApp(repositories: IRepositoryFactory, system = new SystemState()) {
   const useCases = new UseCaseFactory(repositories);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
   const app = new OpenAPIHono<ENV>({ defaultHook }).basePath(basePath);
@@ -84,7 +86,8 @@ export function createHttpApp(repositories: IRepositoryFactory) {
     .route('/channels', createChannelsRouter(useCases))
     .route('/channels', createChannelStreamsRouter(useCases))
     .route('/streams', createStreamsRouter(useCases))
-    .route('/events', createEventsRouter());
+    .route('/events', createEventsRouter())
+    .route('/system', createSystemRouter(system));
 
   showRoutes(mounted);
   return mounted;
