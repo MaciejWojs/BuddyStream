@@ -15,6 +15,9 @@ export const jwtSchema = z.jwt({ alg: JWT_ALGORITHM }).meta({
 
 export const emailSchema = emailType.meta({
   description: 'Email address of the user',
+  // OpenAPI does not read these two from behind the trim.
+  format: 'email',
+  maxLength: APP_CONFIG.database.limits.users.max_email_length,
   example: 'john.doe@example.com'
 });
 
