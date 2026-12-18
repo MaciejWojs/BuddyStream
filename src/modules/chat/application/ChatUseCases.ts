@@ -2,6 +2,7 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { type GetGlobalUserPermission } from '@/modules/authorization/application/use-cases/GetGlobalUserPermission';
 import { type GetStreamerUserPermission } from '@/modules/authorization/application/use-cases/GetStreamerUserPermission';
 
+import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { EditChatMessage } from './usecases/EditChatMessage';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
@@ -14,11 +15,20 @@ export class ChatUseCases {
     private readonly getStreamerUserPermission: GetStreamerUserPermission
   ) {}
 
+  private access() {
+    return new ChatAccessPolicy(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.getGlobalUserPermission,
+      this.getStreamerUserPermission
+    );
+  }
+
   editChatMessage() {
     return new EditChatMessage(
+      this.access(),
       this.repositories.chatMessageRepository(),
-      this.repositories.chatMessageEditRepository(),
-      this.repositories.streamRepository()
+      this.repositories.chatMessageEditRepository()
     );
   }
 
@@ -27,16 +37,10 @@ export class ChatUseCases {
   }
 
   removeChatMessage() {
-    return new RemoveChatMessage(
-      this.repositories.chatMessageRepository(),
-      this.repositories.streamRepository(),
-      this.repositories.channelRepository(),
-      this.getGlobalUserPermission,
-      this.getStreamerUserPermission
-    );
+    return new RemoveChatMessage(this.access(), this.repositories.chatMessageRepository());
   }
 
   sendChatMessage() {
-    return new SendChatMessage(this.repositories.chatMessageRepository(), this.repositories.streamRepository());
+    return new SendChatMessage(this.access(), this.repositories.chatMessageRepository());
   }
 }
