@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { createHash } from 'node:crypto';
 
 import { RefreshToken } from '@/modules/auth/domain/entities/RefreshToken';
 import { RefreshTokenHash } from '@/modules/auth/domain/value-objects/RefreshTokenHash';
@@ -104,6 +105,10 @@ describe('RefreshTokenHash', () => {
     expect(RefreshTokenHash.fromHash(hash.value).value).toBe(hash.value);
     expect(hash.equals(hash.value)).toBe(true);
     expect(hash.equals('short')).toBe(false);
+  });
+
+  it('stores the SHA-256 digest and never the secret', () => {
+    expect(RefreshTokenHash.create(secret).value).toBe(createHash('sha256').update(secret).digest('hex'));
   });
 
   it('rejects a secret outside the allowed shape', () => {
