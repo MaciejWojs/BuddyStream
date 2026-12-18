@@ -61,6 +61,8 @@ export const chatErrorEventSchema = z.compile(
 export const chatJoinAckSchema = z.compile(
   z.union([
     z.object({
+      blockedUntil: z.iso.datetime().nullable(),
+      canModerate: z.boolean(),
       messages: z.array(chatMessageEventSchema),
       streamId: uuidSchema
     }),
@@ -114,13 +116,76 @@ export const chatRestoreEventSchema = z.compile(
 
 export const chatRestoreAckSchema = z.compile(z.union([chatMessageEventSchema, chatErrorEventSchema]));
 
+export const chatBlockEventSchema = z.compile(
+  z.object({
+    seconds: z.number(),
+    streamId: uuidSchema,
+    userId: uuidSchema
+  })
+);
+
+export const chatBlockResultSchema = z.compile(
+  z.object({
+    expiresAt: z.iso.datetime(),
+    streamId: uuidSchema,
+    userId: uuidSchema
+  })
+);
+
+export const chatBlockAckSchema = z.compile(z.union([chatBlockResultSchema, chatErrorEventSchema]));
+
+export const chatUnblockEventSchema = z.compile(
+  z.object({
+    streamId: uuidSchema,
+    userId: uuidSchema
+  })
+);
+
+export const chatUnblockAckSchema = z.compile(z.union([chatUnblockEventSchema, chatErrorEventSchema]));
+
+export const chatModerationEventSchema = z.compile(
+  z.object({
+    streamId: uuidSchema
+  })
+);
+
+export const chatModerationAckSchema = z.compile(
+  z.union([
+    z.object({
+      blocks: z.array(
+        z.object({
+          blockedBy: uuidSchema,
+          expiresAt: z.iso.datetime(),
+          userId: uuidSchema
+        })
+      ),
+      messages: z.array(
+        z.object({
+          authorId: uuidSchema,
+          body: z.string(),
+          createdAt: z.iso.datetime(),
+          deletedAt: z.iso.datetime(),
+          deletedBy: uuidSchema,
+          id: uuidSchema,
+          streamId: uuidSchema
+        })
+      ),
+      streamId: uuidSchema
+    }),
+    chatErrorEventSchema
+  ])
+);
+
 export const chatIncomingEvents = {
   'chat:join': chatJoinEventSchema,
   'chat:leave': chatLeaveEventSchema,
   'chat:send': chatSendEventSchema,
   'chat:edit': chatEditEventSchema,
   'chat:delete': chatDeleteEventSchema,
-  'chat:restore': chatRestoreEventSchema
+  'chat:restore': chatRestoreEventSchema,
+  'chat:block': chatBlockEventSchema,
+  'chat:unblock': chatUnblockEventSchema,
+  'chat:moderation': chatModerationEventSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatAckEvents = {
@@ -129,7 +194,10 @@ export const chatAckEvents = {
   'chat:send': chatSendAckSchema,
   'chat:edit': chatEditAckSchema,
   'chat:delete': chatDeleteAckSchema,
-  'chat:restore': chatRestoreAckSchema
+  'chat:restore': chatRestoreAckSchema,
+  'chat:block': chatBlockAckSchema,
+  'chat:unblock': chatUnblockAckSchema,
+  'chat:moderation': chatModerationAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatOutgoingEvents = {
@@ -137,5 +205,7 @@ export const chatOutgoingEvents = {
   'chat:message': chatMessageEventSchema,
   'chat:edit': chatEditResultSchema,
   'chat:delete': chatDeleteResultSchema,
-  'chat:restore': chatMessageEventSchema
+  'chat:restore': chatMessageEventSchema,
+  'chat:block': chatBlockResultSchema,
+  'chat:unblock': chatUnblockEventSchema
 } as const satisfies Record<string, z.ZodType>;

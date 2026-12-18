@@ -7,6 +7,7 @@ import { BlockChatUser } from './usecases/BlockChatUser';
 import { EditChatMessage } from './usecases/EditChatMessage';
 import { GetChatAccess } from './usecases/GetChatAccess';
 import { ListChatBlocks } from './usecases/ListChatBlocks';
+import { ListChatModeration } from './usecases/ListChatModeration';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
 import { RestoreChatMessage } from './usecases/RestoreChatMessage';
@@ -52,6 +53,14 @@ export class ChatUseCases {
 
   listChatBlocks() {
     return new ListChatBlocks(this.access(), this.repositories.chatBlockRepository());
+  }
+
+  listChatModeration() {
+    return new ListChatModeration(
+      this.access(),
+      this.repositories.chatBlockRepository(),
+      this.repositories.chatMessageRepository()
+    );
   }
 
   listRecentChatMessages() {

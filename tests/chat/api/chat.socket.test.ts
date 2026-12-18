@@ -8,6 +8,7 @@ import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.
 import { type ChatSocketDeps, registerChatSocket, streamRoom } from '@/modules/chat/api/chat.socket';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 
+const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
 const streamId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2910';
 const SUPERSEDED = { code: 'chat.join.superseded', message: 'Join was replaced' };
 
@@ -23,7 +24,7 @@ function openSocket() {
     data: {
       accessExpiresAt: Math.floor(Date.now() / 1000) + 60,
       sessionId: 'session',
-      userId: 'user'
+      userId
     },
     join(room: string) {
       rooms.add(room);
@@ -65,6 +66,7 @@ function attach(
   const handlers = new Map<string, JoinHandler>();
   const errors: Record<string, unknown>[] = [];
   const deps = {
+    getChatAccess: { execute: async () => ({ blockedUntil: null, canModerate: false }) },
     listRecentChatMessages: { execute },
     streams: { findById }
   } as unknown as ChatSocketDeps;
@@ -146,7 +148,7 @@ describe('chat:join', () => {
 
     expect(firstReplies[0]).toEqual(SUPERSEDED);
     expect(errors[0]).toEqual(SUPERSEDED);
-    expect(secondReplies[0]).toEqual({ messages: [], streamId });
+    expect(secondReplies[0]).toEqual({ blockedUntil: null, canModerate: false, messages: [], streamId });
     expect(opened.rooms.has(streamRoom(streamId))).toBe(true);
     expect(reported).toBeInstanceOf(Error);
   });
@@ -210,7 +212,6 @@ describe('chat:join', () => {
 
 describe('chat:edit', () => {
   const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
-  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
   const updatedAt = new Date('2026-12-12T12:00:00.000Z');
 
   function editSocket() {
@@ -304,7 +305,6 @@ describe('chat:edit', () => {
 
 describe('chat:delete', () => {
   const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
-  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
   const deletedAt = new Date('2026-12-12T12:00:00.000Z');
 
   function deleteSocket(
@@ -452,7 +452,6 @@ describe('chat:delete', () => {
 
 describe('chat:restore', () => {
   const messageId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2911';
-  const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
   const authorId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2913';
   const restoredMessage = {
     authorId: { value: authorId },
@@ -535,5 +534,100 @@ describe('chat:restore', () => {
 
     expect(reply).toEqual({ code: 'chat.room.not_joined', message: 'Join the stream before sending' });
     expect(calls).toEqual([]);
+  });
+});
+
+describe('blocking', () => {
+  const targetId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2913';
+  const channelId = { value: '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2914' };
+
+  /** Sends one event from a joined socket and returns what the sender and the room got. */
+  async function send(event: string, data: object, useCases: object) {
+    const opened = openSocket();
+    opened.rooms.add(streamRoom(streamId));
+    const broadcasts: unknown[][] = [];
+    const handlers = new Map<string, (data: unknown, ack: (payload: unknown) => void) => void>();
+    const server = {
+      emit() {},
+      emitToOthers(_socket: Socket, ...broadcast: unknown[]) {
+        broadcasts.push(broadcast);
+        return true;
+      },
+      hasSession: () => true,
+      isClosed: () => false,
+      on(_socket: Socket, name: string, handler: (data: unknown, ack: (payload: unknown) => void) => void) {
+        handlers.set(name, handler);
+      }
+    } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
+    const deps = {
+      admission: { allow: async () => true },
+      streams: { findById: async () => ({ channelId }) },
+      ...useCases
+    } as unknown as ChatSocketDeps;
+    registerChatSocket(opened.socket, server, deps);
+    const reply = await new Promise((resolve) => {
+      handlers.get(event)?.({ streamId, userId: targetId, ...data }, resolve);
+    });
+    return { broadcasts, reply };
+  }
+
+  test('tells the room until when the user is blocked', async () => {
+    const expiresAt = new Date('2026-12-12T12:10:00.000Z');
+    const { broadcasts, reply } = await send(
+      'chat:block',
+      { seconds: 600 },
+      { blockChatUser: { execute: async () => ({ expiresAt }) } }
+    );
+
+    expect(reply).toEqual({ expiresAt: expiresAt.toISOString(), streamId, userId: targetId });
+    expect(broadcasts).toEqual([[streamRoom(streamId), 'chat:block', reply]]);
+  });
+
+  test('blocks on the channel of the stream', async () => {
+    const calls: unknown[] = [];
+    const blockChatUser = {
+      async execute(target: unknown) {
+        calls.push(target);
+        return { expiresAt: new Date('2026-12-12T12:10:00.000Z') };
+      }
+    };
+    await send('chat:block', { seconds: 600 }, { blockChatUser });
+
+    expect(calls).toEqual([channelId]);
+  });
+
+  test('reports a stream that does not exist', async () => {
+    const { broadcasts, reply } = await send(
+      'chat:unblock',
+      {},
+      { streams: { findById: async () => null }, unblockChatUser: { execute: async () => ({ changed: true }) } }
+    );
+
+    expect(reply).toEqual(expect.objectContaining({ code: 'chat.stream.not_found' }));
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('rejects an invalid length before the use case runs', async () => {
+    let runs = 0;
+    const blockChatUser = {
+      async execute() {
+        runs += 1;
+      }
+    };
+    const { broadcasts, reply } = await send('chat:block', { seconds: 1 }, { blockChatUser });
+
+    expect(reply).toEqual(expect.objectContaining({ code: 'chat.block.duration.invalid' }));
+    expect(runs).toBe(0);
+    expect(broadcasts).toEqual([]);
+  });
+
+  test('broadcasts an unblock only when there was a block', async () => {
+    const unblock = (changed: boolean) =>
+      send('chat:unblock', {}, { unblockChatUser: { execute: async () => ({ changed }) } });
+
+    expect((await unblock(false)).broadcasts).toEqual([]);
+    expect((await unblock(true)).broadcasts).toEqual([
+      [streamRoom(streamId), 'chat:unblock', { streamId, userId: targetId }]
+    ]);
   });
 });

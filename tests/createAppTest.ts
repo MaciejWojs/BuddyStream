@@ -30,6 +30,7 @@ export function createAppTest() {
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
     listChatBlocks: useCases.chat.listChatBlocks(),
+    listChatModeration: useCases.chat.listChatModeration(),
     markStreamLive: useCases.streams.markStreamLive(),
     media,
     messageEvents: dao.chatMessageDao().events,

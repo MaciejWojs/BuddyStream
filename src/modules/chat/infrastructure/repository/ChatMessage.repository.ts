@@ -32,6 +32,14 @@ export class ChatMessageRepository implements IChatMessageRepository {
     return rows.reverse().map((row) => ChatMessageMapper.toDomain(row));
   }
 
+  async findRemovedByOthers(streamId: StreamId, limit: number) {
+    const rows = await this.chatMessageDao.findRemovedByOthers(streamId.value, limit);
+    return rows.map(({ deletedBy, message }) => ({
+      deletedBy: new UserId(deletedBy),
+      message: ChatMessageMapper.toDomain(message)
+    }));
+  }
+
   async moderate(message: ChatMessage, event: ChatMessageEvent) {
     await this.chatMessageDao.moderate(
       ChatMessageMapper.toPersistence(message),

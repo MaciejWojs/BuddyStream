@@ -54,6 +54,19 @@ export class ChatMessageDaoTest implements IChatMessageDao {
       .map((row) => ({ ...row }));
   }
 
+  async findRemovedByOthers(streamId: string, limit: number) {
+    const removed: { deletedBy: string; message: ChatMessageSelect }[] = [];
+    for (const message of this.messagesById.values()) {
+      const deletedBy = await this.findDeletedBy(message.id);
+      if (message.stream_id === streamId && message.deleted_at && deletedBy && deletedBy !== message.user_id) {
+        removed.push({ deletedBy, message: { ...message } });
+      }
+    }
+    return removed
+      .sort((left, right) => right.message.deleted_at!.getTime() - left.message.deleted_at!.getTime())
+      .slice(0, limit);
+  }
+
   private materialize(data: ChatMessageInsert): ChatMessageSelect {
     return {
       id: data.id ?? randomUUIDv7(),

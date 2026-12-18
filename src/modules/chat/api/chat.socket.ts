@@ -6,13 +6,18 @@ import { type IStreamRepository } from '@/modules/streams/domain/repositories/IS
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
+import { BlockChatUser } from '../application/usecases/BlockChatUser';
 import { EditChatMessage } from '../application/usecases/EditChatMessage';
+import { GetChatAccess } from '../application/usecases/GetChatAccess';
+import { ListChatModeration } from '../application/usecases/ListChatModeration';
 import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
 import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
+import { UnblockChatUser } from '../application/usecases/UnblockChatUser';
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 import { ChatError } from '../domain/errors/ChatErrors';
+import { ChatBlockDuration } from '../domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '../domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '../domain/value-objects/ChatMessageId';
 import { chatIncomingEvents, chatOutgoingEvents } from './chat.events';
@@ -27,12 +32,16 @@ const SESSION_EXPIRED = { code: 'auth.access_token.expired', message: 'Unauthori
 
 export type ChatSocketDeps = {
   admission: ChatAdmission;
+  blockChatUser: BlockChatUser;
   editChatMessage: EditChatMessage;
+  getChatAccess: GetChatAccess;
+  listChatModeration: ListChatModeration;
   listRecentChatMessages: ListRecentChatMessages;
   removeChatMessage: RemoveChatMessage;
   restoreChatMessage: RestoreChatMessage;
   sendChatMessage: SendChatMessage;
   streams: IStreamRepository;
+  unblockChatUser: UnblockChatUser;
 };
 
 type ChatSocketServer<Incoming extends typeof chatIncomingEvents> = SocketServer<Incoming, typeof chatOutgoingEvents>;
@@ -168,6 +177,15 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     }
   };
 
+  /** Blocks belong to the channel of the stream. */
+  const channelOf = async (streamId: string) => {
+    const stream = await deps.streams.findById(new StreamId(streamId));
+    if (!stream) {
+      throw new ChatError('chat.stream.not_found');
+    }
+    return stream.channelId;
+  };
+
   /** The change is already stored, so a failed broadcast is only logged. */
   const broadcast = <K extends keyof typeof chatOutgoingEvents>(
     streamId: string,
@@ -208,12 +226,17 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
           reply(sockets, socket, ack, JOIN_SUPERSEDED);
           return;
         }
-        const recent = await deps.listRecentChatMessages.execute(streamId);
+        const [recent, access] = await Promise.all([
+          deps.listRecentChatMessages.execute(streamId),
+          deps.getChatAccess.execute(streamId, new UserId(socket.data.userId))
+        ]);
         if (!isCurrentJoin(room, generation)) {
           reply(sockets, socket, ack, JOIN_SUPERSEDED);
           return;
         }
         ack?.({
+          blockedUntil: access.blockedUntil?.toISOString() ?? null,
+          canModerate: access.canModerate,
           messages: recent.map(wireMessage),
           streamId: data.streamId
         });
@@ -311,5 +334,66 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (restored.changed) {
       broadcast(data.streamId, 'chat:restore', payload);
     }
+  });
+
+  sockets.on(socket, 'chat:block', async (data, ack) => {
+    const block = await command(data.streamId, ack, async () =>
+      deps.blockChatUser.execute(
+        await channelOf(data.streamId),
+        new UserId(data.userId),
+        new ChatBlockDuration(data.seconds),
+        new UserId(socket.data.userId)
+      )
+    );
+    if (!block) {
+      return;
+    }
+    const payload = {
+      expiresAt: block.expiresAt.toISOString(),
+      streamId: data.streamId,
+      userId: data.userId
+    };
+    ack?.(payload);
+    broadcast(data.streamId, 'chat:block', payload);
+  });
+
+  sockets.on(socket, 'chat:unblock', async (data, ack) => {
+    const unblocked = await command(data.streamId, ack, async () =>
+      deps.unblockChatUser.execute(
+        await channelOf(data.streamId),
+        new UserId(data.userId),
+        new UserId(socket.data.userId)
+      )
+    );
+    if (!unblocked) {
+      return;
+    }
+    const payload = { streamId: data.streamId, userId: data.userId };
+    ack?.(payload);
+    if (unblocked.changed) {
+      broadcast(data.streamId, 'chat:unblock', payload);
+    }
+  });
+
+  sockets.on(socket, 'chat:moderation', async (data, ack) => {
+    const moderation = await command(data.streamId, ack, () =>
+      deps.listChatModeration.execute(new StreamId(data.streamId), new UserId(socket.data.userId))
+    );
+    if (!moderation) {
+      return;
+    }
+    ack?.({
+      blocks: moderation.blocks.map((block) => ({
+        blockedBy: block.blockedBy.value,
+        expiresAt: block.expiresAt.toISOString(),
+        userId: block.userId.value
+      })),
+      messages: moderation.removed.map(({ deletedBy, message }) => ({
+        ...wireMessage(message),
+        ...wireDelete(message),
+        deletedBy: deletedBy.value
+      })),
+      streamId: data.streamId
+    });
   });
 }

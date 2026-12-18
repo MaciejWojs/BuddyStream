@@ -34,11 +34,6 @@ export async function startRealtime(repositories: IRepositoryFactory) {
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories);
   const streams = repositories.streamRepository();
-  const editChatMessage = useCases.chat.editChatMessage();
-  const listRecentChatMessages = useCases.chat.listRecentChatMessages();
-  const removeChatMessage = useCases.chat.removeChatMessage();
-  const restoreChatMessage = useCases.chat.restoreChatMessage();
-  const sendChatMessage = useCases.chat.sendChatMessage();
   const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
     {
@@ -55,12 +50,16 @@ export async function startRealtime(repositories: IRepositoryFactory) {
   const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
-    editChatMessage,
-    listRecentChatMessages,
-    removeChatMessage,
-    restoreChatMessage,
-    sendChatMessage,
-    streams
+    blockChatUser: useCases.chat.blockChatUser(),
+    editChatMessage: useCases.chat.editChatMessage(),
+    getChatAccess: useCases.chat.getChatAccess(),
+    listChatModeration: useCases.chat.listChatModeration(),
+    listRecentChatMessages: useCases.chat.listRecentChatMessages(),
+    removeChatMessage: useCases.chat.removeChatMessage(),
+    restoreChatMessage: useCases.chat.restoreChatMessage(),
+    sendChatMessage: useCases.chat.sendChatMessage(),
+    streams,
+    unblockChatUser: useCases.chat.unblockChatUser()
   };
   socketServer.start((socket) => {
     registerAuthSocket(socket, socketServer);

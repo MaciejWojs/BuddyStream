@@ -74,11 +74,19 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:delete' },
       { direction: 'IN', name: 'chat:restore' },
       { direction: 'ACK', name: 'chat:restore' },
+      { direction: 'IN', name: 'chat:block' },
+      { direction: 'ACK', name: 'chat:block' },
+      { direction: 'IN', name: 'chat:unblock' },
+      { direction: 'ACK', name: 'chat:unblock' },
+      { direction: 'IN', name: 'chat:moderation' },
+      { direction: 'ACK', name: 'chat:moderation' },
       { direction: 'OUT', name: 'chat:error' },
       { direction: 'OUT', name: 'chat:message' },
       { direction: 'OUT', name: 'chat:edit' },
       { direction: 'OUT', name: 'chat:delete' },
-      { direction: 'OUT', name: 'chat:restore' }
+      { direction: 'OUT', name: 'chat:restore' },
+      { direction: 'OUT', name: 'chat:block' },
+      { direction: 'OUT', name: 'chat:unblock' }
     ]);
   });
 });
@@ -128,7 +136,10 @@ describe('socket acknowledgements', () => {
   });
 
   test('accepts chat acknowledgements and their errors', () => {
-    expect(chatAckEvents['chat:join'].safeParse({ messages: [message], streamId }).success).toBe(true);
+    expect(
+      chatAckEvents['chat:join'].safeParse({ blockedUntil: null, canModerate: false, messages: [message], streamId })
+        .success
+    ).toBe(true);
     expect(chatAckEvents['chat:leave'].safeParse({ streamId }).success).toBe(true);
     expect(chatAckEvents['chat:send'].safeParse({ id: message.id }).success).toBe(true);
     expect(

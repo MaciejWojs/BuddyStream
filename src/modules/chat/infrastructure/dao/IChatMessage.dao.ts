@@ -12,6 +12,7 @@ export interface IChatMessageDao {
   findById(id: string): Promise<ChatMessageSelect | null>;
   findDeletedBy(id: string): Promise<string | null>;
   findRecentByStream(streamId: string, limit: number): Promise<ChatMessageSelect[]>;
+  findRemovedByOthers(streamId: string, limit: number): Promise<{ deletedBy: string; message: ChatMessageSelect }[]>;
   /** Updates the message and logs the event in one transaction. */
   moderate(message: ChatMessageSelect, event: ChatMessageEventInsert): Promise<void>;
   update(message: ChatMessageSelect): Promise<ChatMessageSelect>;
