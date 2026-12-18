@@ -19,12 +19,18 @@ export function createEventsRouter() {
 
     const expiresAt = jwtPayload.exp * 1000;
     return streamSSE(c, async (stream) => {
-      const unsubscribe = userEvents.subscribe(jwtPayload.sub, ({ data, id, type }) => {
-        void stream.writeSSE({ data: JSON.stringify(data), event: type, id });
-      });
+      const unsubscribe = userEvents.subscribe(
+        jwtPayload.sub,
+        ({ data, id, type }) => {
+          void stream.writeSSE({ data: JSON.stringify(data), event: type, id });
+        },
+        () => {
+          void stream.close();
+        }
+      );
       stream.onAbort(unsubscribe);
       try {
-        while (!stream.aborted && Date.now() < expiresAt) {
+        while (!stream.aborted && !stream.closed && Date.now() < expiresAt) {
           await stream.write(': ping\n\n');
           await stream.sleep(Math.min(HEARTBEAT_MS, Math.max(0, expiresAt - Date.now())));
         }

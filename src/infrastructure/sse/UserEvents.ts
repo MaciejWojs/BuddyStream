@@ -17,9 +17,18 @@ type Listener = (event: UserEvent) => void;
 
 /** Delivers events to the open SSE connections of a user, on this instance and, with Valkey, on the others. */
 export class UserEvents implements IUserEvents {
+  private readonly closers = new Set<() => void>();
+
   private readonly listeners = new Map<string, Set<Listener>>();
 
   private relay: ((userIds: string[], event: UserEvent) => Promise<void>) | undefined;
+
+  /** Ends every open connection of this instance. The clients reconnect, to another one when this one is stopping. */
+  close() {
+    for (const closeConnection of this.closers) {
+      closeConnection();
+    }
+  }
 
   private deliver(userIds: string[], event: UserEvent) {
     for (const userId of userIds) {
@@ -57,12 +66,14 @@ export class UserEvents implements IUserEvents {
     });
   }
 
-  /** Returns the function that ends the subscription. */
-  subscribe(userId: string, listener: Listener): () => void {
+  /** Returns the function that ends the subscription. `onClose` runs when the server ends the connection. */
+  subscribe(userId: string, listener: Listener, onClose: () => void = () => {}): () => void {
     const listeners = this.listeners.get(userId) ?? new Set();
     listeners.add(listener);
     this.listeners.set(userId, listeners);
+    this.closers.add(onClose);
     return () => {
+      this.closers.delete(onClose);
       listeners.delete(listener);
       if (listeners.size === 0 && this.listeners.get(userId) === listeners) {
         this.listeners.delete(userId);

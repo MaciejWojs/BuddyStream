@@ -81,6 +81,15 @@ describe('GET /events', () => {
     }
   });
 
+  it('ends when the instance is stopping', async () => {
+    const { next, reader } = await open(new UserId());
+    await next();
+
+    userEvents.close();
+
+    expect((await reader.read()).done).toBe(true);
+  });
+
   it('rejects an expired token', async () => {
     expect((await open(new UserId(), -1)).response.status).toBe(401);
   });

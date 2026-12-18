@@ -46,6 +46,25 @@ describe('UserEvents', () => {
     expect(current.received).toEqual([event]);
   });
 
+  it('closes the open connections only', () => {
+    const events = new UserEvents();
+    const closed: string[] = [];
+    events.subscribe(
+      'ada',
+      () => {},
+      () => closed.push('open')
+    );
+    events.subscribe(
+      'ada',
+      () => {},
+      () => closed.push('left')
+    )();
+
+    events.close();
+
+    expect(closed).toEqual(['open']);
+  });
+
   it('crosses instances through the store, once on each', async () => {
     const client = KeyValueClientTest.create();
     const store = () => new KeyValueStore(client.duplicate(), client.duplicate());
