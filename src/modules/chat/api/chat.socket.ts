@@ -1,4 +1,5 @@
 import type { Socket } from 'socket.io';
+import type { z } from 'zod';
 
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
@@ -143,6 +144,45 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     }
   };
 
+  /** Runs a use case if the socket is in the room of the stream and within the rate limit. Errors go to the sender. */
+  const command = async <T>(
+    streamId: string,
+    ack: SocketAck | undefined,
+    run: () => Promise<T>
+  ): Promise<T | undefined> => {
+    if (refuse(sockets, socket, ack)) {
+      return undefined;
+    }
+    if (!socket.rooms.has(streamRoom(streamId))) {
+      reply(sockets, socket, ack, NOT_JOINED);
+      return undefined;
+    }
+    if (!(await admit(ack))) {
+      return undefined;
+    }
+    try {
+      return await run();
+    } catch (error) {
+      fail(sockets, socket, ack, error);
+      return undefined;
+    }
+  };
+
+  /** The change is already stored, so a failed broadcast is only logged. */
+  const broadcast = <K extends keyof typeof chatOutgoingEvents>(
+    streamId: string,
+    event: K,
+    data: z.infer<(typeof chatOutgoingEvents)[K]>
+  ) => {
+    try {
+      if (!sockets.emitToOthers(socket, streamRoom(streamId), event, data)) {
+        console.error(`${event} broadcast dropped`, streamId);
+      }
+    } catch (error) {
+      console.error(`${event} broadcast dropped`, streamId, error);
+    }
+  };
+
   sockets.on(socket, 'chat:join', (data, ack) => {
     return (async () => {
       if (refuse(sockets, socket, ack)) {
@@ -204,170 +244,72 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     ack?.({ streamId: data.streamId });
   });
 
-  sockets.on(socket, 'chat:send', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let message: ChatMessage;
-      try {
-        message = await deps.sendChatMessage.execute(
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId),
-          new ChatMessageBody(data.body)
-        );
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      ack?.({ id: message.id.value });
-      try {
-        const delivered = sockets.emitToOthers(
-          socket,
-          streamRoom(message.streamId.value),
-          'chat:message',
-          wireMessage(message)
-        );
-        if (!delivered) {
-          console.error('chat broadcast dropped', message.id.value);
-        }
-      } catch (error) {
-        console.error('chat broadcast dropped', message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:send', async (data, ack) => {
+    const message = await command(data.streamId, ack, () =>
+      deps.sendChatMessage.execute(
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId),
+        new ChatMessageBody(data.body)
+      )
+    );
+    if (!message) {
+      return;
+    }
+    ack?.({ id: message.id.value });
+    broadcast(data.streamId, 'chat:message', wireMessage(message));
   });
 
-  sockets.on(socket, 'chat:edit', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let message: ChatMessage;
-      try {
-        const edited = await deps.editChatMessage.execute(
-          new ChatMessageId(data.messageId),
-          new ChatMessageBody(data.body),
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId)
-        );
-        message = edited.message;
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      const payload = wireEdit(message);
-      ack?.(payload);
-      try {
-        const delivered = sockets.emitToOthers(socket, streamRoom(message.streamId.value), 'chat:edit', payload);
-        if (!delivered) {
-          console.error('chat edit broadcast dropped', message.id.value);
-        }
-      } catch (error) {
-        console.error('chat edit broadcast dropped', message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:edit', async (data, ack) => {
+    const edited = await command(data.streamId, ack, () =>
+      deps.editChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new ChatMessageBody(data.body),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!edited) {
+      return;
+    }
+    const payload = wireEdit(edited.message);
+    ack?.(payload);
+    broadcast(data.streamId, 'chat:edit', payload);
   });
 
-  sockets.on(socket, 'chat:delete', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let removed: Awaited<ReturnType<RemoveChatMessage['execute']>>;
-      try {
-        removed = await deps.removeChatMessage.execute(
-          new ChatMessageId(data.messageId),
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId)
-        );
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      const payload = wireDelete(removed.message);
-      ack?.(payload);
-      if (!removed.changed) {
-        return;
-      }
-      try {
-        const delivered = sockets.emitToOthers(
-          socket,
-          streamRoom(removed.message.streamId.value),
-          'chat:delete',
-          payload
-        );
-        if (!delivered) {
-          console.error('chat delete broadcast dropped', removed.message.id.value);
-        }
-      } catch (error) {
-        console.error('chat delete broadcast dropped', removed.message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:delete', async (data, ack) => {
+    const removed = await command(data.streamId, ack, () =>
+      deps.removeChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!removed) {
+      return;
+    }
+    const payload = wireDelete(removed.message);
+    ack?.(payload);
+    if (removed.changed) {
+      broadcast(data.streamId, 'chat:delete', payload);
+    }
   });
 
-  sockets.on(socket, 'chat:restore', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let restored: Awaited<ReturnType<RestoreChatMessage['execute']>>;
-      try {
-        restored = await deps.restoreChatMessage.execute(
-          new ChatMessageId(data.messageId),
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId)
-        );
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      // The others have dropped the message, so they need all of it, not only its id.
-      const payload = wireMessage(restored.message);
-      ack?.(payload);
-      if (!restored.changed) {
-        return;
-      }
-      try {
-        const delivered = sockets.emitToOthers(
-          socket,
-          streamRoom(restored.message.streamId.value),
-          'chat:restore',
-          payload
-        );
-        if (!delivered) {
-          console.error('chat restore broadcast dropped', restored.message.id.value);
-        }
-      } catch (error) {
-        console.error('chat restore broadcast dropped', restored.message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:restore', async (data, ack) => {
+    const restored = await command(data.streamId, ack, () =>
+      deps.restoreChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!restored) {
+      return;
+    }
+    // The others have dropped the message, so they need all of it, not only its id.
+    const payload = wireMessage(restored.message);
+    ack?.(payload);
+    if (restored.changed) {
+      broadcast(data.streamId, 'chat:restore', payload);
+    }
   });
 }
