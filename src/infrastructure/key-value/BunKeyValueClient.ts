@@ -127,6 +127,8 @@ export class BunKeyValueClient implements IKeyValueClient {
     this.restoring = true;
     try {
       for (const [channel, listeners] of this.channels) {
+        // Bun forgets the subscription on the server but keeps the listener, so subscribing again would add a second one.
+        await this.client.unsubscribe(channel);
         for (const listener of listeners) {
           await this.client.subscribe(channel, listener);
         }
