@@ -4,10 +4,12 @@ import { asClientDomainError, type ClientDomainErrorBody } from '@/shared/api/er
 import { ChatError } from '../domain/errors/ChatErrors';
 
 const CONFLICT_CODES = new Set<ChatError['code']>([
+  'chat.block.protected',
   'chat.message.deleted',
   'chat.message.deleted_by_author',
   'chat.message.not_author',
-  'chat.stream.not_live'
+  'chat.stream.not_live',
+  'chat.user.blocked'
 ]);
 
 export function chatClientError(error: unknown): ClientDomainErrorBody | null {

@@ -3,6 +3,7 @@ import { GetStreamerUserPermission } from '@/modules/authorization/application/u
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
+import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { Stream } from '@/modules/streams/domain/entities/Stream';
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
@@ -35,6 +36,15 @@ export class ChatAccessPolicy {
     if (!(await this.allows(actorId, ownerId, permission))) {
       throw new AuthorizationError('permission.denied');
     }
+  }
+
+  /** Blocks belong to the channel, so they are managed whether or not it is live. */
+  async channelOwner(channelId: ChannelId): Promise<UserId> {
+    const channel = await this.channelRepository.findById(channelId);
+    if (!channel) {
+      throw new ChatError('chat.channel.not_found');
+    }
+    return channel.ownerId;
   }
 
   async liveStream(streamId: StreamId): Promise<Stream> {

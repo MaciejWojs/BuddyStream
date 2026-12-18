@@ -1,6 +1,18 @@
 import { DomainError, type DomainErrorSpec } from '@/shared/domain/errors/DomainError';
 
 const chatErrorCatalog = {
+  'chat.block.duration.invalid': {
+    kind: 'validation',
+    message: 'Invalid length of a chat block'
+  },
+  'chat.block.protected': {
+    kind: 'invariant',
+    message: 'This user cannot be blocked'
+  },
+  'chat.channel.not_found': {
+    kind: 'not_found',
+    message: 'Channel not found'
+  },
   'chat.message.body.invalid': {
     kind: 'validation',
     message: 'Invalid chat message body'
@@ -28,6 +40,14 @@ const chatErrorCatalog = {
   'chat.stream.not_live': {
     kind: 'invariant',
     message: 'Chat is only available while the stream is live'
+  },
+  'chat.user.blocked': {
+    kind: 'invariant',
+    message: 'You are blocked in this chat'
+  },
+  'chat.user.not_found': {
+    kind: 'not_found',
+    message: 'User not found'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 

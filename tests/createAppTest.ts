@@ -12,6 +12,7 @@ export function createAppTest() {
   return {
     assignGlobalRole: useCases.authorization.assignGlobalRole(),
     assignStreamerRole: useCases.authorization.assignStreamerRole(),
+    blockChatUser: useCases.chat.blockChatUser(),
     changeAvatar: useCases.users.changeAvatar(),
     changeEmail: useCases.users.changeEmail(),
     changeThumbnail: useCases.streams.changeStreamThumbnail(),
@@ -21,12 +22,14 @@ export function createAppTest() {
     createStream: useCases.streams.createStream(),
     editChatMessage: useCases.chat.editChatMessage(),
     edits: repositories.chatMessageEditRepository(),
+    getChatAccess: useCases.chat.getChatAccess(),
     getGlobalUserPermission: useCases.authorization.getGlobalUserPermission(),
     getGlobalUserRoles: useCases.authorization.getGlobalUserRoles(),
     getStreamerUserPermission: useCases.authorization.getStreamerUserPermission(),
     getStreamerUserRoles: useCases.authorization.getStreamerUserRoles(),
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
+    listChatBlocks: useCases.chat.listChatBlocks(),
     markStreamLive: useCases.streams.markStreamLive(),
     media,
     messageEvents: dao.chatMessageDao().events,
@@ -43,6 +46,7 @@ export function createAppTest() {
     sendChatMessage: useCases.chat.sendChatMessage(),
     streams: repositories.streamRepository(),
     tokens: repositories.refreshTokenRepository(),
+    unblockChatUser: useCases.chat.unblockChatUser(),
     users: repositories.userRepository()
   };
 }

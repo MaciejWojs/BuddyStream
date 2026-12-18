@@ -7,6 +7,7 @@ import { StreamerRoleRepository } from '@/modules/authorization/infrastructure/r
 import { StreamerRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/StreamerRolePermission.repository';
 import { StreamerUserRoleRepository } from '@/modules/authorization/infrastructure/repository/StreamerUserRole.repository';
 import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
+import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
 import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
@@ -25,6 +26,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   channelRepository() {
     return new ChannelRepository(this.dao.channelDao());
+  }
+
+  chatBlockRepository() {
+    return new ChatBlockRepository(this.dao.chatBlockDao());
   }
 
   chatMessageEditRepository() {

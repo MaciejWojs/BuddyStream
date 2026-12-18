@@ -86,6 +86,8 @@ export const APP_CONFIG = defineConfig({
       },
       chat: {
         history_size: 50,
+        max_block_seconds: 14 * 24 * 60 * 60,
+        min_block_seconds: 10,
         messages_per_second: 5
       }
     }

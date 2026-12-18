@@ -6,27 +6,13 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../../appTestContext';
-import { account, globalRole, permission, streamerRole } from '../../authorization/application/fixtures';
-import { liveMessage } from './fixtures';
+import { account, globalRole, permission } from '../../authorization/application/fixtures';
+import { liveMessage, moderatorWith } from './fixtures';
 
 async function deletedMessage() {
   const context = await liveMessage();
   await context.removeChatMessage.execute(context.sent.id, context.owner.userId);
   return context;
-}
-
-/** A moderator of the channel of `owner`, whose role holds only the given permission. */
-async function moderatorWith(code: string, context: Awaited<ReturnType<typeof liveMessage>>) {
-  const { assignStreamerRole, grantStreamerRolePermission, owner, repositories } = context;
-  const user = account('mod', 'mod@example.com');
-  const role = streamerRole('moderator', 'moderator');
-  const granted = permission(code);
-  await repositories.userRepository().save(user);
-  await repositories.streamerRoleRepository().save(role);
-  await repositories.permissionRepository().save(granted);
-  await grantStreamerRolePermission.execute(role.id, granted.id);
-  await assignStreamerRole.execute(owner.userId, user.userId, role.id);
-  return user;
 }
 
 describe('RestoreChatMessage', () => {
@@ -50,7 +36,7 @@ describe('RestoreChatMessage', () => {
 
   it('is open to a moderator of that streamer who holds chat.restore', async () => {
     const context = await deletedMessage();
-    const moderator = await moderatorWith('chat.restore', context);
+    const moderator = await moderatorWith(['chat.restore'], context);
 
     const restored = await context.restoreChatMessage.execute(context.sent.id, moderator.userId);
 
@@ -74,7 +60,7 @@ describe('RestoreChatMessage', () => {
 
   it('refuses a moderator who may only delete', async () => {
     const context = await deletedMessage();
-    const moderator = await moderatorWith('chat.delete', context);
+    const moderator = await moderatorWith(['chat.delete'], context);
 
     await expect(context.restoreChatMessage.execute(context.sent.id, moderator.userId)).rejects.toEqual(
       expect.objectContaining({ code: 'permission.denied' })

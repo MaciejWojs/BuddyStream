@@ -7,6 +7,7 @@ import { StreamerRoleDaoTest } from '@/modules/authorization/infrastructure/dao/
 import { StreamerRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRolePermission.dao.test';
 import { StreamerUserRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerUserRole.dao.test';
 import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
+import { ChatBlockDaoTest } from '@/modules/chat/infrastructure/dao/ChatBlock.dao.test';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageEditDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessageEdit.dao.test';
 import { FollowDaoTest } from '@/modules/follows/infrastructure/dao/Follow.dao.test';
@@ -17,6 +18,8 @@ import { type IDbDaoFactory } from './IDbDaoFactory';
 
 export class DbDaoFactoryTest implements IDbDaoFactory {
   private channels: ChannelDaoTest | undefined;
+
+  private chatBlocks: ChatBlockDaoTest | undefined;
 
   private chatMessageEdits: ChatMessageEditDaoTest | undefined;
 
@@ -47,6 +50,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   channelDao() {
     this.channels ??= new ChannelDaoTest();
     return this.channels;
+  }
+
+  chatBlockDao() {
+    this.chatBlocks ??= new ChatBlockDaoTest();
+    return this.chatBlocks;
   }
 
   chatMessageDao() {

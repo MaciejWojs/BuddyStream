@@ -4,6 +4,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatMessageEdit } from '../../domain/entities/ChatMessageEdit';
 import { ChatError } from '../../domain/errors/ChatErrors';
+import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
 import { IChatMessageEditRepository } from '../../domain/repositories/IChatMessageEdit.repository';
 import { ChatMessageBody } from '../../domain/value-objects/ChatMessageBody';
@@ -16,7 +17,8 @@ export class EditChatMessage {
   constructor(
     private readonly access: ChatAccessPolicy,
     private readonly chatMessageRepository: IChatMessageRepository,
-    private readonly chatMessageEditRepository: IChatMessageEditRepository
+    private readonly chatMessageEditRepository: IChatMessageEditRepository,
+    private readonly chatBlockRepository: IChatBlockRepository
   ) {}
 
   async execute(
@@ -26,9 +28,12 @@ export class EditChatMessage {
     streamId?: StreamId
   ): Promise<{ message: ChatMessage; edit: ChatMessageEdit }> {
     const message = await findChatMessage(this.chatMessageRepository, messageId, streamId);
-    await this.access.liveStream(message.streamId);
+    const stream = await this.access.liveStream(message.streamId);
     if (message.authorId.value !== editedBy.value) {
       throw new ChatError('chat.message.not_author');
+    }
+    if (await this.chatBlockRepository.find(stream.channelId, editedBy)) {
+      throw new ChatError('chat.user.blocked');
     }
 
     const edited = message.edit(nextBody, editedBy, new ChatMessageEditId());
