@@ -17,10 +17,11 @@ import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { ENV } from '@/shared/types/HonoENV';
 
-export function createHttpApp(repositories: IRepositoryFactory) {
-  const useCases = new UseCaseFactory(repositories);
+export function createHttpApp(repositories: IRepositoryFactory, events: IDomainEvents) {
+  const useCases = new UseCaseFactory(repositories, events);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
   const app = new OpenAPIHono<ENV>({ defaultHook }).basePath(basePath);
 

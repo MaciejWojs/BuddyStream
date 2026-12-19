@@ -14,7 +14,7 @@ function expectClientAllowed(response: Response) {
 
 describe('HTTP CORS', () => {
   test('answers the preflight of a JSON request with credentials', async () => {
-    const response = await createHttpApp(appTest().repositories).request('/api/v1/auth/login', {
+    const response = await createHttpApp(appTest().repositories, appTest().events).request('/api/v1/auth/login', {
       headers: {
         'access-control-request-headers': 'content-type',
         'access-control-request-method': 'POST',
@@ -30,7 +30,7 @@ describe('HTTP CORS', () => {
   });
 
   test('lets the client read error responses', async () => {
-    const response = await createHttpApp(appTest().repositories).request('/api/v1/auth/me', {
+    const response = await createHttpApp(appTest().repositories, appTest().events).request('/api/v1/auth/me', {
       headers: { origin: clientOrigin }
     });
 
@@ -39,7 +39,7 @@ describe('HTTP CORS', () => {
   });
 
   test('does not allow another origin', async () => {
-    const response = await createHttpApp(appTest().repositories).request('/api/v1/auth/me', {
+    const response = await createHttpApp(appTest().repositories, appTest().events).request('/api/v1/auth/me', {
       headers: { origin: 'https://evil.example' }
     });
 

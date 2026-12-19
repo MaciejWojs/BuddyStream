@@ -1,11 +1,11 @@
 import type { WebSocketData } from '@socket.io/bun-engine';
 
 import { EnvProvider } from '@/config/runtime/EnvProvider';
+import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
-import { bindSessionEnd, bindSocketServer } from '@/infrastructure/ws/currentSocketServer';
 import { RoomBroadcast } from '@/infrastructure/ws/RoomBroadcast';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
@@ -29,10 +29,10 @@ const socketEvents = {
   outgoing: { ...chatOutgoingEvents }
 };
 
-export async function startRealtime(repositories: IRepositoryFactory, store?: IKeyValueStore) {
+export async function startRealtime(repositories: IRepositoryFactory, events: DomainEvents, store?: IKeyValueStore) {
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
-  const useCases = new UseCaseFactory(repositories);
+  const useCases = new UseCaseFactory(repositories, events);
   const streams = repositories.streamRepository();
   const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
@@ -45,7 +45,6 @@ export async function startRealtime(repositories: IRepositoryFactory, store?: IK
       return token?.isActive() ?? false;
     }
   );
-  bindSocketServer(socketServer);
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),
@@ -67,6 +66,9 @@ export async function startRealtime(repositories: IRepositoryFactory, store?: IK
 
   let instances: InstanceDirectory | undefined;
   let rooms: RoomBroadcast | undefined;
+  events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
+    socketServer.disconnectSession(sessionId.value);
+  });
   const stop = () => {
     socketServer.close();
     if (instances) {
@@ -81,28 +83,17 @@ export async function startRealtime(repositories: IRepositoryFactory, store?: IK
   if (store) {
     const id = crypto.randomUUID();
     instances = new InstanceDirectory(store, id);
-    rooms = new RoomBroadcast(
-      store,
-      id,
-      (room, event, data) => {
-        socketServer.deliver(room, event, data);
-      },
-      (sessionId) => {
-        socketServer.disconnectSession(sessionId);
-      }
-    );
+    rooms = new RoomBroadcast(store, id, (room, event, data) => {
+      socketServer.deliver(room, event, data);
+    });
     socketServer.relayRooms((room, event, data) => {
       void rooms?.publish(room, event, data).catch((error: unknown) => {
         console.error('realtime publish failed', { error, event, id: publishedId(data), room });
       });
     });
-    bindSessionEnd((sessionId) => {
-      void rooms?.publishSessionEnd(sessionId).catch((error: unknown) => {
-        console.error(error);
-      });
-    });
     await instances.join();
     await rooms.join();
+    await events.join(store, id);
   }
 
   return {

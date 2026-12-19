@@ -1,3 +1,4 @@
+import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { DbDaoFactoryTest } from '@/infrastructure/factories/DbDaoFactoryTest';
 import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
@@ -7,7 +8,8 @@ export function createAppTest() {
   const media = new MediaStorageTest();
   const dao = new DbDaoFactoryTest();
   const repositories = new RepositoryFactory(dao, media);
-  const useCases = new UseCaseFactory(repositories);
+  const events = new DomainEvents();
+  const useCases = new UseCaseFactory(repositories, events);
 
   return {
     assignGlobalRole: useCases.authorization.assignGlobalRole(),
@@ -21,6 +23,7 @@ export function createAppTest() {
     createChannel: useCases.channels.createChannel(),
     createStream: useCases.streams.createStream(),
     editChatMessage: useCases.chat.editChatMessage(),
+    events,
     edits: repositories.chatMessageEditRepository(),
     getChatAccess: useCases.chat.getChatAccess(),
     getGlobalUserPermission: useCases.authorization.getGlobalUserPermission(),
@@ -29,6 +32,7 @@ export function createAppTest() {
     getStreamerUserRoles: useCases.authorization.getStreamerUserRoles(),
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
+    logoutUser: useCases.auth.logoutUser(),
     listChatBlocks: useCases.chat.listChatBlocks(),
     listChatModeration: useCases.chat.listChatModeration(),
     markStreamLive: useCases.streams.markStreamLive(),

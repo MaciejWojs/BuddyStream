@@ -6,6 +6,7 @@ import { ChatUseCases } from '@/modules/chat/application/ChatUseCases';
 import { FollowUseCases } from '@/modules/follows/application/FollowUseCases';
 import { StreamUseCases } from '@/modules/streams/application/StreamUseCases';
 import { UserUseCases } from '@/modules/users/application/UserUseCases';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 export class UseCaseFactory {
   readonly auth: AuthUseCases;
@@ -22,8 +23,8 @@ export class UseCaseFactory {
 
   readonly users: UserUseCases;
 
-  constructor(repositories: IRepositoryFactory) {
-    this.auth = new AuthUseCases(repositories);
+  constructor(repositories: IRepositoryFactory, events: IDomainEvents) {
+    this.auth = new AuthUseCases(repositories, events);
     this.authorization = new AuthorizationUseCases(repositories);
     this.channels = new ChannelUseCases(repositories);
     this.chat = new ChatUseCases(
