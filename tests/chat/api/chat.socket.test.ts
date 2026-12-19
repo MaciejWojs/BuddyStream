@@ -520,7 +520,6 @@ describe('chat:restore', () => {
     streamId: { value: streamId }
   };
 
-  /** Sends one `chat:restore` and returns what the sender got. */
   async function restore(execute: () => Promise<unknown>, joined = true) {
     const opened = openSocket();
     opened.socket.data.userId = userId;
@@ -586,7 +585,6 @@ describe('blocking', () => {
   const targetId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2913';
   const channelId = { value: '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2914' };
 
-  /** Sends one event from a joined socket and returns what the sender got. */
   async function send(event: string, data: object, useCases: object) {
     const opened = openSocket();
     opened.rooms.add(streamRoom(streamId));

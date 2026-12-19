@@ -6,16 +6,12 @@ import { ChatMessageEdit } from '../entities/ChatMessageEdit';
 import { ChatMessageEvent } from '../entities/ChatMessageEvent';
 import { ChatMessageId } from '../value-objects/ChatMessageId';
 
-/** The message after the change and what to log about it. Without an entry to log nothing is saved. */
+/** Without an edit or an event nothing is saved. */
 export type ChatMessageChange = { edit?: ChatMessageEdit; event?: ChatMessageEvent; message: ChatMessage };
 
 export interface IChatMessageRepository {
   add(message: ChatMessage): Promise<void>;
-  /**
-   * Changes a message and logs it as one step. `decide` gets the message as it is now and nobody else can change it
-   * until the result is saved, so it has to repeat the checks that depend on what others may have changed. It also gets
-   * who deleted the message last, if it is deleted.
-   */
+  /** `decide` sees the message as it is now, locked until the result is saved, so checks that depend on it belong there. */
   change<Change extends ChatMessageChange>(
     id: ChatMessageId,
     decide: (message: ChatMessage, deletedBy: UserId | null) => Change

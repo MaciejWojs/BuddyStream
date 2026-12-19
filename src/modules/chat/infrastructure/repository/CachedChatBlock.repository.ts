@@ -22,10 +22,7 @@ const cachedBlockSchema = z.compile(
   })
 );
 
-/**
- * Keeps the answer of `find` in Valkey, because every chat message asks it. The database stays the source of truth:
- * `save` and `remove` write to it first and then put the new answer in the cache, which all instances share.
- */
+/** Every chat message asks `find`. Writes go to the database first, which stays the source of truth. */
 export class CachedChatBlockRepository implements IChatBlockRepository {
   constructor(
     private readonly inner: IChatBlockRepository,

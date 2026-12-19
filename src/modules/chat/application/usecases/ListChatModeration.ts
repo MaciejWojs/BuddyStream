@@ -8,7 +8,6 @@ import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repos
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
 import { ChatAccessPolicy } from '../ChatAccessPolicy';
 
-/** What moderators have done and can still undo: deleted messages and blocks that have not expired. */
 export class ListChatModeration {
   constructor(
     private readonly access: ChatAccessPolicy,

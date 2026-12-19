@@ -50,7 +50,6 @@ export class SocketServer<
 
   private io: Server | null = null;
 
-  /** The socket whose event is being handled, also after an await. */
   private readonly sender = new AsyncLocalStorage<Socket>();
 
   private readonly socketsBySession = new Map<string, Set<Socket>>();
@@ -110,9 +109,8 @@ export class SocketServer<
   }
 
   /**
-   * Reaches the clients of this instance only, see `DomainEvents.onEveryInstance`. While an event of a socket is
-   * handled, that socket is left out: it gets the result in its acknowledgement. This way the use cases and their
-   * events need not know who is connected how.
+   * Reaches only the clients of this instance, without the socket that asked for the change: it gets an
+   * acknowledgement.
    */
   emitToRoom<K extends keyof Outgoing & string>(room: string, event: K, data: z.infer<Outgoing[K]>): void {
     if (this.closed) {

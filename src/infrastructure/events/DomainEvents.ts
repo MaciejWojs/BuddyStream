@@ -22,13 +22,7 @@ type Handler<K extends DomainEventName> = (event: DomainEvent<K>) => Promise<voi
 
 type AnyHandler = { everyInstance: boolean; run: (event: unknown) => Promise<void> | void };
 
-/**
- * The only way for a domain event to reach the other instances. An event leaves this one only if it has a handler
- * registered with `onEveryInstance`; whatever such a handler sends to clients must stay on its own instance.
- *
- * Not the EventEmitter of node:events: there a handler that throws breaks the use case, and nobody waits for async
- * ones.
- */
+/** Not the EventEmitter of node:events: there a handler that throws breaks the use case, and async ones are not awaited. */
 export class DomainEvents implements IDomainEvents {
   private readonly handlers = new Map<DomainEventName, AnyHandler[]>();
 
@@ -38,7 +32,6 @@ export class DomainEvents implements IDomainEvents {
     this.handlers.set(name, [...(this.handlers.get(name) ?? []), handler]);
   }
 
-  /** Starts to exchange events with the other instances. */
   async join(store: IKeyValueStore, origin: string): Promise<void> {
     this.relay = (name, event) => store.publish(domainEventsChannel, JSON.stringify({ event, name, origin }));
     await store.subscribe(domainEventsChannel, (raw) => {
@@ -46,12 +39,12 @@ export class DomainEvents implements IDomainEvents {
     });
   }
 
-  /** Runs once, on the instance where the event happened, e.g. to store a notification. */
+  /** Runs only on the instance where the event happened. */
   on<K extends DomainEventName>(name: K, handler: Handler<K>): void {
     this.add(name, { everyInstance: false, run: handler as AnyHandler['run'] });
   }
 
-  /** Runs on every instance, e.g. to tell the clients that are connected to it. */
+  /** Runs on every instance, so it may reach only the clients of its own. */
   onEveryInstance<K extends DomainEventName>(name: K, handler: Handler<K>): void {
     this.add(name, { everyInstance: true, run: handler as AnyHandler['run'] });
   }

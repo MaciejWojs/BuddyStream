@@ -5,7 +5,6 @@ import { ChatBlock } from '../../domain/entities/ChatBlock';
 import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';
 import { ChatAccessPolicy } from '../ChatAccessPolicy';
 
-/** The blocks of a channel that have not expired, for those who may lift them. */
 export class ListChatBlocks {
   constructor(
     private readonly access: ChatAccessPolicy,

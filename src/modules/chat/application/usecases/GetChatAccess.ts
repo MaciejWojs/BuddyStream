@@ -4,7 +4,6 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';
 import { ChatAccessPolicy } from '../ChatAccessPolicy';
 
-/** What a user may do in the chat, so that the client can show the right controls. */
 export class GetChatAccess {
   constructor(
     private readonly access: ChatAccessPolicy,

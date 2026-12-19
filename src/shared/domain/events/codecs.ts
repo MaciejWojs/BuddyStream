@@ -3,8 +3,6 @@ import { z } from 'zod';
 import { uuidSchema } from '../../schemas/base-types';
 import { type BaseUUID } from '../../value-objects/BaseUUID';
 
-/** Codecs describe a value in the domain and in JSON at once, so an event can travel to another instance and back. */
-
 export const dateCodec = z.codec(z.iso.datetime(), z.date(), {
   decode: (value) => new Date(value),
   encode: (date) => date.toISOString()

@@ -11,7 +11,6 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { ChatError } from '../domain/errors/ChatErrors';
 
-/** Whether the chat of a stream is open and who may moderate it. The use cases that need it get it injected. */
 export class ChatAccessPolicy {
   constructor(
     private readonly streamRepository: IStreamRepository,
@@ -20,7 +19,6 @@ export class ChatAccessPolicy {
     private readonly getStreamerUserPermission: GetStreamerUserPermission
   ) {}
 
-  /** The channel owner moderates without a role. Everyone else needs the permission, globally or on this channel. */
   async allows(actorId: UserId, ownerId: UserId, permission: string): Promise<boolean> {
     if (ownerId.value === actorId.value) {
       return true;
@@ -38,7 +36,6 @@ export class ChatAccessPolicy {
     }
   }
 
-  /** Blocks belong to the channel, so they are managed whether or not it is live. */
   async channelOwner(channelId: ChannelId): Promise<UserId> {
     const channel = await this.channelRepository.findById(channelId);
     if (!channel) {
@@ -47,7 +44,6 @@ export class ChatAccessPolicy {
     return channel.ownerId;
   }
 
-  /** The stream that is live on the channel now, if any. */
   async liveStreamId(channelId: ChannelId): Promise<StreamId | null> {
     const stream = await this.streamRepository.findActiveByChannelId(channelId);
     return stream?.status.value === 'live' ? stream.id : null;
@@ -64,7 +60,6 @@ export class ChatAccessPolicy {
     return stream;
   }
 
-  /** The live stream and the owner of its channel, for the checks that depend on who moderates it. */
   async moderatedStream(streamId: StreamId): Promise<{ ownerId: UserId; stream: Stream }> {
     const stream = await this.liveStream(streamId);
     const channel = await this.channelRepository.findById(stream.channelId);

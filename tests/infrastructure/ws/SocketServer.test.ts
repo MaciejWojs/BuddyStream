@@ -216,7 +216,6 @@ describe('SocketServer session', () => {
 describe('SocketServer.emitToRoom', () => {
   const message = { streamId: randomUUIDv7(), userId: randomUUIDv7() };
 
-  /** A server whose local emits are recorded with who was left out, and one socket to send events from. */
   function recordingServer() {
     const sockets = server();
     const local: [leftOut: string, room: string, event: string][] = [];

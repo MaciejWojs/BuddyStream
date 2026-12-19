@@ -109,7 +109,6 @@ describe('DomainEvents between instances', () => {
   };
   const names = Object.keys(domainEvents) as DomainEventName[];
 
-  /** Two instances and everything that goes through the channel between them. */
   async function instances() {
     const root = KeyValueClientTest.create();
     const sent: string[] = [];

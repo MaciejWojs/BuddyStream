@@ -8,11 +8,9 @@ export const followers = pgTable(
   'followers',
   {
     id: uuidv7().primaryKey(),
-    // user who is following
     follower_id: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    // user who is being followed
     followee_id: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),

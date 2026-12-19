@@ -8,7 +8,6 @@ import { appTest } from '../../appTestContext';
 
 const email = 'ada@example.com';
 const strong = 'Zielony-Kajak-77!';
-/** As long as a password may be, without outer spaces. */
 const longest = strong.padEnd(64, 'Kajak-77!');
 
 const passes = (body: { email: string; password: string }) => loginBodySchema.safeParse(body);

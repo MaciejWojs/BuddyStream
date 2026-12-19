@@ -28,7 +28,6 @@ async function setup() {
   return { ...context, policy };
 }
 
-/** A user with a global role that holds only the given permissions. */
 async function globalUserWith(codes: string[], context: Awaited<ReturnType<typeof setup>>) {
   const { assignGlobalRole, grantGlobalRolePermission, repositories } = context;
   const user = account('admin', 'admin@example.com');

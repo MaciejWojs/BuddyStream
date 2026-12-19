@@ -9,7 +9,6 @@ import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repos
 import { ChatBlockDuration } from '../../domain/value-objects/ChatBlockDuration';
 import { ChatAccessPolicy } from '../ChatAccessPolicy';
 
-/** Blocking somebody again replaces the previous block, so it can be made longer or shorter. */
 export class BlockChatUser {
   constructor(
     private readonly access: ChatAccessPolicy,

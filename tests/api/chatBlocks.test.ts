@@ -4,7 +4,6 @@ import { appTest } from '../appTestContext';
 import { account } from '../authorization/application/fixtures';
 import { openStreaming, userId } from './streamingClient';
 
-/** A channel of a signed-in owner and a viewer to block. Nothing is live. */
 async function channelWithViewer() {
   const api = openStreaming();
   const owner = account('ada', 'ada@example.com');

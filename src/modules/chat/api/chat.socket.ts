@@ -87,7 +87,7 @@ function reply<Incoming extends typeof chatIncomingEvents>(
   ack?.(payload);
 }
 
-/** Answers the sender. The others hear about a change from the domain event of its use case, see `broadcastChat`. */
+/** Answers only the sender. The others hear about the change from `broadcastChat`. */
 export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   socket: Socket,
   sockets: ChatSocketServer<Incoming>,
@@ -108,7 +108,6 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     }
   };
 
-  /** Runs a use case if the socket is in the room of the stream and within the rate limit. Errors go to the sender. */
   const command = async <T>(
     action: ChatAction,
     streamId: string,
@@ -131,7 +130,6 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     }
   };
 
-  /** Blocks belong to the channel of the stream. */
   const channelOf = async (streamId: string) => {
     const stream = await deps.streams.findById(new StreamId(streamId));
     if (!stream) {

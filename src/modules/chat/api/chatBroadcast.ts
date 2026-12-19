@@ -14,7 +14,6 @@ export type ChatRooms = {
   emitToRoom<K extends ChatBroadcast>(room: string, event: K, data: z.infer<Outgoing[K]>): void;
 };
 
-/** What the clients get to see of each event. */
 const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing[K]> } = {
   'chat.block.lifted': ({ streamId, userId }) => ({ streamId: streamId.value, userId: userId.value }),
   'chat.block.placed': ({ block, streamId }) => ({
@@ -29,10 +28,6 @@ const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing
   'chat.message.sent': ({ message }) => wireMessage(message)
 };
 
-/**
- * Tells the chat of a stream what has changed, whether the change came from a socket or over HTTP. Viewers of one
- * stream are spread over the instances, so each instance tells its own.
- */
 export function broadcastChat(events: DomainEvents, sockets: ChatRooms): void {
   const forward = <K extends ChatBroadcast>(name: K) => {
     events.onEveryInstance(name, (event) => {

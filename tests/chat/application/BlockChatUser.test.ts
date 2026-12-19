@@ -119,7 +119,6 @@ describe('GetChatAccess', () => {
 });
 
 describe('blocks without a live stream', () => {
-  /** A channel of `owner` whose stream has not started, and a viewer to block. */
   async function quietChannel() {
     const context = appTest();
     const owner = account('ada', 'ada@example.com');

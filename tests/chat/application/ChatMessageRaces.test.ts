@@ -25,7 +25,6 @@ async function race() {
   const { messageEdits, messageEvents, messages, sent } = context;
   return {
     ...context,
-    /** The stored body, whether it is deleted, the previous bodies and the moderation log. */
     state: async () => {
       const stored = await messages.findById(sent.id);
       return {

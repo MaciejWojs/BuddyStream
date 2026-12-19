@@ -20,7 +20,6 @@ function wireBlock(block: ChatBlock) {
   };
 }
 
-/** Blocks belong to the channel, so they can be managed here also when it is not live. */
 export function createChatBlocksRouter(useCases: UseCaseFactory) {
   return new OpenAPIHono<ENV>({ defaultHook })
     .openapi(listChatBlocksRoute, async (c) => {

@@ -5,7 +5,6 @@ import { ChatMessageId } from '../value-objects/ChatMessageId';
 
 export type ChatMessageEventType = 'deleted' | 'restored';
 
-/** One entry of the moderation log: who deleted or restored a message, and when. */
 export class ChatMessageEvent {
   constructor(
     readonly id: ChatMessageEventId,

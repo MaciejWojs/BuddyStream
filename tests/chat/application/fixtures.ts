@@ -6,7 +6,6 @@ import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle'
 import { appTest } from '../../appTestContext';
 import { account, permission, streamerRole } from '../../authorization/application/fixtures';
 
-/** One message by `author` in a live stream of `owner`. */
 export async function liveMessage() {
   const context = appTest();
   const owner = account('ada', 'ada@example.com');
@@ -29,7 +28,6 @@ export async function liveMessage() {
   return { ...context, author, owner, sent, stream };
 }
 
-/** A moderator of the channel of `owner`, whose role holds only the given permissions. */
 export async function moderatorWith(codes: string[], context: Awaited<ReturnType<typeof liveMessage>>) {
   const { assignStreamerRole, grantStreamerRolePermission, owner, repositories } = context;
   const user = account('mod', 'mod@example.com');

@@ -201,10 +201,7 @@ export const chatAckEvents = {
   'chat:moderation': chatModerationAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
-/**
- * What the server tells the clients. Except for errors these are domain events under the same names, but with their own
- * schemas: a domain event holds more than clients may see, such as the body of a deleted message.
- */
+/** Not the domain events themselves: those hold more than clients may see, such as the body of a deleted message. */
 export const chatOutgoingEvents = {
   'chat:error': chatErrorEventSchema,
   'chat.message.sent': chatMessageEventSchema,

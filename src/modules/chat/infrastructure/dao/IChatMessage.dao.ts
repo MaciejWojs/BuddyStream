@@ -19,10 +19,6 @@ export type ChatMessageWrite = {
 };
 
 export interface IChatMessageDao {
-  /**
-   * Locks the message, lets `decide` see it as it is now and saves the result in the same transaction. Nothing is saved
-   * without an edit or an event. Returns what `decide` returned, or null if there is no such message.
-   */
   change<Write extends ChatMessageWrite>(
     id: string,
     decide: (message: ChatMessageSelect, deletedBy: string | null) => Write

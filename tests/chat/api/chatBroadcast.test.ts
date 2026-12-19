@@ -15,7 +15,6 @@ import { liveMessage } from '../application/fixtures';
 const body = new ChatMessageBody('Druga');
 const minute = new ChatBlockDuration(60);
 
-/** Records what the rooms get. Every payload must fit the contract of the outgoing events. */
 function listen() {
   const { events } = appTest();
   const heard: [room: string, event: string, data: unknown][] = [];
