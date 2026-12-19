@@ -13,7 +13,6 @@ import {
 } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
-import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
@@ -36,10 +35,6 @@ export class RepositoryFactory implements IRepositoryFactory {
   chatBlockRepository() {
     const repository = new ChatBlockRepository(this.dao.chatBlockDao());
     return this.cache ? new CachedChatBlockRepository(repository, this.cache) : repository;
-  }
-
-  chatMessageEditRepository() {
-    return new ChatMessageEditRepository(this.dao.chatMessageEditDao());
   }
 
   chatMessageRepository() {

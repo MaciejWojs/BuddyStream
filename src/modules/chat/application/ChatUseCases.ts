@@ -45,7 +45,6 @@ export class ChatUseCases {
     return new EditChatMessage(
       this.access(),
       this.repositories.chatMessageRepository(),
-      this.repositories.chatMessageEditRepository(),
       this.repositories.chatBlockRepository(),
       this.events
     );

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
+import { ChatMessageEvent } from '@/modules/chat/domain/entities/ChatMessageEvent';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
+import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
+import { ChatMessageEventId } from '@/modules/chat/domain/value-objects/ChatMessageEventId';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
@@ -16,6 +19,11 @@ function message(body = 'Cześć', streamId = new StreamId(), createdAt = new Da
   return new ChatMessage(new ChatMessageId(), streamId, new UserId(), new ChatMessageBody(body), null, createdAt, null);
 }
 
+function remove(current: ChatMessage) {
+  const event = new ChatMessageEvent(new ChatMessageEventId(), current.id, current.authorId, 'deleted', new Date());
+  return { event, message: current.remove() };
+}
+
 describe('ChatMessageRepository', () => {
   it('returns null when the message does not exist', async () => {
     const messages = repository();
@@ -27,7 +35,7 @@ describe('ChatMessageRepository', () => {
     const messages = repository();
     const created = message();
 
-    await messages.save(created);
+    await messages.add(created);
 
     const stored = await messages.findById(created.id);
     expect(stored?.id.value).toBe(created.id.value);
@@ -38,16 +46,25 @@ describe('ChatMessageRepository', () => {
     expect(stored?.createdAt.toISOString()).toBe('2026-01-01T00:00:00.000Z');
   });
 
-  it('updates an existing message on the next save', async () => {
+  it('changes the stored message and saves nothing without an entry to log', async () => {
     const messages = repository();
     const created = message();
-    await messages.save(created);
+    await messages.add(created);
 
-    await messages.save(created.remove());
+    await messages.change(created.id, (current) => ({ message: current.remove() }));
+    expect((await messages.findById(created.id))?.deletedAt).toBeNull();
 
-    const stored = await messages.findById(created.id);
-    expect(stored?.deletedAt).toBeInstanceOf(Date);
-    expect(stored?.body.value).toBe('Cześć');
+    const { edit } = await messages.change(created.id, (current) =>
+      current.edit(new ChatMessageBody('Druga'), created.authorId, new ChatMessageEditId())
+    );
+    expect(edit.previousBody.value).toBe('Cześć');
+    expect((await messages.findById(created.id))?.body.value).toBe('Druga');
+  });
+
+  it('cannot change a message that does not exist', async () => {
+    await expect(repository().change(new ChatMessageId(), (current) => ({ message: current }))).rejects.toEqual(
+      expect.objectContaining({ code: 'chat.message.not_found' })
+    );
   });
 
   it('returns the newest live messages of a stream, oldest first', async () => {
@@ -57,11 +74,11 @@ describe('ChatMessageRepository', () => {
     const second = message('dwa', streamId, new Date('2026-01-01T00:00:01.000Z'));
     const removed = message('trzy', streamId, new Date('2026-01-01T00:00:02.000Z'));
     const other = message('obok', new StreamId(), new Date('2026-01-01T00:00:03.000Z'));
-    await messages.save(first);
-    await messages.save(second);
-    await messages.save(removed);
-    await messages.save(removed.remove());
-    await messages.save(other);
+    await messages.add(first);
+    await messages.add(second);
+    await messages.add(removed);
+    await messages.change(removed.id, remove);
+    await messages.add(other);
 
     const recent = await messages.findRecentByStream(streamId, 10);
     expect(recent.map((row) => row.body.value)).toEqual(['raz', 'dwa']);

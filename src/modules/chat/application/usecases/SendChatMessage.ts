@@ -25,7 +25,7 @@ export class SendChatMessage {
     }
 
     const message = new ChatMessage(new ChatMessageId(), streamId, authorId, body, null, new Date(), null);
-    await this.chatMessageRepository.save(message);
+    await this.chatMessageRepository.add(message);
     await this.events.publish('chat.message.sent', { message });
     return message;
   }

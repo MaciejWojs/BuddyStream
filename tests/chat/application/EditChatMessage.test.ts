@@ -33,7 +33,7 @@ async function liveMessage() {
 
 describe('EditChatMessage', () => {
   it('replaces the body and stores the previous one while the stream is live', async () => {
-    const { authorId, edits, messages, editChatMessage, sent } = await liveMessage();
+    const { authorId, messageEdits, messages, editChatMessage, sent } = await liveMessage();
 
     const edited = await editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), authorId);
 
@@ -42,7 +42,9 @@ describe('EditChatMessage', () => {
     expect(edited.edit.previousBody.value).toBe('Pierwsza');
     expect(edited.edit.editedBy.value).toBe(authorId.value);
     expect((await messages.findById(sent.id))?.body.value).toBe('Druga');
-    expect((await edits.findById(edited.edit.id))?.previousBody.value).toBe('Pierwsza');
+    expect(messageEdits).toEqual([
+      expect.objectContaining({ edited_by: authorId.value, message_id: sent.id.value, previous_body: 'Pierwsza' })
+    ]);
   });
 
   it('rejects a message from another stream before saving', async () => {
@@ -75,9 +77,8 @@ describe('EditChatMessage', () => {
   });
 
   it('rejects a deleted message', async () => {
-    const { messages, editChatMessage, sent } = await liveMessage();
-    const stored = await messages.findById(sent.id);
-    await messages.save(stored!.remove());
+    const { messages, editChatMessage, removeChatMessage, sent } = await liveMessage();
+    await removeChatMessage.execute(sent.id, sent.authorId);
 
     await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), sent.authorId)).rejects.toEqual(
       expect.objectContaining({ code: 'chat.message.deleted', message: 'Deleted chat message cannot be edited' })
@@ -104,7 +105,7 @@ describe('EditChatMessage', () => {
       new Date(),
       null
     );
-    await messages.save(sent);
+    await messages.add(sent);
 
     await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), new UserId())).rejects.toEqual(
       expect.objectContaining({
@@ -126,7 +127,7 @@ describe('EditChatMessage', () => {
       new Date(),
       null
     );
-    await messages.save(sent);
+    await messages.add(sent);
 
     await expect(editChatMessage.execute(sent.id, new ChatMessageBody('Druga'), new UserId())).rejects.toEqual(
       expect.objectContaining({ code: 'chat.stream.not_found', message: 'Stream not found' })

@@ -28,15 +28,18 @@ export class RemoveChatMessage {
       await this.access.authorize(actorId, ownerId, 'chat.delete');
     }
 
-    if (message.deletedAt !== null) {
-      return { changed: false, message };
-    }
-    const removed = message.remove();
-    await this.chatMessageRepository.moderate(
-      removed,
-      new ChatMessageEvent(new ChatMessageEventId(), message.id, actorId, 'deleted', new Date())
+    const removed = await this.chatMessageRepository.change(message.id, (current) =>
+      current.deletedAt === null
+        ? {
+            event: new ChatMessageEvent(new ChatMessageEventId(), current.id, actorId, 'deleted', new Date()),
+            message: current.remove()
+          }
+        : { message: current }
     );
-    await this.events.publish('chat.message.deleted', { message: removed });
-    return { changed: true, message: removed };
+    const changed = removed.event !== undefined;
+    if (changed) {
+      await this.events.publish('chat.message.deleted', { message: removed.message });
+    }
+    return { changed, message: removed.message };
   }
 }

@@ -1,19 +1,46 @@
 import { randomUUIDv7 } from 'bun';
 
 import {
+  type ChatMessageEditInsert,
   type ChatMessageEventInsert,
   type ChatMessageInsert,
   type ChatMessageSelect,
+  type ChatMessageWrite,
   IChatMessageDao
 } from './IChatMessage.dao';
 
 export class ChatMessageDaoTest implements IChatMessageDao {
+  readonly edits: ChatMessageEditInsert[] = [];
+
   readonly events: ChatMessageEventInsert[] = [];
 
   private readonly messagesById = new Map<string, ChatMessageSelect>();
 
   private copy(row: ChatMessageSelect | undefined) {
     return row ? { ...row } : null;
+  }
+
+  /** Nothing can happen between reading and saving, as there is no await. */
+  async change<Write extends ChatMessageWrite>(
+    id: string,
+    decide: (message: ChatMessageSelect, deletedBy: string | null) => Write
+  ) {
+    const current = this.copy(this.messagesById.get(id));
+    if (!current) {
+      return null;
+    }
+    const write = decide(current, current.deleted_at ? this.deletedBy(id) : null);
+    if (write.edit || write.event) {
+      const { body, deleted_at, updated_at } = write.message;
+      this.messagesById.set(id, { ...current, body, deleted_at, updated_at });
+    }
+    if (write.edit) {
+      this.edits.push(write.edit);
+    }
+    if (write.event) {
+      this.events.push(write.event);
+    }
+    return write;
   }
 
   async create(message: ChatMessageInsert) {
@@ -30,7 +57,7 @@ export class ChatMessageDaoTest implements IChatMessageDao {
     return this.copy(this.messagesById.get(id));
   }
 
-  async findDeletedBy(id: string) {
+  private deletedBy(id: string) {
     return (
       this.events.findLast(({ message_id, payload }) => message_id === id && payload.type === 'deleted')?.actor_id ??
       null
@@ -57,7 +84,7 @@ export class ChatMessageDaoTest implements IChatMessageDao {
   async findRemovedByOthers(streamId: string, limit: number) {
     const removed: { deletedBy: string; message: ChatMessageSelect }[] = [];
     for (const message of this.messagesById.values()) {
-      const deletedBy = await this.findDeletedBy(message.id);
+      const deletedBy = this.deletedBy(message.id);
       if (message.stream_id === streamId && message.deleted_at && deletedBy && deletedBy !== message.user_id) {
         removed.push({ deletedBy, message: { ...message } });
       }
@@ -77,19 +104,5 @@ export class ChatMessageDaoTest implements IChatMessageDao {
       created_at: data.created_at ?? new Date(),
       updated_at: data.updated_at ?? null
     };
-  }
-
-  async moderate(message: ChatMessageSelect, event: ChatMessageEventInsert) {
-    await this.update(message);
-    this.events.push(event);
-  }
-
-  async update(message: ChatMessageSelect) {
-    if (!this.messagesById.has(message.id)) {
-      throw new Error('Failed to save chat message');
-    }
-
-    this.messagesById.set(message.id, { ...message });
-    return { ...message };
   }
 }

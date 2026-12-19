@@ -134,7 +134,7 @@ describe('RemoveChatMessage', () => {
       new Date(),
       null
     );
-    await messages.save(sent);
+    await messages.add(sent);
 
     await expect(removeChatMessage.execute(sent.id, authorId)).rejects.toEqual(
       expect.objectContaining({
@@ -157,7 +157,7 @@ describe('RemoveChatMessage', () => {
       new Date(),
       null
     );
-    await messages.save(sent);
+    await messages.add(sent);
 
     await expect(removeChatMessage.execute(sent.id, authorId)).rejects.toEqual(
       expect.objectContaining({ code: 'chat.stream.not_found', message: 'Stream not found' })

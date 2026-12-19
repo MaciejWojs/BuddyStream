@@ -28,19 +28,22 @@ export class RestoreChatMessage {
     const { ownerId } = await this.access.moderatedStream(message.streamId);
     await this.access.authorize(actorId, ownerId, 'chat.restore');
 
-    if (message.deletedAt === null) {
-      return { changed: false, message };
+    const restored = await this.chatMessageRepository.change(message.id, (current, deletedBy) => {
+      if (current.deletedAt === null) {
+        return { message: current };
+      }
+      if (deletedBy?.value === current.authorId.value && actorId.value !== current.authorId.value) {
+        throw new ChatError('chat.message.deleted_by_author');
+      }
+      return {
+        event: new ChatMessageEvent(new ChatMessageEventId(), current.id, actorId, 'restored', new Date()),
+        message: current.restore()
+      };
+    });
+    const changed = restored.event !== undefined;
+    if (changed) {
+      await this.events.publish('chat.message.restored', { message: restored.message });
     }
-    const deletedBy = await this.chatMessageRepository.findDeletedBy(message.id);
-    if (deletedBy?.value === message.authorId.value && actorId.value !== message.authorId.value) {
-      throw new ChatError('chat.message.deleted_by_author');
-    }
-    const restored = message.restore();
-    await this.chatMessageRepository.moderate(
-      restored,
-      new ChatMessageEvent(new ChatMessageEventId(), message.id, actorId, 'restored', new Date())
-    );
-    await this.events.publish('chat.message.restored', { message: restored });
-    return { changed: true, message: restored };
+    return { changed, message: restored.message };
   }
 }
