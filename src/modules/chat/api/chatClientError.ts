@@ -8,6 +8,7 @@ const CONFLICT_CODES = new Set<ChatError['code']>([
   'chat.message.deleted',
   'chat.message.deleted_by_author',
   'chat.message.not_author',
+  'chat.rate_limited',
   'chat.stream.not_live',
   'chat.user.blocked'
 ]);

@@ -7,6 +7,7 @@ import { AuthorizationError } from '@/modules/authorization/domain/errors/Author
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { streamRoom } from '@/modules/chat/api/chat.wire';
+import { type ChatAdmission } from '@/modules/chat/api/chatAdmission';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 
 const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
@@ -62,11 +63,13 @@ async function until(ready: () => boolean) {
 function attach(
   socket: Socket,
   execute: () => Promise<[]>,
-  findById: () => Promise<{ status: { value: string } } | null> = async () => ({ status: { value: 'live' } })
+  findById: () => Promise<{ status: { value: string } } | null> = async () => ({ status: { value: 'live' } }),
+  allow: ChatAdmission['allow'] = async () => true
 ) {
   const handlers = new Map<string, JoinHandler>();
   const errors: Record<string, unknown>[] = [];
   const deps = {
+    admission: { allow },
     getChatAccess: { execute: async () => ({ blockedUntil: null, canModerate: false }) },
     listRecentChatMessages: { execute },
     streams: { findById }
@@ -86,7 +89,7 @@ function attach(
     }
   } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
   registerChatSocket(socket, server, deps);
-  const call = (event: 'chat:join' | 'chat:leave', ack?: (payload: Record<string, unknown>) => void) => {
+  const call = (event: keyof typeof chatIncomingEvents, ack?: (payload: Record<string, unknown>) => void) => {
     const handler = handlers.get(event);
     if (!handler) {
       throw new Error(`missing ${event}`);
@@ -208,6 +211,75 @@ describe('chat:join', () => {
     expect(errors[0]).toEqual(secondReplies[0]);
     expect(firstReplies[0]).toEqual(SUPERSEDED);
     expect(opened.rooms.has(streamRoom(streamId))).toBe(false);
+  });
+});
+
+describe('rate limits', () => {
+  const limited = { code: 'chat.rate_limited', message: 'Too many actions in the chat' };
+
+  test('refuses a join over the limit and keeps the socket out of the room', async () => {
+    const opened = openSocket();
+    const reads = history();
+    const { call, errors } = attach(opened.socket, reads.execute, undefined, async () => false);
+    const replies: Record<string, unknown>[] = [];
+    await call('chat:join', (payload) => {
+      replies.push(payload);
+    });
+
+    expect(replies).toEqual([limited]);
+    expect(errors).toEqual([limited]);
+    expect(reads.gates).toEqual([]);
+    expect(opened.rooms.size).toBe(0);
+  });
+
+  test('counts a leave sent while the limit of a join is checked', async () => {
+    const opened = openSocket();
+    const gate = Promise.withResolvers<boolean>();
+    const { call } = attach(
+      opened.socket,
+      async () => [],
+      undefined,
+      () => gate.promise
+    );
+    const replies: Record<string, unknown>[] = [];
+    const pending = call('chat:join', (payload) => {
+      replies.push(payload);
+    });
+    call('chat:leave');
+    gate.resolve(true);
+    await pending;
+
+    expect(replies).toEqual([SUPERSEDED]);
+    expect(opened.rooms.size).toBe(0);
+  });
+
+  test.each([
+    ['chat:send', 'send'],
+    ['chat:edit', 'edit'],
+    ['chat:delete', 'moderate'],
+    ['chat:restore', 'moderate'],
+    ['chat:block', 'moderate'],
+    ['chat:unblock', 'moderate'],
+    ['chat:moderation', 'moderate']
+  ] as const)('%s uses the limit for "%s"', async (event, action) => {
+    const opened = openSocket();
+    opened.rooms.add(streamRoom(streamId));
+    const asked: unknown[] = [];
+    const { call } = attach(
+      opened.socket,
+      async () => [],
+      undefined,
+      async (...request) => {
+        asked.push(request);
+        return false;
+      }
+    );
+    const reply = await new Promise((resolve) => {
+      void call(event, resolve);
+    });
+
+    expect(asked).toEqual([[action, userId]]);
+    expect(reply).toEqual(limited);
   });
 });
 

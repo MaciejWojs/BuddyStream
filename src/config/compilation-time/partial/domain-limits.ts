@@ -30,7 +30,12 @@ export const domainLimitsSchema = z.strictObject({
       history_size: positiveInt,
       max_block_seconds: positiveInt,
       min_block_seconds: positiveInt,
-      messages_per_second: positiveInt
+      per_second: z.strictObject({
+        edit: positiveInt,
+        join: positiveInt,
+        moderate: positiveInt,
+        send: positiveInt
+      })
     })
   })
 });

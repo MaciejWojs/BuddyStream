@@ -33,6 +33,10 @@ const chatErrorCatalog = {
     kind: 'not_found',
     message: 'Chat message not found'
   },
+  'chat.rate_limited': {
+    kind: 'invariant',
+    message: 'Too many actions in the chat'
+  },
   'chat.stream.not_found': {
     kind: 'not_found',
     message: 'Stream not found'

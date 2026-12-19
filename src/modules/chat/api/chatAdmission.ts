@@ -1,10 +1,12 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 
-const MESSAGES_PER_SECOND = APP_CONFIG.domain.limits.chat.messages_per_second;
+const LIMITS = APP_CONFIG.domain.limits.chat.per_second;
 const KEY_TTL_SECONDS = 2;
 
+export type ChatAction = keyof typeof LIMITS;
+
 export type ChatAdmission = {
-  allow(userId: string): Promise<boolean>;
+  allow(action: ChatAction, userId: string): Promise<boolean>;
 };
 
 type RateCounter = {
@@ -20,17 +22,18 @@ type Bucket = {
 
 export function chatAdmission(counter: RateCounter, now: () => number = Date.now): ChatAdmission {
   return {
-    async allow(userId: string) {
+    async allow(action, userId) {
       const at = now();
       const second = Math.floor(at / 1000);
-      const currentKey = `chat:rate:${userId}:${second}`;
-      const previous = counted(await counter.get(`chat:rate:${userId}:${second - 1}`));
+      const key = `chat:rate:${action}:${userId}`;
+      const currentKey = `${key}:${second}`;
+      const previous = counted(await counter.get(`${key}:${second - 1}`));
       const current = await counter.increment(currentKey);
       if (current === 1) {
         await counter.expire(currentKey, KEY_TTL_SECONDS);
       }
       const elapsed = (at % 1000) / 1000;
-      return previous * (1 - elapsed) + current <= MESSAGES_PER_SECOND;
+      return previous * (1 - elapsed) + current <= LIMITS[action];
     }
   };
 }
