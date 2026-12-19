@@ -4,7 +4,6 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
-import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
@@ -58,23 +57,16 @@ export async function startRealtime(repositories: IRepositoryFactory, events: Do
   }, env.get('CLIENT_ORIGIN'));
   const sockets = socketServer.engine.handler();
 
-  let instances: InstanceDirectory | undefined;
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     socketServer.disconnectSession(sessionId.value);
   });
   const stop = () => {
     socketServer.close();
-    if (instances) {
-      void instances.leave();
-    }
   };
   process.once('SIGTERM', stop);
   process.once('SIGINT', stop);
   if (store) {
-    const id = crypto.randomUUID();
-    instances = new InstanceDirectory(store, id);
-    await instances.join();
-    await events.join(store, id);
+    await events.join(store, crypto.randomUUID());
   }
 
   return {

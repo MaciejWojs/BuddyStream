@@ -20,12 +20,6 @@ type KeyValueTestState = {
 export class KeyValueClientTest implements IKeyValueClient {
   private readonly channels = new Map<string, Set<KeyValueMessageHandler>>();
 
-  private readonly closeListeners = new Set<() => void>();
-
-  private readonly connectListeners = new Set<() => void>();
-
-  private stopped = false;
-
   constructor(private readonly state: KeyValueTestState) {}
 
   static create(now: () => number = () => Date.now()) {
@@ -55,23 +49,8 @@ export class KeyValueClientTest implements IKeyValueClient {
   }
 
   close() {
-    this.stopped = true;
     this.detach();
     this.channels.clear();
-    for (const listener of this.closeListeners) {
-      listener();
-    }
-  }
-
-  async connect() {
-    if (this.stopped) {
-      return;
-    }
-    this.detach();
-    this.attach();
-    for (const listener of this.connectListeners) {
-      listener();
-    }
   }
 
   async decr(key: string) {
@@ -91,13 +70,6 @@ export class KeyValueClientTest implements IKeyValueClient {
 
   private detach() {
     this.state.subscriptions = this.state.subscriptions.filter((subscription) => subscription.owner !== this);
-  }
-
-  disconnect() {
-    this.detach();
-    for (const listener of this.closeListeners) {
-      listener();
-    }
   }
 
   duplicate() {
@@ -131,14 +103,6 @@ export class KeyValueClientTest implements IKeyValueClient {
 
   async incr(key: string) {
     return this.add(key, 1);
-  }
-
-  onClose(listener: () => void) {
-    this.closeListeners.add(listener);
-  }
-
-  onConnect(listener: () => void) {
-    this.connectListeners.add(listener);
   }
 
   async publish(channel: string, message: string) {

@@ -69,16 +69,17 @@ describe('DomainEvents', () => {
     });
     const userId = new UserId();
     const channelId = new ChannelId();
+    const streamId = new StreamId();
     const logged = spyOn(console, 'error').mockImplementation(() => {});
     try {
-      await events.publish('chat.block.lifted', { channelId: new StreamId(), liveStreamId: null, userId });
+      await events.publish('chat.block.lifted', { channelId: new StreamId(), streamId, userId });
       expect(logged).toHaveBeenCalledTimes(1);
     } finally {
       logged.mockRestore();
     }
-    await events.publish('chat.block.lifted', { channelId, liveStreamId: null, userId });
+    await events.publish('chat.block.lifted', { channelId, streamId, userId });
 
-    expect(received).toEqual([{ channelId, liveStreamId: null, userId }]);
+    expect(received).toEqual([{ channelId, streamId, userId }]);
   });
 });
 
@@ -96,10 +97,10 @@ describe('DomainEvents between instances', () => {
   const deleted = new ChatMessage(message.id, message.streamId, message.authorId, message.body, at, at, at);
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
     'auth.session.ended': event,
-    'chat.block.lifted': { channelId: new ChannelId(), liveStreamId: null, userId: new UserId() },
+    'chat.block.lifted': { channelId: new ChannelId(), streamId: new StreamId(), userId: new UserId() },
     'chat.block.placed': {
       block: new ChatBlock(new ChannelId(), new UserId(), new UserId(), at, at),
-      liveStreamId: new StreamId()
+      streamId: new StreamId()
     },
     'chat.message.deleted': { message: deleted },
     'chat.message.edited': { message },

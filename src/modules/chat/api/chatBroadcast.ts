@@ -14,16 +14,14 @@ export type ChatRooms = {
   emitToRoom<K extends ChatBroadcast>(room: string, event: K, data: z.infer<Outgoing[K]>): void;
 };
 
-/** What the clients get to see of each event, or null when there is no chat to tell. */
-const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing[K]> | null } = {
-  'chat.block.lifted': ({ liveStreamId, userId }) =>
-    liveStreamId && { streamId: liveStreamId.value, userId: userId.value },
-  'chat.block.placed': ({ block, liveStreamId }) =>
-    liveStreamId && {
-      expiresAt: block.expiresAt.toISOString(),
-      streamId: liveStreamId.value,
-      userId: block.userId.value
-    },
+/** What the clients get to see of each event. */
+const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing[K]> } = {
+  'chat.block.lifted': ({ streamId, userId }) => ({ streamId: streamId.value, userId: userId.value }),
+  'chat.block.placed': ({ block, streamId }) => ({
+    expiresAt: block.expiresAt.toISOString(),
+    streamId: streamId.value,
+    userId: block.userId.value
+  }),
   'chat.message.deleted': ({ message }) => wireDelete(message),
   'chat.message.edited': ({ message }) => wireEdit(message),
   // The clients have dropped the message, so they need all of it, not only its id.
@@ -39,9 +37,7 @@ export function broadcastChat(events: DomainEvents, sockets: ChatRooms): void {
   const forward = <K extends ChatBroadcast>(name: K) => {
     events.onEveryInstance(name, (event) => {
       const data = views[name](event);
-      if (data) {
-        sockets.emitToRoom(streamRoom(data.streamId), name, data);
-      }
+      sockets.emitToRoom(streamRoom(data.streamId), name, data);
     });
   };
   for (const name of Object.keys(views) as ChatBroadcast[]) {

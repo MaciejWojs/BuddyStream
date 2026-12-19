@@ -16,10 +16,10 @@ export class UnblockChatUser {
     const ownerId = await this.access.channelOwner(channelId);
     await this.access.authorize(actorId, ownerId, 'chat.block');
     // Read before the change is stored, so that a failure here leaves nothing half done.
-    const liveStreamId = await this.access.liveStreamId(channelId);
+    const streamId = await this.access.liveStreamId(channelId);
     const changed = await this.chatBlockRepository.remove(channelId, userId);
-    if (changed) {
-      await this.events.publish('chat.block.lifted', { channelId, liveStreamId, userId });
+    if (changed && streamId) {
+      await this.events.publish('chat.block.lifted', { channelId, streamId, userId });
     }
     return { changed };
   }

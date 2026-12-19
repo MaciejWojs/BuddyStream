@@ -37,11 +37,13 @@ export class BlockChatUser {
     }
 
     // Read before the change is stored, so that a failure here leaves nothing half done.
-    const liveStreamId = await this.access.liveStreamId(channelId);
+    const streamId = await this.access.liveStreamId(channelId);
     const now = new Date();
     const block = new ChatBlock(channelId, userId, actorId, duration.since(now), now);
     await this.chatBlockRepository.save(block);
-    await this.events.publish('chat.block.placed', { block, liveStreamId });
+    if (streamId) {
+      await this.events.publish('chat.block.placed', { block, streamId });
+    }
     return block;
   }
 }

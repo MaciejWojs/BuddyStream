@@ -50,12 +50,12 @@ const blockCodec = z.codec(
 
 const messageEvent = z.compile(z.object({ message: messageCodec }));
 
-/** The stream that was live on the channel, as only then there is a chat to tell. */
-const liveStreamId = idCodec(StreamId).nullable();
-
 export const chatDomainEvents = {
-  'chat.block.lifted': z.compile(z.object({ channelId: idCodec(ChannelId), liveStreamId, userId: idCodec(UserId) })),
-  'chat.block.placed': z.compile(z.object({ block: blockCodec, liveStreamId })),
+  // Blocks change also when the channel is not live, but then there is no chat to tell and nothing is published.
+  'chat.block.lifted': z.compile(
+    z.object({ channelId: idCodec(ChannelId), streamId: idCodec(StreamId), userId: idCodec(UserId) })
+  ),
+  'chat.block.placed': z.compile(z.object({ block: blockCodec, streamId: idCodec(StreamId) })),
   'chat.message.deleted': messageEvent,
   'chat.message.edited': messageEvent,
   'chat.message.restored': messageEvent,
