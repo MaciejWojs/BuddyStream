@@ -1,0 +1,83 @@
+# Working on buddy-stream-backend
+
+The backend of BuddyStream, a live-streaming platform and an engineering thesis. [README.md](README.md) covers setup and configuration. This file says how the code is built and what to keep when changing it.
+
+## Assumptions
+
+- Amazon IVS takes in and plays the video. This service keeps only the application side and never handles video itself.
+- The service runs in several instances. Anything that must be shared goes to PostgreSQL or Valkey, never only to process memory. Without `VALKEY_URL` it must still work as a single instance.
+- PostgreSQL is the source of truth. Valkey holds what may be lost: caches with a TTL, rate limits and messages between instances.
+- S3 holds images. The database keeps only their keys and small placeholders.
+- A user has at most one channel, and a channel at most one active stream (`ready` or `live`). Chat messages and the live room are open only while the stream is `live`. Chat blocks belong to the channel and can be listed, placed and lifted over HTTP when no stream is live; those changes are published only when a live stream exists.
+- Access and refresh tokens travel as HttpOnly cookies (`accessToken`, `refreshToken`). Socket.IO also accepts `auth:extend`.
+- The IVS integration does not exist yet. `MarkStreamLive` is for its confirmed signal, not for a client route.
+- `AuthorizationSeed` is not run at process start. Registration looks up the global role named `user`, so that seed has to be in the database.
+
+## Architecture
+
+One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/index.ts` builds the key-value store, repositories, domain events, the realtime server and the HTTP app. `src/modules/<module>` is split into layers. Modules today: `auth`, `authorization`, `channels`, `chat`, `follows`, `streams`, `users`.
+
+| Layer            | Holds                                                                                     | May use                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `domain`         | entities, value objects, errors, events, repository interfaces                            | other domains, `shared`, `config`                                                                             |
+| `application`    | use cases with `execute`, policies such as `ChatAccessPolicy`, seed                       | `domain`, use cases of other modules, `config`. `<Module>UseCases` and the seed take `IRepositoryFactory`     |
+| `infrastructure` | DAOs (Drizzle rows), repositories (domain objects), factories, events, sockets, key-value | `domain`, `shared`, `config`, the database, S3, Valkey                                                        |
+| `api`            | routes, socket handlers, Zod schemas, OpenAPI                                             | `application`, `domain`. Routes take `UseCaseFactory`; socket handlers take `SocketServer` and `DomainEvents` |
+
+- Dependencies come through the constructor. `DbDaoFactory`, `RepositoryFactory` and `UseCaseFactory` live in `src/infrastructure/factories`. `productionRepositories` wires Postgres, S3 and the optional chat-block cache. `<Module>UseCases` builds each use case.
+- A DAO knows rows and a repository knows entities. `src/shared/mappers` translates between them.
+- Entities are immutable: a change returns a new one.
+- A value object checks itself in the constructor and throws the error of its module, e.g. `StreamError('stream.title.invalid')`. Limits come from `APP_CONFIG`.
+- Errors have a code from the catalog of their module. `asClientDomainError` in `src/shared/api/errors/mapDomainError.ts` turns their kind into an HTTP status. `invariant` has none, so the API has to map it, or it ends as 500. Chat maps `permission.denied` to 403 and several chat invariants to 409 in `chatHttpError` / `chatClientError`.
+- Authorization checks a permission code, never the name of a role. Roles are global or given by one streamer. The channel owner passes `ChatAccessPolicy` without a permission code.
+- When a decision depends on the current row, make it under a lock and save in the same transaction, like `ChatMessageRepository.change`.
+
+### Events
+
+- A use case that notifies others saves first and then publishes a domain event. It does not know about sockets or other instances. Use cases receive `IDomainEvents`, which can only `publish`.
+- Add an event to `domain/events/<module>.domain-events.ts`. Its name is `<module>.<thing>.<past tense>` and its schema is a Zod codec. Spread that catalog into `src/shared/domain/events/domainEvents.ts`.
+- `DomainEvents.on` runs once, on the instance where it happened. `onEveryInstance` runs on all of them, so it may reach only its own clients. Production handlers today use `onEveryInstance`. All instances share one channel (`backend:domain-events`); do not add another.
+- Events are not stored. One is lost if the process dies between saving and publishing. `publish` never rejects: a failing handler cannot undo what has happened.
+- Client requests over the socket are commands (`chat:send`, `auth:extend`) and have acks. What the server broadcasts has the name of the domain event (`chat.message.sent`), with its own wire schema. Failures also go out as `chat:error`.
+
+## Adding a feature
+
+1. Domain: value objects, entity, errors.
+2. Table in `src/infrastructure/db/schema`, then `bun run db-diff`. Apply with `bun run db-apply`. Never edit a migration that is already on `main`.
+3. DAO, its double in `tests/<module>/dao`, mapper and repository. Register the DAO in `IDbDaoFactory` / `DbDaoFactory` (and `DbDaoFactoryTest`) and the repository in `IRepositoryFactory` / `RepositoryFactory`.
+4. Use case, added to `<Module>UseCases`. A new module also goes on `UseCaseFactory`. Put new permission codes in `AuthorizationSeed`.
+5. Route or socket event with its schemas. A new domain event also needs a wire schema if clients should see it.
+6. Tests.
+
+Copy the neighbouring module. Folder names already differ: `usecases`, `use-cases`, or use-case files directly under `application`.
+
+## Style
+
+Before adding a file, open a neighbouring one and copy its shape.
+
+- Leave out return types that TypeScript infers. Declare one only when the inferred type would be wrong or too wide.
+- Comment only what the code cannot show, such as a reason or a workaround.
+- Use what Bun, Hono, Zod or Drizzle already offer before writing your own. Add an abstraction when it removes real duplication.
+- Compile Zod schemas with `z.compile` when they are reused, and use `.validate()` when only correctness matters. `bunfig.toml` preloads `zod/compile`; `src/index.ts` imports it first for a compiled binary. See [the Zod rule](.cursor/rules/zod-compile-validate.mdc).
+- `JSON.parse` of data from outside belongs in a `try`.
+
+## Tests
+
+- Module tests live in `tests/<module>/<layer>`. Doubles are classes in `tests/<module>/dao/*.dao.test.ts`. HTTP helpers and route tests also sit in `tests/api`. Shared doubles and infrastructure tests sit in `tests/shared` and `tests/infrastructure`.
+- `tests/setup.ts` calls `createAppTest()` before each test. `appTest()` returns that graph of use cases on in-memory doubles. Prefer it to mocking.
+- The doubles do not show races, constraints or SQL mistakes. Check those on a real PostgreSQL, and realtime changes on two instances with Valkey. The current suite does not open those connections.
+
+## Before committing
+
+```sh
+bun fmt
+bun run lint
+bun run typecheck
+bun test
+```
+
+The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs format, lint, typecheck and audit, and does not run `bun test`.
+
+- Commits follow Conventional Commits, in English, one logical change each, signed and without attribution lines.
+- Changing a socket event or a response breaks the [frontend](https://github.com/MaciejWojs/BuddyStream-Frontend). Change both and mark the commit with `!`.
+- Never commit `.env`. `docs/` and `TODO.md` are local notes and are not in the repository.
