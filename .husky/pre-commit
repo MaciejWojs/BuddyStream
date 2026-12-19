@@ -1,8 +1,8 @@
-lint-staged
+bun lint --staged --fix --fix-suggestions
 bun fmt --staged
+bun typecheck
+bun test
 
 if ! bun audit; then
     echo "Audit failed, review the audit manually"
 fi
-
-bun test

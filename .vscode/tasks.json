@@ -90,7 +90,7 @@
     {
       "label": "Lint backend code",
       "type": "shell",
-      "command": "bun run lint",
+      "command": "bun run lint --format stylish",
       "problemMatcher": ["$eslint-stylish"],
       "group": {
         "kind": "build",

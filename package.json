@@ -10,17 +10,16 @@
     "prepare": "husky",
     "db-diff": "mise exec -- atlas migrate diff --env local",
     "db-apply": "set -a && . ./.env && set +a && mise exec -- atlas migrate apply --env local --url \"${DATABASE_URL}?sslmode=disable\"",
-    "//TODO": "Delete/rename the line below after bun 1.4.6 is released, which implemnts `bun lint` eslint compatible",
-    "lint": "eslint ",
-    "lint:fix": "eslint --fix"
+    "lint": "bun lint --max-warnings=0",
+    "lint:fix": "bun lint --fix --fix-suggestions"
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.6.4",
-    "@scalar/hono-api-reference": "^0.12.33",
+    "@scalar/hono-api-reference": "^0.12.34",
     "@socket.io/bun-engine": "^0.1.2",
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6",
-    "file-type": "^22.3.0",
+    "file-type": "^22.4.0",
     "hono": "^5.0.3",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7",
@@ -31,22 +30,10 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/format": "^21.3.0",
     "@commitlint/types": "^21.3.0",
-    "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "^1.4.5",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
-    "eslint": "^10.17.0",
-    "eslint-plugin-perfectionist": "^5.14.0",
-    "eslint-plugin-unused-imports": "^4.4.1",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
-    "typescript-eslint": "^8.76.0"
-  },
-  "lint-staged": {
-    "*.{js,ts}": [
-      "bun check",
-      "bun lint:fix"
-    ]
+    "husky": "^9.1.7"
   }
 }
