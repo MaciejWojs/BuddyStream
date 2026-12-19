@@ -81,14 +81,12 @@ export class DomainEvents implements IDomainEvents {
   }
 
   private async run(name: DomainEventName, handlers: AnyHandler[], event: unknown) {
-    await Promise.all(
-      handlers.map(async (handler) => {
-        try {
-          await handler.run(event);
-        } catch (error) {
-          console.error(`${name} handler failed`, error);
-        }
-      })
-    );
+    // The async callback also turns a synchronous throw into a rejection.
+    const results = await Promise.allSettled(handlers.map(async (handler) => handler.run(event)));
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        console.error(`${name} handler failed`, result.reason);
+      }
+    }
   }
 }
