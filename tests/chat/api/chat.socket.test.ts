@@ -70,7 +70,9 @@ function attach(
   const errors: Record<string, unknown>[] = [];
   const deps = {
     admission: { allow },
-    getChatAccess: { execute: async () => ({ blockedUntil: null, canModerate: false }) },
+    getChatAccess: {
+      execute: async () => ({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false })
+    },
     listRecentChatMessages: { execute },
     streams: { findById }
   } as unknown as ChatSocketDeps;
@@ -152,7 +154,14 @@ describe('chat:join', () => {
 
     expect(firstReplies[0]).toEqual(SUPERSEDED);
     expect(errors[0]).toEqual(SUPERSEDED);
-    expect(secondReplies[0]).toEqual({ blockedUntil: null, canModerate: false, messages: [], streamId });
+    expect(secondReplies[0]).toEqual({
+      blockedUntil: null,
+      canBlock: false,
+      canDelete: false,
+      canRestore: false,
+      messages: [],
+      streamId
+    });
     expect(opened.rooms.has(streamRoom(streamId))).toBe(true);
     expect(reported).toBeInstanceOf(Error);
   });

@@ -174,7 +174,9 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
         }
         ack?.({
           blockedUntil: access.blockedUntil?.toISOString() ?? null,
-          canModerate: access.canModerate,
+          canBlock: access.canBlock,
+          canDelete: access.canDelete,
+          canRestore: access.canRestore,
           messages: recent.map(wireMessage),
           streamId: data.streamId
         });

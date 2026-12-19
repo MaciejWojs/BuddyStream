@@ -63,7 +63,9 @@ export const chatJoinAckSchema = z.compile(
   z.union([
     z.object({
       blockedUntil: z.iso.datetime().nullable(),
-      canModerate: z.boolean(),
+      canBlock: z.boolean(),
+      canDelete: z.boolean(),
+      canRestore: z.boolean(),
       messages: z.array(chatMessageEventSchema),
       streamId: uuidSchema
     }),

@@ -137,8 +137,14 @@ describe('socket acknowledgements', () => {
 
   test('accepts chat acknowledgements and their errors', () => {
     expect(
-      chatAckEvents['chat:join'].safeParse({ blockedUntil: null, canModerate: false, messages: [message], streamId })
-        .success
+      chatAckEvents['chat:join'].safeParse({
+        blockedUntil: null,
+        canBlock: false,
+        canDelete: false,
+        canRestore: false,
+        messages: [message],
+        streamId
+      }).success
     ).toBe(true);
     expect(chatAckEvents['chat:leave'].safeParse({ streamId }).success).toBe(true);
     expect(chatAckEvents['chat:send'].safeParse({ id: message.id }).success).toBe(true);

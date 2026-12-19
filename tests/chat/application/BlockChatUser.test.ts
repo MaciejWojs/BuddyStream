@@ -30,7 +30,9 @@ describe('BlockChatUser', () => {
     expect(block.expiresAt).toEqual(new Date('2026-01-01T12:01:00.000Z'));
     expect(await getChatAccess.execute(stream.id, author.userId)).toEqual({
       blockedUntil: block.expiresAt,
-      canModerate: false
+      canBlock: false,
+      canDelete: false,
+      canRestore: false
     });
     await expect(sendChatMessage.execute(author.userId, stream.id, body)).rejects.toEqual(error('chat.user.blocked'));
     await expect(editChatMessage.execute(sent.id, body, author.userId)).rejects.toEqual(error('chat.user.blocked'));
@@ -106,7 +108,7 @@ describe('UnblockChatUser', () => {
 });
 
 describe('GetChatAccess', () => {
-  it('lets the owner and moderators moderate', async () => {
+  it('tells each permission apart', async () => {
     const context = await liveMessage();
     const { author, getChatAccess, owner, stream } = context;
     const moderator = await moderatorWith(['chat.delete'], context);
@@ -114,7 +116,11 @@ describe('GetChatAccess', () => {
     const access = await Promise.all(
       [owner, moderator, author].map(({ userId }) => getChatAccess.execute(stream.id, userId))
     );
-    expect(access.map(({ canModerate }) => canModerate)).toEqual([true, true, false]);
+    expect(access).toEqual([
+      { blockedUntil: null, canBlock: true, canDelete: true, canRestore: true },
+      { blockedUntil: null, canBlock: false, canDelete: true, canRestore: false },
+      { blockedUntil: null, canBlock: false, canDelete: false, canRestore: false }
+    ]);
   });
 });
 
