@@ -50,4 +50,31 @@ describe('Password', () => {
       );
     });
   });
+
+  describe('complexity', () => {
+    it.each(['zielony-kajak-77!', 'ZIELONY-KAJAK-77!', 'Zielony-Kajak-Ra!', 'Zielony-Kajak-77x'])(
+      'rejects %p, which lacks one kind of character',
+      async (password) => {
+        await expect(Password.create(password)).rejects.toEqual(
+          expect.objectContaining({ code: 'user.password.complexity' })
+        );
+      }
+    );
+  });
+
+  describe('verify', () => {
+    it('rejects another password', async () => {
+      const password = await Password.create(strongRawPassword);
+
+      expect(await password.verify(`${strongRawPassword}x`)).toBe(false);
+    });
+
+    it('ignores outer spaces, just like create', async () => {
+      const typed = ` ${strongRawPassword} `;
+      const password = await Password.create(typed);
+
+      expect(await password.verify(typed)).toBe(true);
+      expect(await password.verify(strongRawPassword)).toBe(true);
+    });
+  });
 });

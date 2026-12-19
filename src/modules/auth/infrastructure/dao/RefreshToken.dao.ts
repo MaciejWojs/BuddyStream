@@ -14,6 +14,7 @@ export class RefreshTokenDao implements IRefreshTokenDao {
     const [tokens] = await this.db
       .insert(refreshTokens)
       .values({
+        id: data.id,
         token_hash: data.token_hash,
         user_id: data.user_id,
         expires_at: data.expires_at,

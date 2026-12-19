@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 
+const { domain, database } = APP_CONFIG;
 const currentPassword = 'Ww`^5oc`CX=6#0I8#v39#x%_8Yt)1r';
 const nextPassword = 'Nq7!mP$vL2@xR8&cW4#bK9z';
 
@@ -71,6 +73,14 @@ describe('Email', () => {
     expect(new Email('  Ada@Example.com  ').value).toBe('ada@example.com');
   });
 
+  it('accepts an address that fills the column and nothing longer', () => {
+    const max = database.limits.users.max_email_length;
+    const address = (length: number) => `${'a'.repeat(50)}@${'b'.repeat(length - 55)}.com`;
+
+    expect(new Email(address(max)).value).toHaveLength(max);
+    expect(() => new Email(address(max + 1))).toThrow(expect.objectContaining({ code: 'user.email.invalid' }));
+  });
+
   it('rejects an address that is not an email', () => {
     expect(() => new Email('ada')).toThrow(
       expect.objectContaining({ code: 'user.email.invalid', message: 'Invalid email' })
@@ -79,6 +89,15 @@ describe('Email', () => {
 });
 
 describe('Username', () => {
+  it('accepts both ends of the allowed length and nothing longer', () => {
+    const { min_username_length: min } = domain.limits.users;
+    const { max_username_length: max } = database.limits.users;
+
+    expect(new Username('a'.repeat(min)).value).toHaveLength(min);
+    expect(new Username('a'.repeat(max)).value).toHaveLength(max);
+    expect(() => new Username('a'.repeat(max + 1))).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
+  });
+
   it('rejects a name that is too short', () => {
     expect(() => new Username('ab')).toThrow(
       expect.objectContaining({ code: 'user.username.invalid', message: 'Invalid username' })
