@@ -15,6 +15,7 @@ import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
+import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 
 const socketEvents = {
   ack: { ...authAckEvents, ...chatAckEvents },
@@ -39,6 +40,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     }
   );
   broadcastChat(events, socketServer);
+  broadcastStreams(events, userEvents);
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),
@@ -61,14 +63,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     socketServer.disconnectSession(sessionId.value);
   });
-  let joined: Promise<unknown> = Promise.resolve();
-  if (store) {
-    const id = crypto.randomUUID();
-    joined = (async () => {
-      await events.join(store, id);
-      await userEvents.join(store, id);
-    })();
-  }
+  const joined = store ? events.join(store, crypto.randomUUID()) : Promise.resolve();
 
   return {
     handleRequest(request: Request, server: Bun.Server<WebSocketData>) {

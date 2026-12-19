@@ -1,10 +1,7 @@
-import { describe, expect, it, spyOn } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
-import { UserEvents, userEventsChannel } from '@/infrastructure/sse/UserEvents';
+import { UserEvents } from '@/infrastructure/sse/UserEvents';
 import { type UserEvent } from '@/shared/events/UserEvent';
-
-import { KeyValueClientTest } from '../key-value/KeyValueClientTest';
 
 const event: UserEvent = {
   data: {
@@ -64,33 +61,5 @@ describe('UserEvents', () => {
     events.close();
 
     expect(closed).toEqual(['open']);
-  });
-
-  it('crosses instances through the store, once on each', async () => {
-    const client = KeyValueClientTest.create();
-    const store = () => new KeyValueStore(client.duplicate(), client.duplicate());
-    const [first, second] = [new UserEvents(), new UserEvents()];
-    await first.join(store(), 'one');
-    await second.join(store(), 'two');
-    const [here, there] = [inbox(first, 'ada'), inbox(second, 'ada')];
-
-    first.send(['ada'], event);
-    await Bun.sleep(0);
-
-    expect(here.received).toEqual([event]);
-    expect(there.received).toEqual([event]);
-  });
-
-  it('survives rubbish on the channel', async () => {
-    const client = KeyValueClientTest.create();
-    const events = new UserEvents();
-    await events.join(new KeyValueStore(client.duplicate(), client.duplicate()), 'one');
-    const logged = spyOn(console, 'error').mockImplementation(() => {});
-    try {
-      await client.publish(userEventsChannel, 'not json');
-      expect(logged).toHaveBeenCalledTimes(1);
-    } finally {
-      logged.mockRestore();
-    }
   });
 });

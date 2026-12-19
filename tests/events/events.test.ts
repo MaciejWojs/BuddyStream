@@ -7,6 +7,8 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { Follow } from '@/modules/follows/domain/entities/Follow';
 import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
+import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
+import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -21,7 +23,9 @@ const startedAt = new Date('2026-01-01T00:00:00.000Z');
 async function open(userId: UserId, secondsLeft = 60) {
   const exp = Math.floor(Date.now() / 1000) + secondsLeft;
   const token = await sign({ exp, sub: userId.value }, EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'), 'HS256');
-  const response = await createHttpApp(appTest().repositories, appTest().events).request('/api/v1/events', {
+  const { events, repositories } = appTest();
+  broadcastStreams(events, userEvents);
+  const response = await createHttpApp(repositories, events).request('/api/v1/events', {
     headers: { cookie: `accessToken=${token}` }
   });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -57,7 +61,7 @@ describe('GET /events', () => {
       streamId: stream.id.value,
       title: 'Wieczór'
     });
-    expect(lines[2]).toStartWith('id: ');
+    expect(lines[2]).toBe(`id: ${stream.id.value}`);
     await reader.cancel();
   });
 
@@ -104,9 +108,7 @@ describe('GET /events', () => {
     const { markStreamLive, repositories } = appTest();
     await repositories.followRepository().save(new Follow(new FollowId(), new UserId(), owner, new Date(), null));
     const stream = await readyStream(owner);
-    const send = spyOn(userEvents, 'send').mockImplementation(() => {
-      throw new Error('unavailable');
-    });
+    const followers = spyOn(FollowRepository.prototype, 'findFollowerIds').mockRejectedValue(new Error('unavailable'));
     const logged = spyOn(console, 'error').mockImplementation(() => {});
     try {
       const live = await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
@@ -114,7 +116,7 @@ describe('GET /events', () => {
       expect(live.status.value).toBe('live');
       expect(logged).toHaveBeenCalledTimes(1);
     } finally {
-      send.mockRestore();
+      followers.mockRestore();
       logged.mockRestore();
     }
   });

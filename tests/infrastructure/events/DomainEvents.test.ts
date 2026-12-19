@@ -9,7 +9,9 @@ import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { Username } from '@/modules/users/domain/value-objects/Username';
 import { type DomainEvent, type DomainEventName, domainEvents } from '@/shared/domain/events/domainEvents';
 
 import { KeyValueClientTest } from '../key-value/KeyValueClientTest';
@@ -106,7 +108,14 @@ describe('DomainEvents between instances', () => {
     'chat.message.deleted': { message: deleted },
     'chat.message.edited': { message },
     'chat.message.restored': { message },
-    'chat.message.sent': { message }
+    'chat.message.sent': { message },
+    'stream.started': {
+      followerIds: [new UserId(), new UserId()],
+      owner: { avatarKey: null, avatarPlaceholder: null, id: new UserId(), username: new Username('ada') },
+      startedAt: at,
+      streamId: new StreamId(),
+      title: new StreamTitle('Wieczór')
+    }
   };
   const names = Object.keys(domainEvents) as DomainEventName[];
 

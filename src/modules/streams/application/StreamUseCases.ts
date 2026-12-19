@@ -1,5 +1,5 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
-import { type IUserEvents } from '@/shared/events/UserEvent';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AnnounceStream } from './usecases/AnnounceStream';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
@@ -9,7 +9,7 @@ import { MarkStreamLive } from './usecases/MarkStreamLive';
 export class StreamUseCases {
   constructor(
     private readonly repositories: IRepositoryFactory,
-    private readonly userEvents: IUserEvents
+    private readonly events: IDomainEvents
   ) {}
 
   changeStreamThumbnail() {
@@ -31,7 +31,7 @@ export class StreamUseCases {
         this.repositories.channelRepository(),
         this.repositories.followRepository(),
         this.repositories.userRepository(),
-        this.userEvents
+        this.events
       )
     );
   }

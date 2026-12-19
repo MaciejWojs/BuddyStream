@@ -1,7 +1,7 @@
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
-import { IUserEvents } from '@/shared/events/UserEvent';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { Stream } from '../../domain/entities/Stream';
 
@@ -11,7 +11,7 @@ export class AnnounceStream {
     private readonly channelRepository: IChannelRepository,
     private readonly followRepository: IFollowRepository,
     private readonly userRepository: IUserRepository,
-    private readonly userEvents: IUserEvents
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(stream: Stream): Promise<void> {
@@ -20,30 +20,24 @@ export class AnnounceStream {
     if (!channel || !startedAt) {
       return;
     }
-    const [owner, followers] = await Promise.all([
+    const [owner, followerIds] = await Promise.all([
       this.userRepository.findById(channel.ownerId),
       this.followRepository.findFollowerIds(channel.ownerId)
     ]);
     if (!owner) {
       return;
     }
-    this.userEvents.send(
-      followers.map((follower) => follower.value),
-      {
-        data: {
-          owner: {
-            avatar_key: owner.avatarKey,
-            avatar_placeholder: owner.avatarPlaceholder,
-            id: owner.userId.value,
-            username: owner.username.value
-          },
-          startedAt: startedAt.toISOString(),
-          streamId: stream.id.value,
-          title: stream.title.value
-        },
-        id: Bun.randomUUIDv7(),
-        type: 'stream_started'
-      }
-    );
+    await this.events.publish('stream.started', {
+      followerIds,
+      owner: {
+        avatarKey: owner.avatarKey,
+        avatarPlaceholder: owner.avatarPlaceholder,
+        id: owner.userId,
+        username: owner.username
+      },
+      startedAt,
+      streamId: stream.id,
+      title: stream.title
+    });
   }
 }

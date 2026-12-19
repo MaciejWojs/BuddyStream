@@ -2,10 +2,12 @@ import type { z } from 'zod';
 
 import { authDomainEvents } from '@/modules/auth/domain/events/auth.domain-events';
 import { chatDomainEvents } from '@/modules/chat/domain/events/chat.domain-events';
+import { streamDomainEvents } from '@/modules/streams/domain/events/stream.domain-events';
 
 export const domainEvents = {
   ...authDomainEvents,
-  ...chatDomainEvents
+  ...chatDomainEvents,
+  ...streamDomainEvents
 } as const satisfies Record<string, z.ZodType>;
 
 export type DomainEventName = keyof typeof domainEvents;
