@@ -15,7 +15,7 @@ export class ChatBlockDuration {
     }
   }
 
-  since(start: Date): Date {
+  since(start: Date) {
     return new Date(start.getTime() + this.seconds * 1000);
   }
 }

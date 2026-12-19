@@ -4,20 +4,13 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';
 import { ChatAccessPolicy } from '../ChatAccessPolicy';
 
-export type ChatAccess = {
-  blockedUntil: Date | null;
-  canBlock: boolean;
-  canDelete: boolean;
-  canRestore: boolean;
-};
-
 export class GetChatAccess {
   constructor(
     private readonly access: ChatAccessPolicy,
     private readonly chatBlockRepository: IChatBlockRepository
   ) {}
 
-  async execute(streamId: StreamId, userId: UserId): Promise<ChatAccess> {
+  async execute(streamId: StreamId, userId: UserId) {
     const { ownerId, stream } = await this.access.moderatedStream(streamId);
     const [block, canBlock, canDelete, canRestore] = await Promise.all([
       this.chatBlockRepository.find(stream.channelId, userId),

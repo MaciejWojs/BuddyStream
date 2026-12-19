@@ -113,7 +113,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     streamId: string,
     ack: SocketAck | undefined,
     run: () => Promise<T>
-  ): Promise<T | undefined> => {
+  ) => {
     if (refuse(sockets, socket, ack)) {
       return undefined;
     }

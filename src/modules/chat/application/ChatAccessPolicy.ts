@@ -4,7 +4,6 @@ import { AuthorizationError } from '@/modules/authorization/domain/errors/Author
 import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { Stream } from '@/modules/streams/domain/entities/Stream';
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -19,7 +18,7 @@ export class ChatAccessPolicy {
     private readonly getStreamerUserPermission: GetStreamerUserPermission
   ) {}
 
-  async allows(actorId: UserId, ownerId: UserId, permission: string): Promise<boolean> {
+  async allows(actorId: UserId, ownerId: UserId, permission: string) {
     if (ownerId.value === actorId.value) {
       return true;
     }
@@ -30,13 +29,13 @@ export class ChatAccessPolicy {
     return granted !== null;
   }
 
-  async authorize(actorId: UserId, ownerId: UserId, permission: string): Promise<void> {
+  async authorize(actorId: UserId, ownerId: UserId, permission: string) {
     if (!(await this.allows(actorId, ownerId, permission))) {
       throw new AuthorizationError('permission.denied');
     }
   }
 
-  async channelOwner(channelId: ChannelId): Promise<UserId> {
+  async channelOwner(channelId: ChannelId) {
     const channel = await this.channelRepository.findById(channelId);
     if (!channel) {
       throw new ChatError('chat.channel.not_found');
@@ -44,12 +43,12 @@ export class ChatAccessPolicy {
     return channel.ownerId;
   }
 
-  async liveStreamId(channelId: ChannelId): Promise<StreamId | null> {
+  async liveStreamId(channelId: ChannelId) {
     const stream = await this.streamRepository.findActiveByChannelId(channelId);
     return stream?.status.value === 'live' ? stream.id : null;
   }
 
-  async liveStream(streamId: StreamId): Promise<Stream> {
+  async liveStream(streamId: StreamId) {
     const stream = await this.streamRepository.findById(streamId);
     if (!stream) {
       throw new ChatError('chat.stream.not_found');
@@ -60,7 +59,7 @@ export class ChatAccessPolicy {
     return stream;
   }
 
-  async moderatedStream(streamId: StreamId): Promise<{ ownerId: UserId; stream: Stream }> {
+  async moderatedStream(streamId: StreamId) {
     const stream = await this.liveStream(streamId);
     const channel = await this.channelRepository.findById(stream.channelId);
     if (!channel) {

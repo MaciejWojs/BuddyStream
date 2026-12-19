@@ -32,7 +32,7 @@ export class DomainEvents implements IDomainEvents {
     this.handlers.set(name, [...(this.handlers.get(name) ?? []), handler]);
   }
 
-  async join(store: IKeyValueStore, origin: string): Promise<void> {
+  async join(store: IKeyValueStore, origin: string) {
     this.relay = (name, event) => store.publish(domainEventsChannel, JSON.stringify({ event, name, origin }));
     await store.subscribe(domainEventsChannel, (raw) => {
       void this.receive(raw, origin);
@@ -40,16 +40,16 @@ export class DomainEvents implements IDomainEvents {
   }
 
   /** Runs only on the instance where the event happened. */
-  on<K extends DomainEventName>(name: K, handler: Handler<K>): void {
+  on<K extends DomainEventName>(name: K, handler: Handler<K>) {
     this.add(name, { everyInstance: false, run: handler as AnyHandler['run'] });
   }
 
   /** Runs on every instance, so it may reach only the clients of its own. */
-  onEveryInstance<K extends DomainEventName>(name: K, handler: Handler<K>): void {
+  onEveryInstance<K extends DomainEventName>(name: K, handler: Handler<K>) {
     this.add(name, { everyInstance: true, run: handler as AnyHandler['run'] });
   }
 
-  async publish<K extends DomainEventName>(name: K, event: DomainEvent<K>): Promise<void> {
+  async publish<K extends DomainEventName>(name: K, event: DomainEvent<K>) {
     const schema: z.ZodType = domainEvents[name];
     const encoded = schema.safeEncode(event);
     if (!encoded.success) {

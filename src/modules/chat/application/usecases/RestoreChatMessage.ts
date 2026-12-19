@@ -2,7 +2,6 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
-import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatMessageEvent } from '../../domain/entities/ChatMessageEvent';
 import { ChatError } from '../../domain/errors/ChatErrors';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
@@ -19,11 +18,7 @@ export class RestoreChatMessage {
     private readonly events: IDomainEvents
   ) {}
 
-  async execute(
-    messageId: ChatMessageId,
-    actorId: UserId,
-    streamId?: StreamId
-  ): Promise<{ changed: boolean; message: ChatMessage }> {
+  async execute(messageId: ChatMessageId, actorId: UserId, streamId?: StreamId) {
     const message = await findChatMessage(this.chatMessageRepository, messageId, streamId);
     const { ownerId } = await this.access.moderatedStream(message.streamId);
     await this.access.authorize(actorId, ownerId, 'chat.restore');

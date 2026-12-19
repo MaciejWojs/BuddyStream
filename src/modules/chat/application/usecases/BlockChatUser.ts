@@ -17,12 +17,7 @@ export class BlockChatUser {
     private readonly events: IDomainEvents
   ) {}
 
-  async execute(
-    channelId: ChannelId,
-    userId: UserId,
-    duration: ChatBlockDuration,
-    actorId: UserId
-  ): Promise<ChatBlock> {
+  async execute(channelId: ChannelId, userId: UserId, duration: ChatBlockDuration, actorId: UserId) {
     const ownerId = await this.access.channelOwner(channelId);
     await this.access.authorize(actorId, ownerId, 'chat.block');
     if (!(await this.userRepository.findById(userId))) {

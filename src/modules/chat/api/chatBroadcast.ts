@@ -28,7 +28,7 @@ const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing
   'chat.message.sent': ({ message }) => wireMessage(message)
 };
 
-export function broadcastChat(events: DomainEvents, sockets: ChatRooms): void {
+export function broadcastChat(events: DomainEvents, sockets: ChatRooms) {
   const forward = <K extends ChatBroadcast>(name: K) => {
     events.onEveryInstance(name, (event) => {
       const data = views[name](event);

@@ -12,7 +12,7 @@ export class UnblockChatUser {
     private readonly events: IDomainEvents
   ) {}
 
-  async execute(channelId: ChannelId, userId: UserId, actorId: UserId): Promise<{ changed: boolean }> {
+  async execute(channelId: ChannelId, userId: UserId, actorId: UserId) {
     const ownerId = await this.access.channelOwner(channelId);
     await this.access.authorize(actorId, ownerId, 'chat.block');
     // Read before the change is stored, so that a failure here leaves nothing half done.

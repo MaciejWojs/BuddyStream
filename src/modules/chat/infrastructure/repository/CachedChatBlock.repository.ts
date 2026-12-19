@@ -46,7 +46,7 @@ export class CachedChatBlockRepository implements IChatBlockRepository {
     return this.inner.findByChannel(channelId);
   }
 
-  private async read(key: string, channelId: ChannelId, userId: UserId): Promise<ChatBlock | null | undefined> {
+  private async read(key: string, channelId: ChannelId, userId: UserId) {
     try {
       const value = await this.cache.get(key);
       if (value === null) {
