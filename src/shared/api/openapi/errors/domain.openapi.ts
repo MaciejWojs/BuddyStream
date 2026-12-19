@@ -43,3 +43,14 @@ export const domainValidationResponse = {
     }
   }
 };
+
+export const domainForbiddenResponse = {
+  403: {
+    description: 'Domain error: the caller lacks the permission for this action',
+    content: {
+      'application/json': {
+        schema: domainErrorResponseSchema
+      }
+    }
+  }
+};

@@ -1,24 +1,68 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { type GetGlobalUserPermission } from '@/modules/authorization/application/use-cases/GetGlobalUserPermission';
 import { type GetStreamerUserPermission } from '@/modules/authorization/application/use-cases/GetStreamerUserPermission';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
+import { ChatAccessPolicy } from './ChatAccessPolicy';
+import { BlockChatUser } from './usecases/BlockChatUser';
 import { EditChatMessage } from './usecases/EditChatMessage';
+import { GetChatAccess } from './usecases/GetChatAccess';
+import { ListChatBlocks } from './usecases/ListChatBlocks';
+import { ListChatModeration } from './usecases/ListChatModeration';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
+import { RestoreChatMessage } from './usecases/RestoreChatMessage';
 import { SendChatMessage } from './usecases/SendChatMessage';
+import { UnblockChatUser } from './usecases/UnblockChatUser';
 
 export class ChatUseCases {
   constructor(
     private readonly repositories: IRepositoryFactory,
+    private readonly events: IDomainEvents,
     private readonly getGlobalUserPermission: GetGlobalUserPermission,
     private readonly getStreamerUserPermission: GetStreamerUserPermission
   ) {}
 
+  private access() {
+    return new ChatAccessPolicy(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.getGlobalUserPermission,
+      this.getStreamerUserPermission
+    );
+  }
+
+  blockChatUser() {
+    return new BlockChatUser(
+      this.access(),
+      this.repositories.chatBlockRepository(),
+      this.repositories.userRepository(),
+      this.events
+    );
+  }
+
   editChatMessage() {
     return new EditChatMessage(
+      this.access(),
       this.repositories.chatMessageRepository(),
-      this.repositories.chatMessageEditRepository(),
-      this.repositories.streamRepository()
+      this.repositories.chatBlockRepository(),
+      this.events
+    );
+  }
+
+  getChatAccess() {
+    return new GetChatAccess(this.access(), this.repositories.chatBlockRepository());
+  }
+
+  listChatBlocks() {
+    return new ListChatBlocks(this.access(), this.repositories.chatBlockRepository());
+  }
+
+  listChatModeration() {
+    return new ListChatModeration(
+      this.access(),
+      this.repositories.chatBlockRepository(),
+      this.repositories.chatMessageRepository()
     );
   }
 
@@ -27,16 +71,23 @@ export class ChatUseCases {
   }
 
   removeChatMessage() {
-    return new RemoveChatMessage(
-      this.repositories.chatMessageRepository(),
-      this.repositories.streamRepository(),
-      this.repositories.channelRepository(),
-      this.getGlobalUserPermission,
-      this.getStreamerUserPermission
-    );
+    return new RemoveChatMessage(this.access(), this.repositories.chatMessageRepository(), this.events);
+  }
+
+  restoreChatMessage() {
+    return new RestoreChatMessage(this.access(), this.repositories.chatMessageRepository(), this.events);
   }
 
   sendChatMessage() {
-    return new SendChatMessage(this.repositories.chatMessageRepository(), this.repositories.streamRepository());
+    return new SendChatMessage(
+      this.access(),
+      this.repositories.chatMessageRepository(),
+      this.repositories.chatBlockRepository(),
+      this.events
+    );
+  }
+
+  unblockChatUser() {
+    return new UnblockChatUser(this.access(), this.repositories.chatBlockRepository(), this.events);
   }
 }

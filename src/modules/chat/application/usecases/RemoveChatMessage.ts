@@ -1,24 +1,20 @@
-import { GetGlobalUserPermission } from '@/modules/authorization/application/use-cases/GetGlobalUserPermission';
-import { GetStreamerUserPermission } from '@/modules/authorization/application/use-cases/GetStreamerUserPermission';
-import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
-import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
-import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
-import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
-import { ChatError } from '../../domain/errors/ChatErrors';
+import { ChatMessageEvent } from '../../domain/entities/ChatMessageEvent';
 import { IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
+import { ChatMessageEventId } from '../../domain/value-objects/ChatMessageEventId';
 import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
+import { ChatAccessPolicy } from '../ChatAccessPolicy';
+import { findChatMessage } from '../findChatMessage';
 
 export class RemoveChatMessage {
   constructor(
+    private readonly access: ChatAccessPolicy,
     private readonly chatMessageRepository: IChatMessageRepository,
-    private readonly streamRepository: IStreamRepository,
-    private readonly channelRepository: IChannelRepository,
-    private readonly getGlobalUserPermission: GetGlobalUserPermission,
-    private readonly getStreamerUserPermission: GetStreamerUserPermission
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(
@@ -26,39 +22,24 @@ export class RemoveChatMessage {
     actorId: UserId,
     streamId?: StreamId
   ): Promise<{ changed: boolean; message: ChatMessage }> {
-    const message = await this.chatMessageRepository.findById(messageId);
-    if (!message || (streamId && message.streamId.value !== streamId.value)) {
-      throw new ChatError('chat.message.not_found');
+    const message = await findChatMessage(this.chatMessageRepository, messageId, streamId);
+    const { ownerId } = await this.access.moderatedStream(message.streamId);
+    if (message.authorId.value !== actorId.value) {
+      await this.access.authorize(actorId, ownerId, 'chat.delete');
     }
 
-    const stream = await this.streamRepository.findById(message.streamId);
-    if (!stream) {
-      throw new ChatError('chat.stream.not_found');
+    const removed = await this.chatMessageRepository.change(message.id, (current) =>
+      current.deletedAt === null
+        ? {
+            event: new ChatMessageEvent(new ChatMessageEventId(), current.id, actorId, 'deleted', new Date()),
+            message: current.remove()
+          }
+        : { message: current }
+    );
+    const changed = removed.event !== undefined;
+    if (changed) {
+      await this.events.publish('chat.message.deleted', { message: removed.message });
     }
-    if (stream.status.value !== 'live') {
-      throw new ChatError('chat.stream.not_live');
-    }
-
-    const channel = await this.channelRepository.findById(stream.channelId);
-    if (!channel) {
-      throw new ChatError('chat.stream.not_found');
-    }
-
-    const isAuthor = message.authorId.value === actorId.value;
-    const isOwner = channel.ownerId.value === actorId.value;
-    if (!isAuthor && !isOwner) {
-      const code = new PermissionCode('chat.delete');
-      const granted =
-        (await this.getGlobalUserPermission.execute(actorId, code)) ??
-        (await this.getStreamerUserPermission.execute(actorId, channel.ownerId, code));
-      if (!granted) {
-        throw new AuthorizationError('permission.denied');
-      }
-    }
-
-    const changed = message.deletedAt === null;
-    const removed = message.remove();
-    await this.chatMessageRepository.save(removed);
-    return { changed, message: removed };
+    return { changed, message: removed.message };
   }
 }

@@ -1,0 +1,18 @@
+import type { z } from 'zod';
+
+import { authDomainEvents } from '@/modules/auth/domain/events/auth.domain-events';
+import { chatDomainEvents } from '@/modules/chat/domain/events/chat.domain-events';
+
+export const domainEvents = {
+  ...authDomainEvents,
+  ...chatDomainEvents
+} as const satisfies Record<string, z.ZodType>;
+
+export type DomainEventName = keyof typeof domainEvents;
+
+export type DomainEvent<K extends DomainEventName> = z.infer<(typeof domainEvents)[K]>;
+
+export interface IDomainEvents {
+  /** Never rejects: a failing handler cannot undo what has happened. */
+  publish<K extends DomainEventName>(name: K, event: DomainEvent<K>): Promise<void>;
+}

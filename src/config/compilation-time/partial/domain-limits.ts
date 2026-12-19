@@ -28,7 +28,14 @@ export const domainLimitsSchema = z.strictObject({
     }),
     chat: z.strictObject({
       history_size: positiveInt,
-      messages_per_second: positiveInt
+      max_block_seconds: positiveInt,
+      min_block_seconds: positiveInt,
+      per_second: z.strictObject({
+        edit: positiveInt,
+        join: positiveInt,
+        moderate: positiveInt,
+        send: positiveInt
+      })
     })
   })
 });

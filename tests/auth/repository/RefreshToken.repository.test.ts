@@ -3,9 +3,10 @@ import { describe, expect, it } from 'bun:test';
 import { RefreshToken } from '@/modules/auth/domain/entities/RefreshToken';
 import { RefreshTokenHash } from '@/modules/auth/domain/value-objects/RefreshTokenHash';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
-import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { RefreshTokenDaoTest } from '../dao/RefreshToken.dao.test';
 
 function repository() {
   return new RefreshTokenRepository(new RefreshTokenDaoTest());

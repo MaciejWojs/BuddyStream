@@ -16,7 +16,6 @@ export const defaultErrorResponseSchema = z.object({
   )
 });
 
-/** 422 Validation error (zValidator / Zod) */
 export const validationErrorResponseSchema = z.object({
   message: z.literal('ValidationError'),
   cause: z.array(
@@ -43,7 +42,6 @@ export const unauthorizedResponseSchema = z.object({
   message: z.literal('Unauthorized')
 });
 
-// error 503
 export const serviceUnavailableErrorResponseSchema = z.object({
   message: z.literal('Service Unavailable')
 });

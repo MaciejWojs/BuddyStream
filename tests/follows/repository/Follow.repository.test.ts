@@ -2,9 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import { Follow } from '@/modules/follows/domain/entities/Follow';
 import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
-import { FollowDaoTest } from '@/modules/follows/infrastructure/dao/Follow.dao.test';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { FollowDaoTest } from '../dao/Follow.dao.test';
 
 function repository() {
   return new FollowRepository(new FollowDaoTest());

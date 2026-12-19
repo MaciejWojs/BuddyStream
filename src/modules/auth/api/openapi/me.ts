@@ -21,7 +21,6 @@ export const meRoute = createRoute({
     }
   ],
   request: {
-    //! This enforces the use of the accessToken cookie if not present, the request will be rejected with a 422 validation error
     cookies: accessTokenCookieSchema
   },
   responses: {

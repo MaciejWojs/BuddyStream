@@ -2,7 +2,7 @@ import { ChatMessageEdit } from '@/modules/chat/domain/entities/ChatMessageEdit'
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { ChatMessageEditSelect } from '@/modules/chat/infrastructure/dao/IChatMessageEdit.dao';
+import { ChatMessageEditSelect } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 export class ChatMessageEditMapper {

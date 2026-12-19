@@ -5,8 +5,9 @@ import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
-import { UserDaoTest } from '@/modules/users/infrastructure/dao/User.dao.test';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
+
+import { UserDaoTest } from '../dao/User.dao.test';
 
 function repository() {
   return new UserRepository(new UserDaoTest());

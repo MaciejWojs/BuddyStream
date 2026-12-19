@@ -86,7 +86,14 @@ export const APP_CONFIG = defineConfig({
       },
       chat: {
         history_size: 50,
-        messages_per_second: 5
+        max_block_seconds: 14 * 24 * 60 * 60,
+        min_block_seconds: 10,
+        per_second: {
+          edit: 3,
+          join: 10,
+          moderate: 10,
+          send: 5
+        }
       }
     }
   }

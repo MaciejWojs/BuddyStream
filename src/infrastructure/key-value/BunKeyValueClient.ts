@@ -11,10 +11,6 @@ const clientOptions = {
 export class BunKeyValueClient implements IKeyValueClient {
   private readonly channels = new Map<string, Set<KeyValueMessageHandler>>();
 
-  private readonly closeListeners = new Set<() => void>();
-
-  private readonly connectListeners = new Set<() => void>();
-
   private opening = false;
 
   private reconnecting = false;
@@ -25,21 +21,11 @@ export class BunKeyValueClient implements IKeyValueClient {
 
   constructor(private readonly client: RedisClient) {
     this.client.onconnect = () => {
-      if (this.restoring || this.opening) {
-        this.notifyConnected();
-        return;
+      if (!this.restoring && !this.opening) {
+        void this.restore();
       }
-      void this.restore().then(() => {
-        this.notifyConnected();
-      });
     };
     this.client.onclose = () => {
-      if (this.stopped) {
-        return;
-      }
-      for (const listener of this.closeListeners) {
-        listener();
-      }
       void this.reconnect();
     };
   }
@@ -91,20 +77,6 @@ export class BunKeyValueClient implements IKeyValueClient {
     return this.command(() => this.client.incr(key));
   }
 
-  private notifyConnected() {
-    for (const listener of this.connectListeners) {
-      listener();
-    }
-  }
-
-  onClose(listener: () => void) {
-    this.closeListeners.add(listener);
-  }
-
-  onConnect(listener: () => void) {
-    this.connectListeners.add(listener);
-  }
-
   publish(channel: string, message: string) {
     return this.command(() => this.client.publish(channel, message));
   }
@@ -127,6 +99,8 @@ export class BunKeyValueClient implements IKeyValueClient {
     this.restoring = true;
     try {
       for (const [channel, listeners] of this.channels) {
+        // Bun forgets the subscription on the server but keeps the listener, so subscribing again would add a second one.
+        await this.client.unsubscribe(channel);
         for (const listener of listeners) {
           await this.client.subscribe(channel, listener);
         }

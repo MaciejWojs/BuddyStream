@@ -117,14 +117,17 @@ export class AuthorizationSeed {
     await this.createStreamer('moderator', 'moderator', 'Channel moderator.');
 
     const broadcastStart = await this.ensurePermission('broadcast.start');
+    const chatBlock = await this.ensurePermission('chat.block');
     const chatDelete = await this.ensurePermission('chat.delete');
     const chatRestore = await this.ensurePermission('chat.restore');
     const userManage = await this.ensurePermission('user.manage');
 
     await this.grantGlobal('user', broadcastStart);
+    await this.grantGlobal('admin', chatBlock);
     await this.grantGlobal('admin', chatDelete);
     await this.grantGlobal('admin', chatRestore);
     await this.grantGlobal('admin', userManage);
+    await this.grantStreamer('moderator', chatBlock);
     await this.grantStreamer('moderator', chatDelete);
     await this.grantStreamer('moderator', chatRestore);
   }

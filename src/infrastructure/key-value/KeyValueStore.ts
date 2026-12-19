@@ -3,31 +3,10 @@ import { type IKeyValueClient, type KeyValueMessageHandler } from './IKeyValueCl
 import { type IKeyValueStore } from './IKeyValueStore';
 
 export class KeyValueStore implements IKeyValueStore {
-  private commandsReady = true;
-
-  private readonly readyListeners = new Set<() => void>();
-
-  private subscriptionsReady = true;
-
   constructor(
     private readonly commands: IKeyValueClient,
     private readonly subscriptions: IKeyValueClient
-  ) {
-    this.commands.onClose(() => {
-      this.commandsReady = false;
-    });
-    this.commands.onConnect(() => {
-      this.commandsReady = true;
-      this.emitReady();
-    });
-    this.subscriptions.onClose(() => {
-      this.subscriptionsReady = false;
-    });
-    this.subscriptions.onConnect(() => {
-      this.subscriptionsReady = true;
-      this.emitReady();
-    });
-  }
+  ) {}
 
   close() {
     this.commands.close();
@@ -42,15 +21,6 @@ export class KeyValueStore implements IKeyValueStore {
     await this.commands.del(key);
   }
 
-  private emitReady() {
-    if (!this.commandsReady || !this.subscriptionsReady) {
-      return;
-    }
-    for (const listener of this.readyListeners) {
-      listener();
-    }
-  }
-
   async expire(key: string, ttlSeconds: number) {
     await this.commands.expire(key, wholeSeconds(ttlSeconds));
   }
@@ -61,10 +31,6 @@ export class KeyValueStore implements IKeyValueStore {
 
   increment(key: string) {
     return this.commands.incr(key);
-  }
-
-  onReady(listener: () => void) {
-    this.readyListeners.add(listener);
   }
 
   async publish(channel: string, message: string) {

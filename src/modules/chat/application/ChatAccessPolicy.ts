@@ -1,0 +1,70 @@
+import { GetGlobalUserPermission } from '@/modules/authorization/application/use-cases/GetGlobalUserPermission';
+import { GetStreamerUserPermission } from '@/modules/authorization/application/use-cases/GetStreamerUserPermission';
+import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
+import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
+import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
+import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
+import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatError } from '../domain/errors/ChatErrors';
+
+export class ChatAccessPolicy {
+  constructor(
+    private readonly streamRepository: IStreamRepository,
+    private readonly channelRepository: IChannelRepository,
+    private readonly getGlobalUserPermission: GetGlobalUserPermission,
+    private readonly getStreamerUserPermission: GetStreamerUserPermission
+  ) {}
+
+  async allows(actorId: UserId, ownerId: UserId, permission: string) {
+    if (ownerId.value === actorId.value) {
+      return true;
+    }
+    const code = new PermissionCode(permission);
+    const granted =
+      (await this.getGlobalUserPermission.execute(actorId, code)) ??
+      (await this.getStreamerUserPermission.execute(actorId, ownerId, code));
+    return granted !== null;
+  }
+
+  async authorize(actorId: UserId, ownerId: UserId, permission: string) {
+    if (!(await this.allows(actorId, ownerId, permission))) {
+      throw new AuthorizationError('permission.denied');
+    }
+  }
+
+  async channelOwner(channelId: ChannelId) {
+    const channel = await this.channelRepository.findById(channelId);
+    if (!channel) {
+      throw new ChatError('chat.channel.not_found');
+    }
+    return channel.ownerId;
+  }
+
+  async liveStreamId(channelId: ChannelId) {
+    const stream = await this.streamRepository.findActiveByChannelId(channelId);
+    return stream?.status.value === 'live' ? stream.id : null;
+  }
+
+  async liveStream(streamId: StreamId) {
+    const stream = await this.streamRepository.findById(streamId);
+    if (!stream) {
+      throw new ChatError('chat.stream.not_found');
+    }
+    if (stream.status.value !== 'live') {
+      throw new ChatError('chat.stream.not_live');
+    }
+    return stream;
+  }
+
+  async moderatedStream(streamId: StreamId) {
+    const stream = await this.liveStream(streamId);
+    const channel = await this.channelRepository.findById(stream.channelId);
+    if (!channel) {
+      throw new ChatError('chat.stream.not_found');
+    }
+    return { ownerId: channel.ownerId, stream };
+  }
+}

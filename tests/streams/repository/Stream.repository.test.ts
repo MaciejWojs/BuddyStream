@@ -7,8 +7,9 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamPeriod } from '@/modules/streams/domain/value-objects/StreamPeriod';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
+
+import { StreamDaoTest } from '../dao/Stream.dao.test';
 
 function repository() {
   return new StreamRepository(new StreamDaoTest());
