@@ -23,3 +23,15 @@ export function chatClientError(error: unknown): ClientDomainErrorBody | null {
 
   return asClientDomainError(error)?.body ?? null;
 }
+
+/** The same errors over HTTP: a missing permission is 403 and a broken chat rule 409. */
+export function chatHttpError(error: unknown): { body: ClientDomainErrorBody; status: 403 | 404 | 409 | 422 } | null {
+  if (error instanceof AuthorizationError && error.code === 'permission.denied') {
+    return { body: { code: error.code, message: error.message }, status: 403 };
+  }
+  if (error instanceof ChatError && CONFLICT_CODES.has(error.code)) {
+    return { body: { code: error.code, message: error.message }, status: 409 };
+  }
+  const domainError = asClientDomainError(error);
+  return domainError && domainError.status !== 401 ? { body: domainError.body, status: domainError.status } : null;
+}

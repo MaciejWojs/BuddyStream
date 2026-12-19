@@ -10,6 +10,7 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
+import { createChatBlocksRouter } from '@/modules/chat/api/chatBlocks.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
@@ -82,6 +83,7 @@ export function createHttpApp(repositories: IRepositoryFactory) {
     .route('/users', createFollowsRouter(useCases))
     .route('/channels', createChannelsRouter(useCases))
     .route('/channels', createChannelStreamsRouter(useCases))
+    .route('/channels', createChatBlocksRouter(useCases))
     .route('/streams', createStreamsRouter(useCases));
 
   showRoutes(mounted);
