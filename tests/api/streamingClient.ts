@@ -19,8 +19,8 @@ export function userId() {
 }
 
 export function openStreaming() {
-  const { media, repositories } = appTest();
-  const app = createHttpApp(repositories);
+  const { events, media, repositories } = appTest();
+  const app = createHttpApp(repositories, events);
   const client = hc<typeof app>('http://localhost', { fetch: app.request });
 
   async function accessToken(userId: string, secret = EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET')) {

@@ -21,7 +21,7 @@ const startedAt = new Date('2026-01-01T00:00:00.000Z');
 async function open(userId: UserId, secondsLeft = 60) {
   const exp = Math.floor(Date.now() / 1000) + secondsLeft;
   const token = await sign({ exp, sub: userId.value }, EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'), 'HS256');
-  const response = await createHttpApp(appTest().repositories).request('/api/v1/events', {
+  const response = await createHttpApp(appTest().repositories, appTest().events).request('/api/v1/events', {
     headers: { cookie: `accessToken=${token}` }
   });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();

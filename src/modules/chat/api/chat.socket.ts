@@ -5,40 +5,46 @@ import { type IStreamRepository } from '@/modules/streams/domain/repositories/IS
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
+import { BlockChatUser } from '../application/usecases/BlockChatUser';
 import { EditChatMessage } from '../application/usecases/EditChatMessage';
+import { GetChatAccess } from '../application/usecases/GetChatAccess';
+import { ListChatModeration } from '../application/usecases/ListChatModeration';
 import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
+import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
-import { type ChatMessage } from '../domain/entities/ChatMessage';
+import { UnblockChatUser } from '../application/usecases/UnblockChatUser';
 import { ChatError } from '../domain/errors/ChatErrors';
+import { ChatBlockDuration } from '../domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '../domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '../domain/value-objects/ChatMessageId';
 import { chatIncomingEvents, chatOutgoingEvents } from './chat.events';
-import { type ChatAdmission } from './chatAdmission';
+import { streamRoom, wireDelete, wireEdit, wireMessage } from './chat.wire';
+import { type ChatAction, type ChatAdmission } from './chatAdmission';
 import { chatClientError } from './chatClientError';
 
 const JOIN_SUPERSEDED = { code: 'chat.join.superseded', message: 'Join was replaced' } as const;
 const NOT_JOINED = { code: 'chat.room.not_joined', message: 'Join the stream before sending' } as const;
-const RATE_LIMITED = { code: 'chat.rate_limited', message: 'Too many chat messages' } as const;
 const SERVER_CLOSED = { code: 'chat.unavailable', message: 'Chat is unavailable' } as const;
 const SESSION_EXPIRED = { code: 'auth.access_token.expired', message: 'Unauthorized' } as const;
 
 export type ChatSocketDeps = {
   admission: ChatAdmission;
+  blockChatUser: BlockChatUser;
   editChatMessage: EditChatMessage;
+  getChatAccess: GetChatAccess;
+  listChatModeration: ListChatModeration;
   listRecentChatMessages: ListRecentChatMessages;
   removeChatMessage: RemoveChatMessage;
+  restoreChatMessage: RestoreChatMessage;
   sendChatMessage: SendChatMessage;
   streams: IStreamRepository;
+  unblockChatUser: UnblockChatUser;
 };
 
 type ChatSocketServer<Incoming extends typeof chatIncomingEvents> = SocketServer<Incoming, typeof chatOutgoingEvents>;
 type SocketAck = (payload: Record<string, unknown>) => void;
 type ChatPayload = { code: string; message: string };
-
-export function streamRoom(streamId: string): string {
-  return `stream:${streamId}`;
-}
 
 function fail<Incoming extends typeof chatIncomingEvents>(
   sockets: ChatSocketServer<Incoming>,
@@ -81,39 +87,7 @@ function reply<Incoming extends typeof chatIncomingEvents>(
   ack?.(payload);
 }
 
-function wireMessage(message: ChatMessage) {
-  return {
-    authorId: message.authorId.value,
-    body: message.body.value,
-    createdAt: message.createdAt.toISOString(),
-    id: message.id.value,
-    streamId: message.streamId.value
-  };
-}
-
-function wireEdit(message: ChatMessage) {
-  if (!message.updatedAt) {
-    throw new Error('Edited chat message is missing updatedAt');
-  }
-  return {
-    body: message.body.value,
-    id: message.id.value,
-    streamId: message.streamId.value,
-    updatedAt: message.updatedAt.toISOString()
-  };
-}
-
-function wireDelete(message: ChatMessage) {
-  if (!message.deletedAt) {
-    throw new Error('Deleted chat message is missing deletedAt');
-  }
-  return {
-    deletedAt: message.deletedAt.toISOString(),
-    id: message.id.value,
-    streamId: message.streamId.value
-  };
-}
-
+/** Answers only the sender. The others hear about the change from `broadcastChat`. */
 export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   socket: Socket,
   sockets: ChatSocketServer<Incoming>,
@@ -128,17 +102,40 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   };
   const isCurrentJoin = (room: string, generation: number) => latestJoin.get(room) === generation;
 
-  const admit = async (ack: SocketAck | undefined) => {
+  const admit = async (action: ChatAction) => {
+    if (!(await deps.admission.allow(action, socket.data.userId))) {
+      throw new ChatError('chat.rate_limited');
+    }
+  };
+
+  const command = async <T>(
+    action: ChatAction,
+    streamId: string,
+    ack: SocketAck | undefined,
+    run: () => Promise<T>
+  ) => {
+    if (refuse(sockets, socket, ack)) {
+      return undefined;
+    }
+    if (!socket.rooms.has(streamRoom(streamId))) {
+      reply(sockets, socket, ack, NOT_JOINED);
+      return undefined;
+    }
     try {
-      if (await deps.admission.allow(socket.data.userId)) {
-        return true;
-      }
-      reply(sockets, socket, ack, RATE_LIMITED);
-      return false;
+      await admit(action);
+      return await run();
     } catch (error) {
       fail(sockets, socket, ack, error);
-      return false;
+      return undefined;
     }
+  };
+
+  const channelOf = async (streamId: string) => {
+    const stream = await deps.streams.findById(new StreamId(streamId));
+    if (!stream) {
+      throw new ChatError('chat.stream.not_found');
+    }
+    return stream.channelId;
   };
 
   sockets.on(socket, 'chat:join', (data, ack) => {
@@ -149,6 +146,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       const room = streamRoom(data.streamId);
       const generation = replaceJoin(room);
       try {
+        await admit('join');
         const streamId = new StreamId(data.streamId);
         const stream = await deps.streams.findById(streamId);
         if (!stream) {
@@ -166,12 +164,19 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
           reply(sockets, socket, ack, JOIN_SUPERSEDED);
           return;
         }
-        const recent = await deps.listRecentChatMessages.execute(streamId);
+        const [recent, access] = await Promise.all([
+          deps.listRecentChatMessages.execute(streamId),
+          deps.getChatAccess.execute(streamId, new UserId(socket.data.userId))
+        ]);
         if (!isCurrentJoin(room, generation)) {
           reply(sockets, socket, ack, JOIN_SUPERSEDED);
           return;
         }
         ack?.({
+          blockedUntil: access.blockedUntil?.toISOString() ?? null,
+          canBlock: access.canBlock,
+          canDelete: access.canDelete,
+          canRestore: access.canRestore,
           messages: recent.map(wireMessage),
           streamId: data.streamId
         });
@@ -202,125 +207,111 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     ack?.({ streamId: data.streamId });
   });
 
-  sockets.on(socket, 'chat:send', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let message: ChatMessage;
-      try {
-        message = await deps.sendChatMessage.execute(
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId),
-          new ChatMessageBody(data.body)
-        );
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      ack?.({ id: message.id.value });
-      try {
-        const delivered = sockets.emitToOthers(
-          socket,
-          streamRoom(message.streamId.value),
-          'chat:message',
-          wireMessage(message)
-        );
-        if (!delivered) {
-          console.error('chat broadcast dropped', message.id.value);
-        }
-      } catch (error) {
-        console.error('chat broadcast dropped', message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:send', async (data, ack) => {
+    const message = await command('send', data.streamId, ack, () =>
+      deps.sendChatMessage.execute(
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId),
+        new ChatMessageBody(data.body)
+      )
+    );
+    if (!message) {
+      return;
+    }
+    ack?.({ id: message.id.value });
   });
 
-  sockets.on(socket, 'chat:edit', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let message: ChatMessage;
-      try {
-        const edited = await deps.editChatMessage.execute(
-          new ChatMessageId(data.messageId),
-          new ChatMessageBody(data.body),
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId)
-        );
-        message = edited.message;
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      const payload = wireEdit(message);
-      ack?.(payload);
-      try {
-        const delivered = sockets.emitToOthers(socket, streamRoom(message.streamId.value), 'chat:edit', payload);
-        if (!delivered) {
-          console.error('chat edit broadcast dropped', message.id.value);
-        }
-      } catch (error) {
-        console.error('chat edit broadcast dropped', message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:edit', async (data, ack) => {
+    const edited = await command('edit', data.streamId, ack, () =>
+      deps.editChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new ChatMessageBody(data.body),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!edited) {
+      return;
+    }
+    ack?.(wireEdit(edited.message));
   });
 
-  sockets.on(socket, 'chat:delete', (data, ack) => {
-    void (async () => {
-      if (refuse(sockets, socket, ack)) {
-        return;
-      }
-      if (!socket.rooms.has(streamRoom(data.streamId))) {
-        reply(sockets, socket, ack, NOT_JOINED);
-        return;
-      }
-      if (!(await admit(ack))) {
-        return;
-      }
-      let removed: Awaited<ReturnType<RemoveChatMessage['execute']>>;
-      try {
-        removed = await deps.removeChatMessage.execute(
-          new ChatMessageId(data.messageId),
-          new UserId(socket.data.userId),
-          new StreamId(data.streamId)
-        );
-      } catch (error) {
-        fail(sockets, socket, ack, error);
-        return;
-      }
-      const payload = wireDelete(removed.message);
-      ack?.(payload);
-      if (!removed.changed) {
-        return;
-      }
-      try {
-        const delivered = sockets.emitToOthers(
-          socket,
-          streamRoom(removed.message.streamId.value),
-          'chat:delete',
-          payload
-        );
-        if (!delivered) {
-          console.error('chat delete broadcast dropped', removed.message.id.value);
-        }
-      } catch (error) {
-        console.error('chat delete broadcast dropped', removed.message.id.value, error);
-      }
-    })();
+  sockets.on(socket, 'chat:delete', async (data, ack) => {
+    const removed = await command('moderate', data.streamId, ack, () =>
+      deps.removeChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!removed) {
+      return;
+    }
+    ack?.(wireDelete(removed.message));
+  });
+
+  sockets.on(socket, 'chat:restore', async (data, ack) => {
+    const restored = await command('moderate', data.streamId, ack, () =>
+      deps.restoreChatMessage.execute(
+        new ChatMessageId(data.messageId),
+        new UserId(socket.data.userId),
+        new StreamId(data.streamId)
+      )
+    );
+    if (!restored) {
+      return;
+    }
+    ack?.(wireMessage(restored.message));
+  });
+
+  sockets.on(socket, 'chat:block', async (data, ack) => {
+    const block = await command('moderate', data.streamId, ack, async () =>
+      deps.blockChatUser.execute(
+        await channelOf(data.streamId),
+        new UserId(data.userId),
+        new ChatBlockDuration(data.seconds),
+        new UserId(socket.data.userId)
+      )
+    );
+    if (!block) {
+      return;
+    }
+    ack?.({ expiresAt: block.expiresAt.toISOString(), streamId: data.streamId, userId: data.userId });
+  });
+
+  sockets.on(socket, 'chat:unblock', async (data, ack) => {
+    const unblocked = await command('moderate', data.streamId, ack, async () =>
+      deps.unblockChatUser.execute(
+        await channelOf(data.streamId),
+        new UserId(data.userId),
+        new UserId(socket.data.userId)
+      )
+    );
+    if (!unblocked) {
+      return;
+    }
+    ack?.({ streamId: data.streamId, userId: data.userId });
+  });
+
+  sockets.on(socket, 'chat:moderation', async (data, ack) => {
+    const moderation = await command('moderate', data.streamId, ack, () =>
+      deps.listChatModeration.execute(new StreamId(data.streamId), new UserId(socket.data.userId))
+    );
+    if (!moderation) {
+      return;
+    }
+    ack?.({
+      blocks: moderation.blocks.map((block) => ({
+        blockedBy: block.blockedBy.value,
+        expiresAt: block.expiresAt.toISOString(),
+        userId: block.userId.value
+      })),
+      messages: moderation.removed.map(({ deletedBy, message }) => ({
+        ...wireMessage(message),
+        ...wireDelete(message),
+        deletedBy: deletedBy.value
+      })),
+      streamId: data.streamId
+    });
   });
 }

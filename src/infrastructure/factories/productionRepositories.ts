@@ -1,11 +1,12 @@
 import { EnvProvider } from '@/config/runtime/EnvProvider';
+import { type ChatBlockCache } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 
 import { DbDaoFactory } from './DbDaoFactory';
 import { RepositoryFactory } from './RepositoryFactory';
 
-export function productionRepositories() {
-  return new RepositoryFactory(new DbDaoFactory(), createMediaStorageS3(s3Config()));
+export function productionRepositories(cache?: ChatBlockCache) {
+  return new RepositoryFactory(new DbDaoFactory(), createMediaStorageS3(s3Config()), cache);
 }
 
 function s3Config() {

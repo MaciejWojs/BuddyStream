@@ -60,10 +60,8 @@ describe('BunKeyValueClient', () => {
     await client.subscribe('room', (message) => received.push(`second ${message}`));
 
     for (const message of ['1', '2']) {
-      const restored = Promise.withResolvers<void>();
-      client.onConnect(restored.resolve);
       redis.restart();
-      await restored.promise;
+      await Bun.sleep(0);
       redis.deliver('room', message);
     }
 

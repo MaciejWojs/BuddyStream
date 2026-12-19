@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+import { MediaStorageTest } from './MediaStorageTest';
 
 const png = new Uint8Array([1, 2, 3]);
 const webp = new Uint8Array([4, 5, 6]);

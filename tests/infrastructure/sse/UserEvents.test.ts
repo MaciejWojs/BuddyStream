@@ -1,9 +1,10 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { UserEvents, userEventsChannel } from '@/infrastructure/sse/UserEvents';
 import { type UserEvent } from '@/shared/events/UserEvent';
+
+import { KeyValueClientTest } from '../key-value/KeyValueClientTest';
 
 const event: UserEvent = {
   data: {

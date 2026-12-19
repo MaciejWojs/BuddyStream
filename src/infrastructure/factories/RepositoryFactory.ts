@@ -7,8 +7,12 @@ import { StreamerRoleRepository } from '@/modules/authorization/infrastructure/r
 import { StreamerRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/StreamerRolePermission.repository';
 import { StreamerUserRoleRepository } from '@/modules/authorization/infrastructure/repository/StreamerUserRole.repository';
 import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
+import {
+  CachedChatBlockRepository,
+  type ChatBlockCache
+} from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
+import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
-import { ChatMessageEditRepository } from '@/modules/chat/infrastructure/repository/ChatMessageEdit.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
@@ -20,15 +24,17 @@ import { type IRepositoryFactory } from './IRepositoryFactory';
 export class RepositoryFactory implements IRepositoryFactory {
   constructor(
     private readonly dao: IDbDaoFactory,
-    private readonly media: IMediaStorage
+    private readonly media: IMediaStorage,
+    private readonly cache?: ChatBlockCache
   ) {}
 
   channelRepository() {
     return new ChannelRepository(this.dao.channelDao());
   }
 
-  chatMessageEditRepository() {
-    return new ChatMessageEditRepository(this.dao.chatMessageEditDao());
+  chatBlockRepository() {
+    const repository = new ChatBlockRepository(this.dao.chatBlockDao());
+    return this.cache ? new CachedChatBlockRepository(repository, this.cache) : repository;
   }
 
   chatMessageRepository() {

@@ -33,13 +33,6 @@ export class Password {
     }
   }
 
-  /**
-   * Create a new Password object from a raw password
-   *
-   * @param rawPassword - The raw password to create the Password object from
-   * @returns A new Password object
-   * @throws {UserError} If the password breaks a domain rule
-   */
   static async create(rawPassword: string): Promise<Password> {
     const trimmedPassword = rawPassword.trim();
     this.checkPasswordRequirements(trimmedPassword);
@@ -62,6 +55,7 @@ export class Password {
   }
 
   async verify(pass: string): Promise<boolean> {
-    return bunPassword.verify(pass, this.hashedPass);
+    // `create` hashes the trimmed password.
+    return bunPassword.verify(pass.trim(), this.hashedPass);
   }
 }

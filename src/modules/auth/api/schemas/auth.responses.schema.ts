@@ -4,8 +4,6 @@ import { uuidSchema } from '@/shared/scheamas/UUID';
 
 import { emailSchema, jwtSchema, timestampSchema, usernameSchema } from './auth.shared.shema';
 
-// ── Payload schemas (just the data) ─────────────────────────────────
-
 export const registerPayloadSchema = z.compile(
   z.object({
     message: z.string()
@@ -53,8 +51,6 @@ export const mePayloadSchema = z.compile(
   })
 );
 
-// ── Types ───────────────────────────────────────────────────────────
-// ! These types can be used in the route handlers to ensure type safety when returning responses
 export type RegisterPayload = z.infer<typeof registerPayloadSchema>;
 export type LoginPayload = z.infer<typeof loginPayloadSchema>;
 export type RefreshPayload = z.infer<typeof refreshPayloadSchema>;

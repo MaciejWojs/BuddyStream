@@ -7,8 +7,8 @@ import { type IStreamerRoleRepository } from '@/modules/authorization/domain/rep
 import { type IStreamerRolePermissionRepository } from '@/modules/authorization/domain/repositories/IStreamerRolePermission.repository';
 import { type IStreamerUserRoleRepository } from '@/modules/authorization/domain/repositories/IStreamerUserRole.repository';
 import { type IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
+import { type IChatBlockRepository } from '@/modules/chat/domain/repositories/IChatBlock.repository';
 import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/IChatMessage.repository';
-import { type IChatMessageEditRepository } from '@/modules/chat/domain/repositories/IChatMessageEdit.repository';
 import { type IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { type IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
@@ -16,7 +16,7 @@ import { type IMediaStorage } from '@/shared/media/IMediaStorage';
 
 export interface IRepositoryFactory {
   channelRepository(): IChannelRepository;
-  chatMessageEditRepository(): IChatMessageEditRepository;
+  chatBlockRepository(): IChatBlockRepository;
   chatMessageRepository(): IChatMessageRepository;
   followRepository(): IFollowRepository;
   globalRolePermissionRepository(): IGlobalRolePermissionRepository;

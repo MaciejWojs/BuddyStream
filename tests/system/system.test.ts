@@ -7,7 +7,7 @@ import { SystemState } from '@/modules/system/application/SystemState';
 import { appTest } from '../appTestContext';
 
 function get(system: SystemState, path: string) {
-  return createHttpApp(appTest().repositories, system).request(`/api/v1/system${path}`);
+  return createHttpApp(appTest().repositories, appTest().events, system).request(`/api/v1/system${path}`);
 }
 
 async function quietly<T>(run: () => Promise<T>) {

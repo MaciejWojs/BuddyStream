@@ -27,6 +27,10 @@ describe('AuthorizationSeed', () => {
       await repositories.permissionRepository().findByCode(new PermissionCode('broadcast.start')),
       'broadcast.start'
     );
+    const chatBlock = present(
+      await repositories.permissionRepository().findByCode(new PermissionCode('chat.block')),
+      'chat.block'
+    );
     const chatDelete = present(
       await repositories.permissionRepository().findByCode(new PermissionCode('chat.delete')),
       'chat.delete'
@@ -42,10 +46,12 @@ describe('AuthorizationSeed', () => {
 
     expect(await repositories.globalRolePermissionRepository().find(user.id, broadcastStart.id)).toBe(true);
     expect(await repositories.globalRolePermissionRepository().find(user.id, chatDelete.id)).toBe(false);
+    expect(await repositories.globalRolePermissionRepository().find(admin.id, chatBlock.id)).toBe(true);
     expect(await repositories.globalRolePermissionRepository().find(admin.id, chatDelete.id)).toBe(true);
     expect(await repositories.globalRolePermissionRepository().find(admin.id, chatRestore.id)).toBe(true);
     expect(await repositories.globalRolePermissionRepository().find(admin.id, userManage.id)).toBe(true);
     expect(await repositories.globalRolePermissionRepository().find(admin.id, broadcastStart.id)).toBe(false);
+    expect(await repositories.streamerRolePermissionRepository().find(moderator.id, chatBlock.id)).toBe(true);
     expect(await repositories.streamerRolePermissionRepository().find(moderator.id, chatDelete.id)).toBe(true);
     expect(await repositories.streamerRolePermissionRepository().find(moderator.id, chatRestore.id)).toBe(true);
     expect(await repositories.streamerRolePermissionRepository().find(moderator.id, userManage.id)).toBe(false);

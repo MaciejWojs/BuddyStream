@@ -3,7 +3,6 @@ import { deleteCookie, setCookie } from 'hono/cookie';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
-import { disconnectSignedInSession } from '@/infrastructure/ws/currentSocketServer';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -120,8 +119,7 @@ export function createAuthRouter(useCases: UseCaseFactory) {
       });
       const refreshTokenHash = RefreshTokenHash.create(refreshToken);
       const command = useCases.auth.logoutUser();
-      const sessionId = await command.execute(refreshTokenHash);
-      disconnectSignedInSession(sessionId.value);
+      await command.execute(refreshTokenHash);
       return c.json({ message: 'User logged out successfully' as const }, 200);
     });
 

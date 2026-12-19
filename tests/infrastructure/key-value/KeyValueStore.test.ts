@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
+
+import { KeyValueClientTest } from './KeyValueClientTest';
 
 function store(now: () => number = () => 0) {
   const commands = KeyValueClientTest.create(now);

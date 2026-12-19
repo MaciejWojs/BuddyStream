@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import { Server as Engine } from '@socket.io/bun-engine';
 import { verify } from 'hono/jwt';
 import { Server, type Socket } from 'socket.io';
@@ -48,7 +50,7 @@ export class SocketServer<
 
   private io: Server | null = null;
 
-  private relay: ((room: string, event: string, data: unknown) => void) | null = null;
+  private readonly sender = new AsyncLocalStorage<Socket>();
 
   private readonly socketsBySession = new Map<string, Set<Socket>>();
 
@@ -87,17 +89,6 @@ export class SocketServer<
     void this.io?.close();
   }
 
-  deliver(room: string, event: string, data: unknown): void {
-    if (this.closed || !this.io) {
-      return;
-    }
-    const payload = this.outgoingPayload(event, data);
-    if (!payload) {
-      return;
-    }
-    this.emitLocal(room, event, payload.data);
-  }
-
   disconnectSession(sessionId: string): void {
     const sockets = this.socketsBySession.get(sessionId);
     if (!sockets) {
@@ -117,32 +108,10 @@ export class SocketServer<
     (socket as unknown as UntypedSocket).emit(event, payload.data);
   }
 
-  private emitLocal(room: string, event: string, data: unknown): void {
-    const io = this.io;
-    if (!io) {
-      throw new Error('Socket.IO has not been initialized');
-    }
-    (io.to(room) as unknown as UntypedSocket).emit(event, data);
-  }
-
-  emitToOthers<K extends keyof Outgoing & string>(
-    socket: Socket,
-    room: string,
-    event: K,
-    data: z.infer<Outgoing[K]>
-  ): boolean {
-    if (this.closed || !this.io) {
-      return false;
-    }
-    const payload = this.outgoingPayload(event, data);
-    if (!payload) {
-      return false;
-    }
-    (socket.to(room) as unknown as UntypedSocket).emit(event, payload.data);
-    this.relay?.(room, event, payload.data);
-    return true;
-  }
-
+  /**
+   * Reaches only the clients of this instance, without the socket that asked for the change: it gets an
+   * acknowledgement.
+   */
   emitToRoom<K extends keyof Outgoing & string>(room: string, event: K, data: z.infer<Outgoing[K]>): void {
     if (this.closed) {
       return;
@@ -151,8 +120,11 @@ export class SocketServer<
     if (!payload) {
       return;
     }
-    this.emitLocal(room, event, payload.data);
-    this.relay?.(room, event, payload.data);
+    const target = this.sender.getStore() ?? this.io;
+    if (!target) {
+      throw new Error('Socket.IO has not been initialized');
+    }
+    (target.to(room) as unknown as UntypedSocket).emit(event, payload.data);
   }
 
   get engine(): Engine {
@@ -192,7 +164,7 @@ export class SocketServer<
   on<K extends keyof Incoming & string>(socket: Socket, event: K, handler: IncomingHandler<Incoming[K]>): void {
     (socket as unknown as UntypedSocket).on(event, (data, ack) => {
       const reply = typeof ack === 'function' ? (ack as SocketAck) : undefined;
-      void handler(data as z.infer<Incoming[K]>, reply);
+      void this.sender.run(socket, () => handler(data as z.infer<Incoming[K]>, reply));
     });
   }
 
@@ -208,10 +180,6 @@ export class SocketServer<
       return undefined;
     }
     return { data: result.data };
-  }
-
-  relayRooms(publish: (room: string, event: string, data: unknown) => void): void {
-    this.relay = publish;
   }
 
   async replaceAccessToken(socket: Socket, accessToken: string): Promise<AccessTokenReplacement> {

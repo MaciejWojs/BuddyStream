@@ -15,10 +15,13 @@ export const usernameSchema = z
   .compile(z.string().min(MIN_USERNAME_LENGTH).max(MAX_USERNAME_LENGTH))
   .register(baseTypeRegistry, { id: 'Username' });
 
-export const emailSchema = z.compile(z.email().max(MAX_EMAIL_LENGTH)).register(baseTypeRegistry, { id: 'Email' });
+// Outer spaces are cut off first, so the rules apply to the value that is stored.
+export const emailSchema = z
+  .compile(z.string().trim().pipe(z.email().max(MAX_EMAIL_LENGTH)))
+  .register(baseTypeRegistry, { id: 'Email' });
 
 export const passwordSchema = z
-  .compile(z.string().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH))
+  .compile(z.string().trim().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH))
   .register(baseTypeRegistry, { id: 'Password' });
 
 export const uuidSchema = z

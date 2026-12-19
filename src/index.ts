@@ -6,8 +6,11 @@ import { sql } from 'drizzle-orm';
 import { createHttpApp } from './bootstrap/createHttpApp';
 import { startRealtime } from './bootstrap/startRealtime';
 import { initalizeConfig } from './config';
+import { EnvProvider } from './config/runtime/EnvProvider';
 import { db } from './infrastructure/db/client';
+import { DomainEvents } from './infrastructure/events/DomainEvents';
 import { productionRepositories } from './infrastructure/factories/productionRepositories';
+import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
 import { SystemState } from './modules/system/application/SystemState';
 
 // Below the 30 s after which Kubernetes kills the container.
@@ -15,10 +18,13 @@ const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 async function main() {
   initalizeConfig();
-  const repositories = productionRepositories();
+  const valkeyUrl = EnvProvider.getInstance().get('VALKEY_URL');
+  const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
+  const repositories = productionRepositories(store);
+  const events = new DomainEvents();
   const system = new SystemState({ database: () => db.execute(sql`select 1`) });
-  const realtime = startRealtime(repositories);
-  const app = createHttpApp(repositories, system);
+  const realtime = startRealtime(repositories, events, store);
+  const app = createHttpApp(repositories, events, system);
 
   const server = Bun.serve({
     fetch(request: Request, server: Bun.Server<WebSocketData>) {
@@ -41,7 +47,7 @@ async function main() {
 
     // Stops accepting connections at once and settles when the requests in progress are done.
     const drained = server.stop();
-    await realtime.stop();
+    realtime.stop();
     await drained;
     await db.$client.close({ timeout: SHUTDOWN_TIMEOUT_MS / 1000 });
     process.exit(0);

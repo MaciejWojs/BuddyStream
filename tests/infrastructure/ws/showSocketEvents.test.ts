@@ -20,7 +20,7 @@ const sampleEvents = {
   },
   outgoing: {
     'chat:error': z.object({ code: z.string() }),
-    'chat:message': z.object({ id: z.string() })
+    'chat.message.sent': z.object({ id: z.string() })
   }
 };
 
@@ -48,7 +48,7 @@ describe('inspectSocketEvents', () => {
       { direction: 'IN', name: 'chat:send' },
       { direction: 'ACK', name: 'orphan' },
       { direction: 'OUT', name: 'chat:error' },
-      { direction: 'OUT', name: 'chat:message' }
+      { direction: 'OUT', name: 'chat.message.sent' }
     ]);
   });
 
@@ -72,10 +72,21 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:edit' },
       { direction: 'IN', name: 'chat:delete' },
       { direction: 'ACK', name: 'chat:delete' },
+      { direction: 'IN', name: 'chat:restore' },
+      { direction: 'ACK', name: 'chat:restore' },
+      { direction: 'IN', name: 'chat:block' },
+      { direction: 'ACK', name: 'chat:block' },
+      { direction: 'IN', name: 'chat:unblock' },
+      { direction: 'ACK', name: 'chat:unblock' },
+      { direction: 'IN', name: 'chat:moderation' },
+      { direction: 'ACK', name: 'chat:moderation' },
       { direction: 'OUT', name: 'chat:error' },
-      { direction: 'OUT', name: 'chat:message' },
-      { direction: 'OUT', name: 'chat:edit' },
-      { direction: 'OUT', name: 'chat:delete' }
+      { direction: 'OUT', name: 'chat.message.sent' },
+      { direction: 'OUT', name: 'chat.message.edited' },
+      { direction: 'OUT', name: 'chat.message.deleted' },
+      { direction: 'OUT', name: 'chat.message.restored' },
+      { direction: 'OUT', name: 'chat.block.placed' },
+      { direction: 'OUT', name: 'chat.block.lifted' }
     ]);
   });
 });
@@ -93,7 +104,7 @@ describe('showSocketEvents', () => {
       'IN   chat:send',
       'ACK  orphan',
       'OUT  chat:error',
-      'OUT  chat:message'
+      'OUT  chat.message.sent'
     ]);
   });
 
@@ -125,7 +136,16 @@ describe('socket acknowledgements', () => {
   });
 
   test('accepts chat acknowledgements and their errors', () => {
-    expect(chatAckEvents['chat:join'].safeParse({ messages: [message], streamId }).success).toBe(true);
+    expect(
+      chatAckEvents['chat:join'].safeParse({
+        blockedUntil: null,
+        canBlock: false,
+        canDelete: false,
+        canRestore: false,
+        messages: [message],
+        streamId
+      }).success
+    ).toBe(true);
     expect(chatAckEvents['chat:leave'].safeParse({ streamId }).success).toBe(true);
     expect(chatAckEvents['chat:send'].safeParse({ id: message.id }).success).toBe(true);
     expect(
