@@ -1,6 +1,7 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { ChatBlock } from '../../domain/entities/ChatBlock';
 import { ChatError } from '../../domain/errors/ChatErrors';
@@ -13,7 +14,8 @@ export class BlockChatUser {
   constructor(
     private readonly access: ChatAccessPolicy,
     private readonly chatBlockRepository: IChatBlockRepository,
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(
@@ -34,9 +36,12 @@ export class BlockChatUser {
       throw new ChatError('chat.block.protected');
     }
 
+    // Read before the change is stored, so that a failure here leaves nothing half done.
+    const liveStreamId = await this.access.liveStreamId(channelId);
     const now = new Date();
     const block = new ChatBlock(channelId, userId, actorId, duration.since(now), now);
     await this.chatBlockRepository.save(block);
+    await this.events.publish('chat.block.placed', { block, liveStreamId });
     return block;
   }
 }

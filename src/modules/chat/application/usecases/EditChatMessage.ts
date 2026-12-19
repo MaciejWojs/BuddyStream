@@ -1,5 +1,6 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatMessageEdit } from '../../domain/entities/ChatMessageEdit';
@@ -18,7 +19,8 @@ export class EditChatMessage {
     private readonly access: ChatAccessPolicy,
     private readonly chatMessageRepository: IChatMessageRepository,
     private readonly chatMessageEditRepository: IChatMessageEditRepository,
-    private readonly chatBlockRepository: IChatBlockRepository
+    private readonly chatBlockRepository: IChatBlockRepository,
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(
@@ -39,6 +41,7 @@ export class EditChatMessage {
     const edited = message.edit(nextBody, editedBy, new ChatMessageEditId());
     await this.chatMessageRepository.save(edited.message);
     await this.chatMessageEditRepository.save(edited.edit);
+    await this.events.publish('chat.message.edited', { message: edited.message });
     return edited;
   }
 }

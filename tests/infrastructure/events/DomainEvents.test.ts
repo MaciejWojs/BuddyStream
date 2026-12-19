@@ -4,6 +4,13 @@ import { DomainEvents, domainEventsChannel } from '@/infrastructure/events/Domai
 import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
+import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
+import { ChatBlock } from '@/modules/chat/domain/entities/ChatBlock';
+import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
+import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
+import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { type DomainEvent, type DomainEventName, domainEvents } from '@/shared/domain/events/domainEvents';
 
 const type = 'auth.session.ended';
@@ -53,11 +60,51 @@ describe('DomainEvents', () => {
   it('accepts an event that nobody handles', async () => {
     expect(await new DomainEvents().publish(type, event)).toBeUndefined();
   });
+
+  it('rejects an id of another kind, which the compiler accepts', async () => {
+    const events = new DomainEvents();
+    const received: unknown[] = [];
+    events.on('chat.block.lifted', (payload) => {
+      received.push(payload);
+    });
+    const userId = new UserId();
+    const channelId = new ChannelId();
+    const logged = spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await events.publish('chat.block.lifted', { channelId: new StreamId(), liveStreamId: null, userId });
+      expect(logged).toHaveBeenCalledTimes(1);
+    } finally {
+      logged.mockRestore();
+    }
+    await events.publish('chat.block.lifted', { channelId, liveStreamId: null, userId });
+
+    expect(received).toEqual([{ channelId, liveStreamId: null, userId }]);
+  });
 });
 
 describe('DomainEvents between instances', () => {
+  const at = new Date('2026-12-19T12:00:00.123Z');
+  const message = new ChatMessage(
+    new ChatMessageId(),
+    new StreamId(),
+    new UserId(),
+    new ChatMessageBody('Zażółć'),
+    null,
+    at,
+    at
+  );
+  const deleted = new ChatMessage(message.id, message.streamId, message.authorId, message.body, at, at, at);
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
-    'auth.session.ended': event
+    'auth.session.ended': event,
+    'chat.block.lifted': { channelId: new ChannelId(), liveStreamId: null, userId: new UserId() },
+    'chat.block.placed': {
+      block: new ChatBlock(new ChannelId(), new UserId(), new UserId(), at, at),
+      liveStreamId: new StreamId()
+    },
+    'chat.message.deleted': { message: deleted },
+    'chat.message.edited': { message },
+    'chat.message.restored': { message },
+    'chat.message.sent': { message }
   };
   const names = Object.keys(domainEvents) as DomainEventName[];
 

@@ -29,6 +29,7 @@ export class UseCaseFactory {
     this.channels = new ChannelUseCases(repositories);
     this.chat = new ChatUseCases(
       repositories,
+      events,
       this.authorization.getGlobalUserPermission(),
       this.authorization.getStreamerUserPermission()
     );

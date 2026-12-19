@@ -1,5 +1,4 @@
 import type { Socket } from 'socket.io';
-import type { z } from 'zod';
 
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
@@ -15,12 +14,12 @@ import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
 import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
 import { UnblockChatUser } from '../application/usecases/UnblockChatUser';
-import { type ChatMessage } from '../domain/entities/ChatMessage';
 import { ChatError } from '../domain/errors/ChatErrors';
 import { ChatBlockDuration } from '../domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '../domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '../domain/value-objects/ChatMessageId';
 import { chatIncomingEvents, chatOutgoingEvents } from './chat.events';
+import { streamRoom, wireDelete, wireEdit, wireMessage } from './chat.wire';
 import { type ChatAdmission } from './chatAdmission';
 import { chatClientError } from './chatClientError';
 
@@ -47,10 +46,6 @@ export type ChatSocketDeps = {
 type ChatSocketServer<Incoming extends typeof chatIncomingEvents> = SocketServer<Incoming, typeof chatOutgoingEvents>;
 type SocketAck = (payload: Record<string, unknown>) => void;
 type ChatPayload = { code: string; message: string };
-
-export function streamRoom(streamId: string): string {
-  return `stream:${streamId}`;
-}
 
 function fail<Incoming extends typeof chatIncomingEvents>(
   sockets: ChatSocketServer<Incoming>,
@@ -93,39 +88,7 @@ function reply<Incoming extends typeof chatIncomingEvents>(
   ack?.(payload);
 }
 
-function wireMessage(message: ChatMessage) {
-  return {
-    authorId: message.authorId.value,
-    body: message.body.value,
-    createdAt: message.createdAt.toISOString(),
-    id: message.id.value,
-    streamId: message.streamId.value
-  };
-}
-
-function wireEdit(message: ChatMessage) {
-  if (!message.updatedAt) {
-    throw new Error('Edited chat message is missing updatedAt');
-  }
-  return {
-    body: message.body.value,
-    id: message.id.value,
-    streamId: message.streamId.value,
-    updatedAt: message.updatedAt.toISOString()
-  };
-}
-
-function wireDelete(message: ChatMessage) {
-  if (!message.deletedAt) {
-    throw new Error('Deleted chat message is missing deletedAt');
-  }
-  return {
-    deletedAt: message.deletedAt.toISOString(),
-    id: message.id.value,
-    streamId: message.streamId.value
-  };
-}
-
+/** Answers the sender. The others hear about a change from the domain event of its use case, see `broadcastChat`. */
 export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   socket: Socket,
   sockets: ChatSocketServer<Incoming>,
@@ -184,21 +147,6 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       throw new ChatError('chat.stream.not_found');
     }
     return stream.channelId;
-  };
-
-  /** The change is already stored, so a failed broadcast is only logged. */
-  const broadcast = <K extends keyof typeof chatOutgoingEvents>(
-    streamId: string,
-    event: K,
-    data: z.infer<(typeof chatOutgoingEvents)[K]>
-  ) => {
-    try {
-      if (!sockets.emitToOthers(socket, streamRoom(streamId), event, data)) {
-        console.error(`${event} broadcast dropped`, streamId);
-      }
-    } catch (error) {
-      console.error(`${event} broadcast dropped`, streamId, error);
-    }
   };
 
   sockets.on(socket, 'chat:join', (data, ack) => {
@@ -279,7 +227,6 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       return;
     }
     ack?.({ id: message.id.value });
-    broadcast(data.streamId, 'chat:message', wireMessage(message));
   });
 
   sockets.on(socket, 'chat:edit', async (data, ack) => {
@@ -294,9 +241,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!edited) {
       return;
     }
-    const payload = wireEdit(edited.message);
-    ack?.(payload);
-    broadcast(data.streamId, 'chat:edit', payload);
+    ack?.(wireEdit(edited.message));
   });
 
   sockets.on(socket, 'chat:delete', async (data, ack) => {
@@ -310,11 +255,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!removed) {
       return;
     }
-    const payload = wireDelete(removed.message);
-    ack?.(payload);
-    if (removed.changed) {
-      broadcast(data.streamId, 'chat:delete', payload);
-    }
+    ack?.(wireDelete(removed.message));
   });
 
   sockets.on(socket, 'chat:restore', async (data, ack) => {
@@ -328,12 +269,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!restored) {
       return;
     }
-    // The others have dropped the message, so they need all of it, not only its id.
-    const payload = wireMessage(restored.message);
-    ack?.(payload);
-    if (restored.changed) {
-      broadcast(data.streamId, 'chat:restore', payload);
-    }
+    ack?.(wireMessage(restored.message));
   });
 
   sockets.on(socket, 'chat:block', async (data, ack) => {
@@ -348,13 +284,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!block) {
       return;
     }
-    const payload = {
-      expiresAt: block.expiresAt.toISOString(),
-      streamId: data.streamId,
-      userId: data.userId
-    };
-    ack?.(payload);
-    broadcast(data.streamId, 'chat:block', payload);
+    ack?.({ expiresAt: block.expiresAt.toISOString(), streamId: data.streamId, userId: data.userId });
   });
 
   sockets.on(socket, 'chat:unblock', async (data, ack) => {
@@ -368,11 +298,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!unblocked) {
       return;
     }
-    const payload = { streamId: data.streamId, userId: data.userId };
-    ack?.(payload);
-    if (unblocked.changed) {
-      broadcast(data.streamId, 'chat:unblock', payload);
-    }
+    ack?.({ streamId: data.streamId, userId: data.userId });
   });
 
   sockets.on(socket, 'chat:moderation', async (data, ack) => {

@@ -212,3 +212,57 @@ describe('SocketServer session', () => {
     expect(socket.data.accessExpiresAt).toBe(exp);
   });
 });
+
+describe('SocketServer.emitToRoom', () => {
+  const message = { streamId: randomUUIDv7(), userId: randomUUIDv7() };
+
+  /** A server whose local emits are recorded with who was left out, and one socket to send events from. */
+  function recordingServer() {
+    const sockets = server();
+    const local: [leftOut: string, room: string, event: string][] = [];
+    const to = (leftOut: string) => (room: string) => ({
+      emit(event: string) {
+        local.push([leftOut, room, event]);
+      }
+    });
+    Object.assign(sockets, { io: { to: to('nobody') } });
+    let incoming: ((data: unknown) => void) | undefined;
+    const socket = {
+      on(_event: string, handler: (data: unknown) => void) {
+        incoming = handler;
+      },
+      to: to('sender')
+    } as unknown as Socket;
+    return { local, receive: () => incoming?.({}), socket, sockets };
+  }
+
+  test('reaches the whole room', () => {
+    const { local, sockets } = recordingServer();
+
+    sockets.emitToRoom('room', 'chat.block.lifted', message);
+
+    expect(local).toEqual([['nobody', 'room', 'chat.block.lifted']]);
+  });
+
+  test('leaves out the socket whose event is being handled, also after an await, and nobody else', async () => {
+    const { local, receive, socket, sockets } = recordingServer();
+    const gate = Promise.withResolvers<void>();
+    const handled = Promise.withResolvers<void>();
+    sockets.on(socket, 'auth:extend', async () => {
+      await gate.promise;
+      sockets.emitToRoom('room', 'chat.block.lifted', message);
+      handled.resolve();
+    });
+
+    receive();
+    // An HTTP request in the meantime has no socket to leave out.
+    sockets.emitToRoom('other', 'chat.block.lifted', message);
+    gate.resolve();
+    await handled.promise;
+
+    expect(local).toEqual([
+      ['nobody', 'other', 'chat.block.lifted'],
+      ['sender', 'room', 'chat.block.lifted']
+    ]);
+  });
+});

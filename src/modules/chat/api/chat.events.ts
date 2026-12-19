@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { type DomainEventName } from '@/shared/domain/events/domainEvents';
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
 const MAX_MESSAGE_BODY_LENGTH = APP_CONFIG.database.limits.max_message_body_length;
@@ -200,12 +201,16 @@ export const chatAckEvents = {
   'chat:moderation': chatModerationAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
+/**
+ * What the server tells the clients. Except for errors these are domain events under the same names, but with their own
+ * schemas: a domain event holds more than clients may see, such as the body of a deleted message.
+ */
 export const chatOutgoingEvents = {
   'chat:error': chatErrorEventSchema,
-  'chat:message': chatMessageEventSchema,
-  'chat:edit': chatEditResultSchema,
-  'chat:delete': chatDeleteResultSchema,
-  'chat:restore': chatMessageEventSchema,
-  'chat:block': chatBlockResultSchema,
-  'chat:unblock': chatUnblockEventSchema
-} as const satisfies Record<string, z.ZodType>;
+  'chat.message.sent': chatMessageEventSchema,
+  'chat.message.edited': chatEditResultSchema,
+  'chat.message.deleted': chatDeleteResultSchema,
+  'chat.message.restored': chatMessageEventSchema,
+  'chat.block.placed': chatBlockResultSchema,
+  'chat.block.lifted': chatUnblockEventSchema
+} as const satisfies Partial<Record<DomainEventName | 'chat:error', z.ZodType>>;

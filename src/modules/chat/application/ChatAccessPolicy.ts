@@ -47,6 +47,12 @@ export class ChatAccessPolicy {
     return channel.ownerId;
   }
 
+  /** The stream that is live on the channel now, if any. */
+  async liveStreamId(channelId: ChannelId): Promise<StreamId | null> {
+    const stream = await this.streamRepository.findActiveByChannelId(channelId);
+    return stream?.status.value === 'live' ? stream.id : null;
+  }
+
   async liveStream(streamId: StreamId): Promise<Stream> {
     const stream = await this.streamRepository.findById(streamId);
     if (!stream) {

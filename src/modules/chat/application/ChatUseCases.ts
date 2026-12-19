@@ -1,6 +1,7 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { type GetGlobalUserPermission } from '@/modules/authorization/application/use-cases/GetGlobalUserPermission';
 import { type GetStreamerUserPermission } from '@/modules/authorization/application/use-cases/GetStreamerUserPermission';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { BlockChatUser } from './usecases/BlockChatUser';
@@ -17,6 +18,7 @@ import { UnblockChatUser } from './usecases/UnblockChatUser';
 export class ChatUseCases {
   constructor(
     private readonly repositories: IRepositoryFactory,
+    private readonly events: IDomainEvents,
     private readonly getGlobalUserPermission: GetGlobalUserPermission,
     private readonly getStreamerUserPermission: GetStreamerUserPermission
   ) {}
@@ -34,7 +36,8 @@ export class ChatUseCases {
     return new BlockChatUser(
       this.access(),
       this.repositories.chatBlockRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 
@@ -43,7 +46,8 @@ export class ChatUseCases {
       this.access(),
       this.repositories.chatMessageRepository(),
       this.repositories.chatMessageEditRepository(),
-      this.repositories.chatBlockRepository()
+      this.repositories.chatBlockRepository(),
+      this.events
     );
   }
 
@@ -68,22 +72,23 @@ export class ChatUseCases {
   }
 
   removeChatMessage() {
-    return new RemoveChatMessage(this.access(), this.repositories.chatMessageRepository());
+    return new RemoveChatMessage(this.access(), this.repositories.chatMessageRepository(), this.events);
   }
 
   restoreChatMessage() {
-    return new RestoreChatMessage(this.access(), this.repositories.chatMessageRepository());
+    return new RestoreChatMessage(this.access(), this.repositories.chatMessageRepository(), this.events);
   }
 
   sendChatMessage() {
     return new SendChatMessage(
       this.access(),
       this.repositories.chatMessageRepository(),
-      this.repositories.chatBlockRepository()
+      this.repositories.chatBlockRepository(),
+      this.events
     );
   }
 
   unblockChatUser() {
-    return new UnblockChatUser(this.access(), this.repositories.chatBlockRepository());
+    return new UnblockChatUser(this.access(), this.repositories.chatBlockRepository(), this.events);
   }
 }

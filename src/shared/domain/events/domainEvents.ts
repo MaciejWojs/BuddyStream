@@ -1,10 +1,12 @@
 import type { z } from 'zod';
 
 import { authDomainEvents } from '@/modules/auth/domain/events/auth.domain-events';
+import { chatDomainEvents } from '@/modules/chat/domain/events/chat.domain-events';
 
 /** The events of every module. Their names start with the name of the module, so they cannot collide. */
 export const domainEvents = {
-  ...authDomainEvents
+  ...authDomainEvents,
+  ...chatDomainEvents
 } as const satisfies Record<string, z.ZodType>;
 
 export type DomainEventName = keyof typeof domainEvents;

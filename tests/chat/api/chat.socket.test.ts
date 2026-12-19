@@ -5,7 +5,8 @@ import type { Socket } from 'socket.io';
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
-import { type ChatSocketDeps, registerChatSocket, streamRoom } from '@/modules/chat/api/chat.socket';
+import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
+import { streamRoom } from '@/modules/chat/api/chat.wire';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 
 const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
@@ -218,7 +219,6 @@ describe('chat:edit', () => {
     const opened = openSocket();
     opened.socket.data.userId = userId;
     const calls: { body: string; messageId: string; streamId: string; userId: string }[] = [];
-    const broadcasts: Record<string, unknown>[] = [];
     const handlers = new Map<
       string,
       (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
@@ -249,10 +249,6 @@ describe('chat:edit', () => {
       emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
         errors.push(payload);
       },
-      emitToOthers(_socket: Socket, _room: string, _event: 'chat:edit', payload: Record<string, unknown>) {
-        broadcasts.push(payload);
-        return true;
-      },
       hasSession() {
         return true;
       },
@@ -268,7 +264,7 @@ describe('chat:edit', () => {
       }
     } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
     registerChatSocket(opened.socket, server, deps);
-    return { broadcasts, calls, errors, handlers, rooms: opened.rooms };
+    return { calls, errors, handlers, rooms: opened.rooms };
   }
 
   test('refuses an edit until the socket has joined the stream', () => {
@@ -283,8 +279,8 @@ describe('chat:edit', () => {
     expect(calls).toEqual([]);
   });
 
-  test('acknowledges the new body and broadcasts it to the room', async () => {
-    const { broadcasts, calls, handlers, rooms } = editSocket();
+  test('acknowledges the new body', async () => {
+    const { calls, handlers, rooms } = editSocket();
     rooms.add(streamRoom(streamId));
     const replies: Record<string, unknown>[] = [];
     const handler = handlers.get('chat:edit');
@@ -299,7 +295,6 @@ describe('chat:edit', () => {
       streamId,
       updatedAt: updatedAt.toISOString()
     });
-    expect(broadcasts[0]).toEqual(replies[0]);
   });
 });
 
@@ -316,7 +311,6 @@ describe('chat:delete', () => {
     const opened = openSocket();
     opened.socket.data.userId = userId;
     const calls: { messageId: string; streamId: string; userId: string }[] = [];
-    const broadcasts: Record<string, unknown>[] = [];
     const handlers = new Map<
       string,
       (data: Record<string, unknown>, ack?: (payload: Record<string, unknown>) => void) => void
@@ -335,10 +329,6 @@ describe('chat:delete', () => {
       emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
         errors.push(payload);
       },
-      emitToOthers(_socket: Socket, _room: string, _event: 'chat:delete', payload: Record<string, unknown>) {
-        broadcasts.push(payload);
-        return true;
-      },
       hasSession() {
         return true;
       },
@@ -354,7 +344,7 @@ describe('chat:delete', () => {
       }
     } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
     registerChatSocket(opened.socket, server, deps);
-    return { broadcasts, calls, errors, handlers, rooms: opened.rooms };
+    return { calls, errors, handlers, rooms: opened.rooms };
   }
 
   test('refuses a delete until the socket has joined the stream', () => {
@@ -370,8 +360,8 @@ describe('chat:delete', () => {
     expect(calls).toEqual([]);
   });
 
-  test('acknowledges the deletion and broadcasts it to the room', async () => {
-    const { broadcasts, calls, handlers, rooms } = deleteSocket(async () => ({
+  test('acknowledges the deletion', async () => {
+    const { calls, handlers, rooms } = deleteSocket(async () => ({
       changed: true,
       message: {
         deletedAt,
@@ -391,11 +381,10 @@ describe('chat:delete', () => {
       id: messageId,
       streamId
     });
-    expect(broadcasts[0]).toEqual(replies[0]);
   });
 
-  test('acknowledges a repeated delete without broadcasting it again', async () => {
-    const { broadcasts, handlers, rooms } = deleteSocket(async () => ({
+  test('acknowledges a repeated delete', async () => {
+    const { handlers, rooms } = deleteSocket(async () => ({
       changed: false,
       message: {
         deletedAt,
@@ -414,11 +403,10 @@ describe('chat:delete', () => {
       id: messageId,
       streamId
     });
-    expect(broadcasts).toEqual([]);
   });
 
   test('returns a permission denial to the sender', async () => {
-    const { broadcasts, errors, handlers, rooms } = deleteSocket(async () => {
+    const { errors, handlers, rooms } = deleteSocket(async () => {
       throw new AuthorizationError('permission.denied');
     });
     rooms.add(streamRoom(streamId));
@@ -429,7 +417,6 @@ describe('chat:delete', () => {
     await until(() => replies.length === 1);
     expect(replies[0]).toEqual({ code: 'permission.denied', message: 'Permission denied' });
     expect(errors[0]).toEqual(replies[0]);
-    expect(broadcasts).toEqual([]);
   });
 
   test('returns a stream that is not live', async () => {
@@ -461,7 +448,7 @@ describe('chat:restore', () => {
     streamId: { value: streamId }
   };
 
-  /** Sends one `chat:restore` and returns what the sender and the room got. */
+  /** Sends one `chat:restore` and returns what the sender got. */
   async function restore(execute: () => Promise<unknown>, joined = true) {
     const opened = openSocket();
     opened.socket.data.userId = userId;
@@ -469,7 +456,6 @@ describe('chat:restore', () => {
       opened.rooms.add(streamRoom(streamId));
     }
     const calls: string[][] = [];
-    const broadcasts: unknown[][] = [];
     const handlers = new Map<string, (data: unknown, ack: (payload: unknown) => void) => void>();
     const deps = {
       admission: { allow: async () => true },
@@ -482,10 +468,6 @@ describe('chat:restore', () => {
     } as unknown as ChatSocketDeps;
     const server = {
       emit() {},
-      emitToOthers(_socket: Socket, ...broadcast: unknown[]) {
-        broadcasts.push(broadcast);
-        return true;
-      },
       hasSession: () => true,
       isClosed: () => false,
       on(_socket: Socket, event: string, handler: (data: unknown, ack: (payload: unknown) => void) => void) {
@@ -496,11 +478,11 @@ describe('chat:restore', () => {
     const reply = await new Promise((resolve) => {
       handlers.get('chat:restore')?.({ messageId, streamId }, resolve);
     });
-    return { broadcasts, calls, reply };
+    return { calls, reply };
   }
 
-  test('sends the whole message to the sender and to the room', async () => {
-    const { broadcasts, calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }));
+  test('answers with the whole message', async () => {
+    const { calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }));
 
     expect(calls).toEqual([[messageId, userId, streamId]]);
     expect(reply).toEqual({
@@ -510,23 +492,14 @@ describe('chat:restore', () => {
       id: messageId,
       streamId
     });
-    expect(broadcasts).toEqual([[streamRoom(streamId), 'chat:restore', reply]]);
   });
 
-  test('does not broadcast a message that was not deleted', async () => {
-    const { broadcasts, reply } = await restore(async () => ({ changed: false, message: restoredMessage }));
-
-    expect(reply).toEqual(expect.objectContaining({ id: messageId }));
-    expect(broadcasts).toEqual([]);
-  });
-
-  test('returns a permission denial to the sender only', async () => {
-    const { broadcasts, reply } = await restore(async () => {
+  test('returns a permission denial', async () => {
+    const { reply } = await restore(async () => {
       throw new AuthorizationError('permission.denied');
     });
 
     expect(reply).toEqual({ code: 'permission.denied', message: 'Permission denied' });
-    expect(broadcasts).toEqual([]);
   });
 
   test('refuses a socket that has not joined the stream', async () => {
@@ -541,18 +514,13 @@ describe('blocking', () => {
   const targetId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2913';
   const channelId = { value: '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2914' };
 
-  /** Sends one event from a joined socket and returns what the sender and the room got. */
+  /** Sends one event from a joined socket and returns what the sender got. */
   async function send(event: string, data: object, useCases: object) {
     const opened = openSocket();
     opened.rooms.add(streamRoom(streamId));
-    const broadcasts: unknown[][] = [];
     const handlers = new Map<string, (data: unknown, ack: (payload: unknown) => void) => void>();
     const server = {
       emit() {},
-      emitToOthers(_socket: Socket, ...broadcast: unknown[]) {
-        broadcasts.push(broadcast);
-        return true;
-      },
       hasSession: () => true,
       isClosed: () => false,
       on(_socket: Socket, name: string, handler: (data: unknown, ack: (payload: unknown) => void) => void) {
@@ -568,19 +536,18 @@ describe('blocking', () => {
     const reply = await new Promise((resolve) => {
       handlers.get(event)?.({ streamId, userId: targetId, ...data }, resolve);
     });
-    return { broadcasts, reply };
+    return { reply };
   }
 
-  test('tells the room until when the user is blocked', async () => {
+  test('answers until when the user is blocked', async () => {
     const expiresAt = new Date('2026-12-12T12:10:00.000Z');
-    const { broadcasts, reply } = await send(
+    const { reply } = await send(
       'chat:block',
       { seconds: 600 },
       { blockChatUser: { execute: async () => ({ expiresAt }) } }
     );
 
     expect(reply).toEqual({ expiresAt: expiresAt.toISOString(), streamId, userId: targetId });
-    expect(broadcasts).toEqual([[streamRoom(streamId), 'chat:block', reply]]);
   });
 
   test('blocks on the channel of the stream', async () => {
@@ -597,14 +564,13 @@ describe('blocking', () => {
   });
 
   test('reports a stream that does not exist', async () => {
-    const { broadcasts, reply } = await send(
+    const { reply } = await send(
       'chat:unblock',
       {},
       { streams: { findById: async () => null }, unblockChatUser: { execute: async () => ({ changed: true }) } }
     );
 
     expect(reply).toEqual(expect.objectContaining({ code: 'chat.stream.not_found' }));
-    expect(broadcasts).toEqual([]);
   });
 
   test('rejects an invalid length before the use case runs', async () => {
@@ -614,20 +580,9 @@ describe('blocking', () => {
         runs += 1;
       }
     };
-    const { broadcasts, reply } = await send('chat:block', { seconds: 1 }, { blockChatUser });
+    const { reply } = await send('chat:block', { seconds: 1 }, { blockChatUser });
 
     expect(reply).toEqual(expect.objectContaining({ code: 'chat.block.duration.invalid' }));
     expect(runs).toBe(0);
-    expect(broadcasts).toEqual([]);
-  });
-
-  test('broadcasts an unblock only when there was a block', async () => {
-    const unblock = (changed: boolean) =>
-      send('chat:unblock', {}, { unblockChatUser: { execute: async () => ({ changed }) } });
-
-    expect((await unblock(false)).broadcasts).toEqual([]);
-    expect((await unblock(true)).broadcasts).toEqual([
-      [streamRoom(streamId), 'chat:unblock', { streamId, userId: targetId }]
-    ]);
   });
 });
