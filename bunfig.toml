@@ -9,3 +9,20 @@ singleQuote = true
 trailingComma = "none"
 sortPackageJson = true
 printWidth = 120
+
+[lint]
+ignorePatterns = ["dist/", "infra-local-emulator/"]
+plugins = ["@stylistic/eslint-plugin"]
+
+[lint.rules]
+"@stylistic/lines-between-class-members" = [
+  "error",
+  "always",
+  { exceptAfterSingleLine = false, exceptAfterOverload = true }
+]
+"@typescript-eslint/member-ordering" = [
+  "error",
+  { classes = { memberTypes = ["signature", "static-field", "field", "constructor", "static-method", "method"] } }
+]
+"@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_", varsIgnorePattern = "^_" }]
