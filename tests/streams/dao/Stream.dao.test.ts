@@ -1,6 +1,6 @@
 import { randomUUIDv7 } from 'bun';
 
-import { IStreamDao, type StreamInsert, type StreamSelect } from './IStream.dao';
+import { IStreamDao, type StreamInsert, type StreamSelect } from '@/modules/streams/infrastructure/dao/IStream.dao';
 
 const ACTIVE_STATUSES = new Set(['ready', 'live']);
 

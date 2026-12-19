@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { ChatBlock } from '@/modules/chat/domain/entities/ChatBlock';
-import { ChatBlockDaoTest } from '@/modules/chat/infrastructure/dao/ChatBlock.dao.test';
 import { CachedChatBlockRepository } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { KeyValueClientTest } from '../../infrastructure/key-value/KeyValueClientTest';
+import { ChatBlockDaoTest } from '../dao/ChatBlock.dao.test';
 
 // The database double compares with the real time.
 const START = Date.now();

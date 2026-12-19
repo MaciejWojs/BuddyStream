@@ -1,4 +1,8 @@
-import { type ChatBlockInsert, type ChatBlockSelect, IChatBlockDao } from './IChatBlock.dao';
+import {
+  type ChatBlockInsert,
+  type ChatBlockSelect,
+  IChatBlockDao
+} from '@/modules/chat/infrastructure/dao/IChatBlock.dao';
 
 export class ChatBlockDaoTest implements IChatBlockDao {
   private readonly blocks = new Map<string, ChatBlockSelect>();

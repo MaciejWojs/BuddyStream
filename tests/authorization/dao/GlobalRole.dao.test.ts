@@ -1,6 +1,10 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type GlobalRoleInsert, type GlobalRoleSelect, type IGlobalRoleDao } from './IGlobalRole.dao';
+import {
+  type GlobalRoleInsert,
+  type GlobalRoleSelect,
+  type IGlobalRoleDao
+} from '@/modules/authorization/infrastructure/dao/IGlobalRole.dao';
 
 export class GlobalRoleDaoTest implements IGlobalRoleDao {
   private readonly byCode = new Map<string, GlobalRoleSelect>();

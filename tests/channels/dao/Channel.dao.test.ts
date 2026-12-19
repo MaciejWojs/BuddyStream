@@ -1,6 +1,10 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type ChannelInsert, type ChannelSelect, IChannelDao } from './IChannel.dao';
+import {
+  type ChannelInsert,
+  type ChannelSelect,
+  IChannelDao
+} from '@/modules/channels/infrastructure/dao/IChannel.dao';
 
 export class ChannelDaoTest implements IChannelDao {
   private readonly byArn = new Map<string, ChannelSelect>();

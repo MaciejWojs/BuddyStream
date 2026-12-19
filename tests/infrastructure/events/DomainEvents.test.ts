@@ -1,7 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
 import { DomainEvents, domainEventsChannel } from '@/infrastructure/events/DomainEvents';
-import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
@@ -12,6 +11,8 @@ import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { type DomainEvent, type DomainEventName, domainEvents } from '@/shared/domain/events/domainEvents';
+
+import { KeyValueClientTest } from '../key-value/KeyValueClientTest';
 
 const type = 'auth.session.ended';
 const event = { sessionId: new RefreshTokenId() };

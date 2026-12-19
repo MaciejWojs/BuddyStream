@@ -1,6 +1,6 @@
 import { randomUUIDv7 } from 'bun';
 
-import { IUserDao, type UserInsert, type UserSelect } from './IUser.dao';
+import { IUserDao, type UserInsert, type UserSelect } from '@/modules/users/infrastructure/dao/IUser.dao';
 
 export class UserDaoTest implements IUserDao {
   private readonly byId = new Map<string, UserSelect>();

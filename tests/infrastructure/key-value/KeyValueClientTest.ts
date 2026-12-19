@@ -1,4 +1,4 @@
-import { type IKeyValueClient, type KeyValueMessageHandler } from './IKeyValueClient';
+import { type IKeyValueClient, type KeyValueMessageHandler } from '@/infrastructure/key-value/IKeyValueClient';
 
 type Entry = {
   expiresAt: number | null;

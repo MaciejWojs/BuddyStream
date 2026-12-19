@@ -1,6 +1,10 @@
 import { randomUUIDv7 } from 'bun';
 
-import { IRefreshTokenDao, type RefreshTokenInsert, type RefreshTokenSelect } from './IRefreshToken.dao';
+import {
+  IRefreshTokenDao,
+  type RefreshTokenInsert,
+  type RefreshTokenSelect
+} from '@/modules/auth/infrastructure/dao/IRefreshToken.dao';
 
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 

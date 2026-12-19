@@ -1,8 +1,9 @@
 import { DomainEvents } from '@/infrastructure/events/DomainEvents';
-import { DbDaoFactoryTest } from '@/infrastructure/factories/DbDaoFactoryTest';
 import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
-import { MediaStorageTest } from '@/shared/media/MediaStorageTest';
+
+import { DbDaoFactoryTest } from './infrastructure/factories/DbDaoFactoryTest';
+import { MediaStorageTest } from './shared/media/MediaStorageTest';
 
 export function createAppTest() {
   const media = new MediaStorageTest();

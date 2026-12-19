@@ -1,6 +1,10 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type IStreamerRoleDao, type StreamerRoleInsert, type StreamerRoleSelect } from './IStreamerRole.dao';
+import {
+  type IStreamerRoleDao,
+  type StreamerRoleInsert,
+  type StreamerRoleSelect
+} from '@/modules/authorization/infrastructure/dao/IStreamerRole.dao';
 
 export class StreamerRoleDaoTest implements IStreamerRoleDao {
   private readonly byCode = new Map<string, StreamerRoleSelect>();

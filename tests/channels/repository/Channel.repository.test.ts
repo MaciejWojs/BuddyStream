@@ -3,9 +3,10 @@ import { describe, expect, it } from 'bun:test';
 import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { IvsBinding } from '@/modules/channels/domain/value-objects/IvsBinding';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
 import { ChannelRepository } from '@/modules/channels/infrastructure/repository/Channel.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChannelDaoTest } from '../dao/Channel.dao.test';
 
 function repository() {
   return new ChannelRepository(new ChannelDaoTest());

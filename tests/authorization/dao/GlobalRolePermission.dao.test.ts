@@ -1,4 +1,4 @@
-import { IGlobalRolePermissionDao } from './IGlobalRolePermission.dao';
+import { IGlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/IGlobalRolePermission.dao';
 
 export class GlobalRolePermissionDaoTest implements IGlobalRolePermissionDao {
   private readonly pairs = new Set<string>();

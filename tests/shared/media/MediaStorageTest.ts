@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { type IMediaStorage, type MediaFile } from './IMediaStorage';
+import { type IMediaStorage, type MediaFile } from '@/shared/media/IMediaStorage';
 
 export class MediaStorageTest implements IMediaStorage {
   private readonly opened = new Set<string>();

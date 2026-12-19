@@ -1,6 +1,6 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type FollowInsert, type FollowSelect, IFollowDao } from './IFollow.dao';
+import { type FollowInsert, type FollowSelect, IFollowDao } from '@/modules/follows/infrastructure/dao/IFollow.dao';
 
 export class FollowDaoTest implements IFollowDao {
   private readonly byId = new Map<string, FollowSelect>();

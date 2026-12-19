@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
-import { KeyValueClientTest } from '@/infrastructure/key-value/KeyValueClientTest';
 import { KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { type ChatAction, chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
+
+import { KeyValueClientTest } from '../../infrastructure/key-value/KeyValueClientTest';
 
 const limit = APP_CONFIG.domain.limits.chat.per_second.send;
 

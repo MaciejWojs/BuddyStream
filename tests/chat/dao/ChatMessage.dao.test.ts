@@ -7,7 +7,7 @@ import {
   type ChatMessageSelect,
   type ChatMessageWrite,
   IChatMessageDao
-} from './IChatMessage.dao';
+} from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 
 export class ChatMessageDaoTest implements IChatMessageDao {
   readonly edits: ChatMessageEditInsert[] = [];

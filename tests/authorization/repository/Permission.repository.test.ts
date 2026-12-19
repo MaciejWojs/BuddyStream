@@ -4,8 +4,9 @@ import { Permission } from '@/modules/authorization/domain/entities/Permission';
 import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
 import { PermissionDescription } from '@/modules/authorization/domain/value-objects/permissions/PermissionDescription';
 import { PermissionId } from '@/modules/authorization/domain/value-objects/permissions/PermissionId';
-import { PermissionDaoTest } from '@/modules/authorization/infrastructure/dao/Permission.dao.test';
 import { PermissionRepository } from '@/modules/authorization/infrastructure/repository/Permission.repository';
+
+import { PermissionDaoTest } from '../dao/Permission.dao.test';
 
 function repository() {
   return new PermissionRepository(new PermissionDaoTest());

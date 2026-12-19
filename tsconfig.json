@@ -21,6 +21,5 @@
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "drizzle.config.ts", "tests/**/*.ts", "tests/**/*.tsx"],
-  "exclude": ["tests/*", "**/*.test.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "drizzle.config.ts", "tests/**/*.ts", "tests/**/*.tsx"]
 }

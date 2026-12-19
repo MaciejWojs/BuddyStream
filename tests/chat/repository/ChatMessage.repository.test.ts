@@ -6,10 +6,11 @@ import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessage
 import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
 import { ChatMessageEventId } from '@/modules/chat/domain/value-objects/ChatMessageEventId';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatMessageDaoTest } from '../dao/ChatMessage.dao.test';
 
 function repository() {
   return new ChatMessageRepository(new ChatMessageDaoTest());

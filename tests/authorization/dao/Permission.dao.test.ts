@@ -1,6 +1,10 @@
 import { randomUUIDv7 } from 'bun';
 
-import { type IPermissionDao, type PermissionInsert, type PermissionSelect } from './IPermission.dao';
+import {
+  type IPermissionDao,
+  type PermissionInsert,
+  type PermissionSelect
+} from '@/modules/authorization/infrastructure/dao/IPermission.dao';
 
 export class PermissionDaoTest implements IPermissionDao {
   private readonly byCode = new Map<string, PermissionSelect>();

@@ -1,19 +1,19 @@
-import { RefreshTokenDaoTest } from '@/modules/auth/infrastructure/dao/RefreshToken.dao.test';
-import { GlobalRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao.test';
-import { GlobalRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao.test';
-import { GlobalUserRoleDaoTest } from '@/modules/authorization/infrastructure/dao/GlobalUserRole.dao.test';
-import { PermissionDaoTest } from '@/modules/authorization/infrastructure/dao/Permission.dao.test';
-import { StreamerRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRole.dao.test';
-import { StreamerRolePermissionDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerRolePermission.dao.test';
-import { StreamerUserRoleDaoTest } from '@/modules/authorization/infrastructure/dao/StreamerUserRole.dao.test';
-import { ChannelDaoTest } from '@/modules/channels/infrastructure/dao/Channel.dao.test';
-import { ChatBlockDaoTest } from '@/modules/chat/infrastructure/dao/ChatBlock.dao.test';
-import { ChatMessageDaoTest } from '@/modules/chat/infrastructure/dao/ChatMessage.dao.test';
-import { FollowDaoTest } from '@/modules/follows/infrastructure/dao/Follow.dao.test';
-import { StreamDaoTest } from '@/modules/streams/infrastructure/dao/Stream.dao.test';
-import { UserDaoTest } from '@/modules/users/infrastructure/dao/User.dao.test';
+import { type IDbDaoFactory } from '@/infrastructure/factories/IDbDaoFactory';
 
-import { type IDbDaoFactory } from './IDbDaoFactory';
+import { RefreshTokenDaoTest } from '../../auth/dao/RefreshToken.dao.test';
+import { GlobalRoleDaoTest } from '../../authorization/dao/GlobalRole.dao.test';
+import { GlobalRolePermissionDaoTest } from '../../authorization/dao/GlobalRolePermission.dao.test';
+import { GlobalUserRoleDaoTest } from '../../authorization/dao/GlobalUserRole.dao.test';
+import { PermissionDaoTest } from '../../authorization/dao/Permission.dao.test';
+import { StreamerRoleDaoTest } from '../../authorization/dao/StreamerRole.dao.test';
+import { StreamerRolePermissionDaoTest } from '../../authorization/dao/StreamerRolePermission.dao.test';
+import { StreamerUserRoleDaoTest } from '../../authorization/dao/StreamerUserRole.dao.test';
+import { ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
+import { ChatBlockDaoTest } from '../../chat/dao/ChatBlock.dao.test';
+import { ChatMessageDaoTest } from '../../chat/dao/ChatMessage.dao.test';
+import { FollowDaoTest } from '../../follows/dao/Follow.dao.test';
+import { StreamDaoTest } from '../../streams/dao/Stream.dao.test';
+import { UserDaoTest } from '../../users/dao/User.dao.test';
 
 export class DbDaoFactoryTest implements IDbDaoFactory {
   private channels: ChannelDaoTest | undefined;

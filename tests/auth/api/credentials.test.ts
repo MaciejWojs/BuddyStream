@@ -25,9 +25,9 @@ describe('credentials in a request', () => {
   });
 
   it('signs in with the same padded values that were registered', async () => {
-    const { repositories } = appTest();
+    const { events, repositories } = appTest();
     await new AuthorizationSeed(repositories).execute();
-    const app = createHttpApp(repositories);
+    const app = createHttpApp(repositories, events);
     const post = (path: string, body: object) =>
       app.request(`/api/v1/auth/${path}`, {
         body: JSON.stringify(body),

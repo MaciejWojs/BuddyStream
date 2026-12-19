@@ -1,4 +1,4 @@
-import { IStreamerRolePermissionDao } from './IStreamerRolePermission.dao';
+import { IStreamerRolePermissionDao } from '@/modules/authorization/infrastructure/dao/IStreamerRolePermission.dao';
 
 export class StreamerRolePermissionDaoTest implements IStreamerRolePermissionDao {
   private readonly pairs = new Set<string>();

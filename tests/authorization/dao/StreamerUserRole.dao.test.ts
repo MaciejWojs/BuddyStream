@@ -1,4 +1,4 @@
-import { IStreamerUserRoleDao } from './IStreamerUserRole.dao';
+import { IStreamerUserRoleDao } from '@/modules/authorization/infrastructure/dao/IStreamerUserRole.dao';
 
 export class StreamerUserRoleDaoTest implements IStreamerUserRoleDao {
   private readonly triples = new Set<string>();
