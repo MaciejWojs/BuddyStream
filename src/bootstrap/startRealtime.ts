@@ -4,7 +4,7 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { InstanceDirectory } from '@/infrastructure/instances/InstanceDirectory';
-import { createKeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
+import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { bindSessionEnd, bindSocketServer } from '@/infrastructure/ws/currentSocketServer';
 import { RoomBroadcast } from '@/infrastructure/ws/RoomBroadcast';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
@@ -29,7 +29,7 @@ const socketEvents = {
   outgoing: { ...chatOutgoingEvents }
 };
 
-export async function startRealtime(repositories: IRepositoryFactory) {
+export async function startRealtime(repositories: IRepositoryFactory, store?: IKeyValueStore) {
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories);
@@ -46,8 +46,6 @@ export async function startRealtime(repositories: IRepositoryFactory) {
     }
   );
   bindSocketServer(socketServer);
-  const valkeyUrl = env.get('VALKEY_URL');
-  const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),

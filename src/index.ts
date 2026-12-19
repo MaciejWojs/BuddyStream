@@ -5,12 +5,16 @@ import type { WebSocketData } from '@socket.io/bun-engine';
 import { createHttpApp } from './bootstrap/createHttpApp';
 import { startRealtime } from './bootstrap/startRealtime';
 import { initalizeConfig } from './config';
+import { EnvProvider } from './config/runtime/EnvProvider';
 import { productionRepositories } from './infrastructure/factories/productionRepositories';
+import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
 
 async function main() {
   initalizeConfig();
-  const repositories = productionRepositories();
-  const realtime = await startRealtime(repositories);
+  const valkeyUrl = EnvProvider.getInstance().get('VALKEY_URL');
+  const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
+  const repositories = productionRepositories(store);
+  const realtime = await startRealtime(repositories, store);
   const app = createHttpApp(repositories);
 
   Bun.serve({
