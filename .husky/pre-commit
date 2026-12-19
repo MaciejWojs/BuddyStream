@@ -1,4 +1,5 @@
-lint-staged
+bun typecheck
+bun lint --staged --fix --fix-suggestions
 bun fmt --staged
 
 if ! bun audit; then

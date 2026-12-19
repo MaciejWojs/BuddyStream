@@ -34,13 +34,6 @@
     "@types/bun": "^1.4.5",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.7.0"
-  },
-  "lint-staged": {
-    "*.{js,ts}": [
-      "bun check",
-      "bun lint:fix"
-    ]
+    "husky": "^9.1.7"
   }
 }
