@@ -35,6 +35,7 @@ Put these in `.env`. The file is gitignored. `bun run dev` loads it.
 | `S3_REGION`            | yes      | Bucket region                                                                |
 | `S3_ENDPOINT`          | no       | Custom S3 endpoint                                                           |
 | `S3_SESSION_TOKEN`     | no       | Temporary credentials                                                        |
+| `SEED_ENABLED`         | no       | `true` lets `db-seed` write to the database. Defaults to `false`             |
 | `VALKEY_URL`           | no       | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
 | `PORT`                 | no       | Listen port. Defaults to `3000`                                              |
 
@@ -43,10 +44,11 @@ Put these in `.env`. The file is gitignored. `bun run dev` loads it.
 ```sh
 bun install
 bun run db-apply
+bun run db-seed
 bun run dev
 ```
 
-Postgres must already be reachable at `DATABASE_URL`.
+Postgres must already be reachable at `DATABASE_URL`. `db-seed` needs `SEED_ENABLED=true`. Without its roles nobody can register.
 
 - API reference: http://localhost:3000/api/v1/docs/scalar
 - OpenAPI document: http://localhost:3000/api/v1/docs
