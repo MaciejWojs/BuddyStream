@@ -109,6 +109,7 @@ describe('DomainEvents between instances', () => {
     'chat.message.edited': { message },
     'chat.message.restored': { message },
     'chat.message.sent': { message },
+    'stream.ended': { endedAt: at, streamId: new StreamId() },
     'stream.started': {
       followerIds: [new UserId(), new UserId()],
       owner: { avatarKey: null, avatarPlaceholder: null, id: new UserId(), username: new Username('ada') },

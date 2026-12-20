@@ -25,7 +25,7 @@ export const createStreamBodySchema = z.compile(
   })
 );
 
-export const changeStreamThumbnailParamsSchema = z.compile(
+export const getStreamParamsSchema = z.compile(
   z.object({
     streamId: uuidSchema.openapi({
       param: {
@@ -36,6 +36,8 @@ export const changeStreamThumbnailParamsSchema = z.compile(
     })
   })
 );
+
+export const changeStreamThumbnailParamsSchema = getStreamParamsSchema;
 
 export const changeStreamThumbnailBodySchema = z.compile(
   z.object({

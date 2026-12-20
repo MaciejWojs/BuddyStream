@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 
+import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 import { SyncLiveStreams } from '@/modules/streams/application/usecases/SyncLiveStreams';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -67,7 +68,9 @@ describe('SyncLiveStreams', () => {
   });
 
   it('ends a stream 30 s after the last signal, at the time it was lost', async () => {
-    const { signal, stored, syncLiveStreams } = await broadcast();
+    const { events, signal, stored, stream, syncLiveStreams } = await broadcast();
+    const told: unknown[] = [];
+    broadcastStreams(events, { send() {} }, { emitToRoom: (...args) => told.push(args) });
     signal(true);
     await syncLiveStreams.execute();
 
@@ -81,6 +84,9 @@ describe('SyncLiveStreams', () => {
     setSystemTime(after(90));
     await syncLiveStreams.execute();
     expect(await stored()).toEqual({ endedAt: after(60), status: 'ended' });
+    expect(told).toEqual([
+      [`stream:${stream.id.value}`, 'stream.ended', { endedAt: after(60).toISOString(), streamId: stream.id.value }]
+    ]);
   });
 
   it('counts again after the signal has come back', async () => {

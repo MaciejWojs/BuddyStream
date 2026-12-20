@@ -4,6 +4,7 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { AnnounceStream } from './usecases/AnnounceStream';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
+import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
 import { SyncLiveStreams } from './usecases/SyncLiveStreams';
@@ -26,6 +27,14 @@ export class StreamUseCases {
     return new CreateStream(this.repositories.streamRepository(), this.repositories.channelRepository());
   }
 
+  getStream() {
+    return new GetStream(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.repositories.userRepository()
+    );
+  }
+
   markStreamLive() {
     return new MarkStreamLive(
       this.repositories.streamRepository(),
@@ -45,7 +54,7 @@ export class StreamUseCases {
           this.repositories.streamRepository(),
           this.repositories.channelRepository(),
           this.markStreamLive(),
-          new MarkStreamEnded(this.repositories.streamRepository()),
+          new MarkStreamEnded(this.repositories.streamRepository(), this.events),
           broadcasting.video
         )
       : undefined;
