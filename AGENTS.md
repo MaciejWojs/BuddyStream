@@ -15,7 +15,7 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 
 ## Architecture
 
-One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/index.ts` builds the key-value store, repositories, domain events, the realtime server and the HTTP app. `src/modules/<module>` is split into layers. Modules today: `auth`, `authorization`, `channels`, `chat`, `follows`, `streams`, `users`.
+One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/index.ts` builds the key-value store, repositories, domain events, the realtime server and the HTTP app. `src/modules/<module>` is split into layers. Modules today: `auth`, `authorization`, `channels`, `chat`, `events`, `follows`, `streams`, `system`, `users`.
 
 | Layer            | Holds                                                                                     | May use                                                                                                       |
 | ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

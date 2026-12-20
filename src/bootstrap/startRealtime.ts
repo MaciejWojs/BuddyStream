@@ -5,6 +5,7 @@ import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
+import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
 import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
@@ -14,6 +15,7 @@ import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
+import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 
 const socketEvents = {
   ack: { ...authAckEvents, ...chatAckEvents },
@@ -21,7 +23,7 @@ const socketEvents = {
   outgoing: { ...chatOutgoingEvents }
 };
 
-export async function startRealtime(repositories: IRepositoryFactory, events: DomainEvents, store?: IKeyValueStore) {
+export function startRealtime(repositories: IRepositoryFactory, events: DomainEvents, store?: IKeyValueStore) {
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories, events);
@@ -38,6 +40,7 @@ export async function startRealtime(repositories: IRepositoryFactory, events: Do
     }
   );
   broadcastChat(events, socketServer);
+  broadcastStreams(events, userEvents);
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),
@@ -60,20 +63,20 @@ export async function startRealtime(repositories: IRepositoryFactory, events: Do
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     socketServer.disconnectSession(sessionId.value);
   });
-  const stop = () => {
-    socketServer.close();
-  };
-  process.once('SIGTERM', stop);
-  process.once('SIGINT', stop);
-  if (store) {
-    await events.join(store, crypto.randomUUID());
-  }
+  const joined = store ? events.join(store, crypto.randomUUID()) : Promise.resolve();
 
   return {
     handleRequest(request: Request, server: Bun.Server<WebSocketData>) {
       return socketServer.engine.handleRequest(request, server);
     },
     idleTimeout: sockets.idleTimeout,
+    /** Settles once the instance hears the others. It waits for Valkey for as long as it takes. */
+    joined,
+    /** Closes the chat and SSE connections. The clients reconnect to another instance. */
+    stop() {
+      socketServer.close();
+      userEvents.close();
+    },
     websocket: sockets.websocket
   };
 }

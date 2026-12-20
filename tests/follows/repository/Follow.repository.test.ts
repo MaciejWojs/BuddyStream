@@ -39,6 +39,17 @@ describe('FollowRepository', () => {
     expect(byId?.createdAt.toISOString()).toBe('2026-01-01T00:00:00.000Z');
   });
 
+  it('lists who follows a user', async () => {
+    const follows = repository();
+    const ada = new UserId();
+    const [bob, eve] = [new UserId(), new UserId()];
+    await follows.save(follow(bob, ada));
+    await follows.save(follow(eve, ada));
+    await follows.save(follow(ada, bob));
+
+    expect((await follows.findFollowerIds(ada)).map((id) => id.value)).toEqual([bob.value, eve.value]);
+  });
+
   it('treats the reversed pair as a different follow', async () => {
     const follows = repository();
     const followerId = new UserId();

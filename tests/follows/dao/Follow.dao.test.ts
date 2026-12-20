@@ -32,6 +32,10 @@ export class FollowDaoTest implements IFollowDao {
     return this.copy(this.byId.get(id));
   }
 
+  async findFollowerIds(followeeId: string) {
+    return this.rows.filter((row) => row.followee_id === followeeId).map((row) => row.follower_id);
+  }
+
   private materialize(data: FollowInsert): FollowSelect {
     return {
       id: data.id ?? randomUUIDv7(),
