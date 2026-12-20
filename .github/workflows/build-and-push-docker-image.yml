@@ -148,7 +148,9 @@ jobs:
         run: |
           export TAG="${VERSION##*:}"
           yq eval-all -i '(. | select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "backend") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/backend.yaml
-          yq eval-all -i '(. | select(.kind == "Job") | .spec.template.spec.containers[] | select(.name == "atlas") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/jobs/migrate.yaml
+          for job in cluster/apps/backend/jobs/*.yaml; do
+            yq eval-all -i '(. | select(.kind == "Job") | .spec.template.spec.containers[] | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' "$job"
+          done
 
       - name: Commit and push changes
         env:
