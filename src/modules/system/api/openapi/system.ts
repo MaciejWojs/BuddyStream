@@ -2,13 +2,15 @@ import { createRoute, z } from '@hono/zod-openapi';
 
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 
-const phaseSchema = z.enum(['ready', 'starting', 'stopping']);
+import { SystemState } from '../../application/SystemState';
+
+const stateSchema = z.enum(SystemState);
 
 const readinessContent = {
   'application/json': {
     schema: z.object({
       checks: z.record(z.string(), z.boolean()).openapi({ example: { database: true } }),
-      phase: phaseSchema,
+      state: stateSchema,
       ready: z.boolean()
     })
   }
@@ -25,7 +27,7 @@ export const livenessRoute = createRoute({
       description: 'The process is alive',
       content: {
         'application/json': {
-          schema: z.object({ phase: phaseSchema })
+          schema: z.object({ state: stateSchema })
         }
       }
     },

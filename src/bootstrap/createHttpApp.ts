@@ -15,7 +15,7 @@ import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createSystemRouter } from '@/modules/system/api/system.routes';
-import { SystemState } from '@/modules/system/application/SystemState';
+import { SystemHealth } from '@/modules/system/application/SystemHealth';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
@@ -23,7 +23,7 @@ import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { ENV } from '@/shared/types/HonoENV';
 
-export function createHttpApp(repositories: IRepositoryFactory, events: IDomainEvents, system = new SystemState()) {
+export function createHttpApp(repositories: IRepositoryFactory, events: IDomainEvents, system = new SystemHealth()) {
   const useCases = new UseCaseFactory(repositories, events);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
   const app = new OpenAPIHono<ENV>({ defaultHook }).basePath(basePath);

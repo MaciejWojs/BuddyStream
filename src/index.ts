@@ -11,7 +11,7 @@ import { db } from './infrastructure/db/client';
 import { DomainEvents } from './infrastructure/events/DomainEvents';
 import { productionRepositories } from './infrastructure/factories/productionRepositories';
 import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
-import { SystemState } from './modules/system/application/SystemState';
+import { SystemHealth } from './modules/system/application/SystemHealth';
 
 // Below the 30 s after which Kubernetes kills the container.
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -22,7 +22,7 @@ async function main() {
   const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
   const repositories = productionRepositories(store);
   const events = new DomainEvents();
-  const system = new SystemState({ database: () => db.execute(sql`select 1`) });
+  const system = new SystemHealth({ database: () => db.execute(sql`select 1`) });
   const realtime = startRealtime(repositories, events, store);
   const app = createHttpApp(repositories, events, system);
 
