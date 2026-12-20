@@ -15,6 +15,7 @@
     "lint:fix": "bun lint --fix --fix-suggestions"
   },
   "dependencies": {
+    "@aws-sdk/client-ivs": "^3.1194.0",
     "@hono/zod-openapi": "^1.6.4",
     "@scalar/hono-api-reference": "^0.12.34",
     "@socket.io/bun-engine": "^0.1.2",

@@ -17,6 +17,7 @@ import { FollowRepository } from '@/modules/follows/infrastructure/repository/Fo
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
+import { type Broadcasting } from '@/shared/video/Broadcasting';
 
 import { type IDbDaoFactory } from './IDbDaoFactory';
 import { type IRepositoryFactory } from './IRepositoryFactory';
@@ -25,8 +26,13 @@ export class RepositoryFactory implements IRepositoryFactory {
   constructor(
     private readonly dao: IDbDaoFactory,
     private readonly media: IMediaStorage,
-    private readonly cache?: ChatBlockCache
+    private readonly cache?: ChatBlockCache,
+    private readonly live?: Broadcasting
   ) {}
+
+  broadcasting() {
+    return this.live;
+  }
 
   channelRepository() {
     return new ChannelRepository(this.dao.channelDao());

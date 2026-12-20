@@ -10,7 +10,7 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 - S3 holds images. The database keeps only their keys and small placeholders.
 - A user has at most one channel, and a channel at most one active stream (`ready` or `live`). Chat messages and the live room are open only while the stream is `live`. Chat blocks belong to the channel and can be listed, placed and lifted over HTTP when no stream is live; those changes are published only when a live stream exists.
 - Access and refresh tokens travel as HttpOnly cookies (`accessToken`, `refreshToken`). Socket.IO also accepts `auth:extend`.
-- The IVS integration does not exist yet. `MarkStreamLive` is for its confirmed signal, not for a client route.
+- Creating a channel also creates its IVS channel, when IVS is configured. The stream key is stored encrypted and only the channel owner can read it. `MarkStreamLive` is for a confirmed signal from IVS, not for a client route.
 - `AuthorizationSeed` is not run at process start, but by `bun run db-seed` with `SEED_ENABLED=true`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database.
 
 ## Architecture

@@ -16,3 +16,14 @@ export const channelPayloadSchema = z.compile(
 );
 
 export type ChannelPayload = z.infer<typeof channelPayloadSchema>;
+
+export const channelIngestPayloadSchema = z.compile(
+  z.object({
+    server: z.string().openapi({
+      description: 'RTMPS address for OBS'
+    }),
+    streamKey: z.string().openapi({
+      description: 'Secret key. Whoever has it can broadcast on the channel'
+    })
+  })
+);
