@@ -1,9 +1,12 @@
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { streams } from '@/infrastructure/db/schema/streaming/core/streams';
 
 import { IStreamDao, StreamInsert, StreamSelect } from './IStream.dao';
+
+// Spelled like the index, so that PostgreSQL uses it.
+const isActive = sql`${streams.status} in ('ready', 'live')`;
 
 export class StreamDao implements IStreamDao {
   constructor(private readonly db: DatabaseClient) {
@@ -29,11 +32,15 @@ export class StreamDao implements IStreamDao {
     return streamPersistence;
   }
 
+  async findActive() {
+    return this.db.select().from(streams).where(isActive);
+  }
+
   async findActiveByChannelId(channelId: string) {
     const [stream] = await this.db
       .select()
       .from(streams)
-      .where(and(eq(streams.channel_id, channelId), or(eq(streams.status, 'ready'), eq(streams.status, 'live'))));
+      .where(and(eq(streams.channel_id, channelId), isActive));
     return stream ?? null;
   }
 

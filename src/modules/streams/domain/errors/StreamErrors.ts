@@ -57,6 +57,10 @@ const streamErrorCatalog = {
     kind: 'validation',
     message: 'Invalid stream status'
   },
+  'stream.status.not_live': {
+    kind: 'invariant',
+    message: 'Stream must be live before it ends'
+  },
   'stream.status.not_ready': {
     kind: 'invariant',
     message: 'Stream must be ready before it goes live'

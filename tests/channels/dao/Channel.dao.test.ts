@@ -23,6 +23,10 @@ export class ChannelDaoTest implements IChannelDao {
     return this.copy(this.byId.get(id));
   }
 
+  async findByIds(ids: string[]) {
+    return this.rows.filter((row) => ids.includes(row.id)).map((row) => ({ ...row }));
+  }
+
   async findByOwnerId(ownerId: string) {
     return this.copy(this.byOwner.get(ownerId));
   }

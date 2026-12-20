@@ -58,8 +58,10 @@ export function createAppTest() {
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),
     streams: repositories.streamRepository(),
+    syncLiveStreams: useCases.streams.syncLiveStreams()!,
     tokens: repositories.refreshTokenRepository(),
     unblockChatUser: useCases.chat.unblockChatUser(),
+    useCases,
     users: repositories.userRepository(),
     video
   };

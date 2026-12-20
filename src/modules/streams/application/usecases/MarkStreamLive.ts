@@ -10,7 +10,7 @@ export class MarkStreamLive {
     private readonly announceStream: AnnounceStream
   ) {}
 
-  // TODO: call only after the signal is confirmed (EventBridge Stream Start or GetStream).
+  /** Call only after IVS has confirmed the signal. */
   async execute(streamId: StreamId, startedAt: Date, ivsStreamId: IvsStreamId): Promise<Stream> {
     const live = await this.streamRepository.change(streamId, (stream) => stream.markLive(startedAt, ivsStreamId));
     try {

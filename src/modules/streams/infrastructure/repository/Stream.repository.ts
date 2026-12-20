@@ -22,6 +22,11 @@ export class StreamRepository implements IStreamRepository {
     return StreamMapper.toDomain(row);
   }
 
+  async findActive() {
+    const rows = await this.streamDao.findActive();
+    return rows.map((row) => StreamMapper.toDomain(row));
+  }
+
   async findActiveByChannelId(channelId: ChannelId) {
     const streamPersistence = await this.streamDao.findActiveByChannelId(channelId.value);
     if (!streamPersistence) {

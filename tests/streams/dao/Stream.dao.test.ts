@@ -40,6 +40,10 @@ export class StreamDaoTest implements IStreamDao {
     return { ...row };
   }
 
+  async findActive() {
+    return this.rows.filter((row) => ACTIVE_STATUSES.has(row.status)).map((row) => ({ ...row }));
+  }
+
   async findActiveByChannelId(channelId: string) {
     const id = this.activeByChannel.get(channelId);
     return this.copy(id ? this.byId.get(id) : undefined);

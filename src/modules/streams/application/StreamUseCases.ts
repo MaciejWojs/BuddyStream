@@ -4,7 +4,9 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { AnnounceStream } from './usecases/AnnounceStream';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
+import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
+import { SyncLiveStreams } from './usecases/SyncLiveStreams';
 
 export class StreamUseCases {
   constructor(
@@ -34,5 +36,18 @@ export class StreamUseCases {
         this.events
       )
     );
+  }
+
+  syncLiveStreams() {
+    const broadcasting = this.repositories.broadcasting();
+    return broadcasting
+      ? new SyncLiveStreams(
+          this.repositories.streamRepository(),
+          this.repositories.channelRepository(),
+          this.markStreamLive(),
+          new MarkStreamEnded(this.repositories.streamRepository()),
+          broadcasting.video
+        )
+      : undefined;
   }
 }
