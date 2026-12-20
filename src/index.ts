@@ -4,6 +4,7 @@ import type { WebSocketData } from '@socket.io/bun-engine';
 import { sql } from 'drizzle-orm';
 
 import { createHttpApp } from './bootstrap/createHttpApp';
+import { seedDatabase } from './bootstrap/seedDatabase';
 import { startRealtime } from './bootstrap/startRealtime';
 import { initalizeConfig } from './config';
 import { EnvProvider } from './config/runtime/EnvProvider';
@@ -60,7 +61,10 @@ async function main() {
   system.markReady();
 }
 
-void main().catch((error: unknown) => {
+// `app seed` is the job that runs after the migrations.
+const run = process.argv[2] === 'seed' ? seedDatabase : main;
+
+void run().catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });
