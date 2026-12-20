@@ -63,8 +63,6 @@ jobs:
           labels: |
             runnumber=${{ github.run_id }}
 
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
       - name: Set image URL
         id: set_var
         run: |
