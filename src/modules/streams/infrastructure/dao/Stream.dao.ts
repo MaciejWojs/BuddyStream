@@ -10,6 +10,17 @@ export class StreamDao implements IStreamDao {
     this.db = db;
   }
 
+  async change(id: string, decide: (stream: StreamSelect) => StreamSelect) {
+    return this.db.transaction(async (tx) => {
+      const [current] = await tx.select().from(streams).where(eq(streams.id, id)).for('update');
+      if (!current) {
+        return null;
+      }
+      const [changed] = await tx.update(streams).set(decide(current)).where(eq(streams.id, id)).returning();
+      return changed ?? null;
+    });
+  }
+
   async create(stream: StreamInsert) {
     const [streamPersistence] = await this.db.insert(streams).values(stream).returning();
     if (!streamPersistence) {

@@ -48,8 +48,9 @@ export class ChangeStreamThumbnail {
       throw new StreamError('stream.thumbnail.invalid');
     }
     await storeImage(decoded, this.mediaStorage, key);
-    const updated = stream.changeThumbnail(new ThumbnailKey(key), placeholder);
-    await this.streamRepository.save(updated);
-    return updated;
+    // The stream may have gone live during the upload.
+    return this.streamRepository.change(streamId, (current) =>
+      current.changeThumbnail(new ThumbnailKey(key), placeholder)
+    );
   }
 }

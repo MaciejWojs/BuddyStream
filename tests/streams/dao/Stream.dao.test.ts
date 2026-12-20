@@ -19,6 +19,11 @@ export class StreamDaoTest implements IStreamDao {
     return activeId !== undefined && activeId !== row.id;
   }
 
+  async change(id: string, decide: (stream: StreamSelect) => StreamSelect) {
+    const current = this.byId.get(id);
+    return current ? this.update(decide({ ...current })) : null;
+  }
+
   private copy(row: StreamSelect | undefined) {
     return row ? { ...row } : null;
   }
