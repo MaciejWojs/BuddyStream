@@ -1,0 +1,3 @@
+# Husky takes the place of the global hooks, so run the personal one from here.
+hook="$HOME/.git-hooks/prepare-commit-msg"
+if [ -x "$hook" ]; then "$hook" "$@"; fi
