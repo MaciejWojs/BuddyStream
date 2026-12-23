@@ -6,9 +6,9 @@ import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
-import { streamRoom } from '@/modules/chat/api/chat.wire';
 import { type ChatAdmission } from '@/modules/chat/api/chatAdmission';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
+import { streamRoom } from '@/modules/streams/api/streamRoom';
 
 const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
 const streamId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2910';

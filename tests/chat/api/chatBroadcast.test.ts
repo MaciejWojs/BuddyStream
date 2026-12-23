@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
 import { chatOutgoingEvents } from '@/modules/chat/api/chat.events';
-import { streamRoom } from '@/modules/chat/api/chat.wire';
 import { broadcastChat, type ChatRooms } from '@/modules/chat/api/chatBroadcast';
 import { ChatBlockDuration } from '@/modules/chat/domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
+import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 

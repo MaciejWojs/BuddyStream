@@ -1,6 +1,7 @@
 import type { Socket } from 'socket.io';
 
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
+import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -19,7 +20,7 @@ import { ChatBlockDuration } from '../domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '../domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '../domain/value-objects/ChatMessageId';
 import { chatIncomingEvents, chatOutgoingEvents } from './chat.events';
-import { streamRoom, wireDelete, wireEdit, wireMessage } from './chat.wire';
+import { wireDelete, wireEdit, wireMessage } from './chat.wire';
 import { type ChatAction, type ChatAdmission } from './chatAdmission';
 import { chatClientError } from './chatClientError';
 
