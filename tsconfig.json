@@ -1,8 +1,10 @@
 {
   "compilerOptions": {
     "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "lib": ["ESNext"],
-    "types": ["bun", "node"],
+    "types": ["bun", "node", "k6"],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
     "outDir": "dist/",
@@ -21,5 +23,5 @@
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "drizzle.config.ts", "tests/**/*.ts", "tests/**/*.tsx"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "drizzle.config.ts", "tests/**/*.ts", "tests/**/*.tsx", "load/**/*.ts"]
 }

@@ -1,0 +1,91 @@
+# A separate copy of the backend for the load tests, with its own database and Valkey.
+# `kubectl delete namespace load` removes all of it.
+apiVersion: v1
+kind: Namespace
+metadata: { name: load }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: backend, namespace: load }
+data:
+  DATABASE_URL: postgresql://load:load@database:5432/load?sslmode=disable
+  VALKEY_URL: redis://valkey:6379
+  ACCESS_TOKEN_SECRET: only-for-load-tests
+  CLIENT_ORIGIN: http://localhost:3001
+  S3_ACCESS_KEY_ID: unused
+  S3_SECRET_ACCESS_KEY: unused
+  S3_BUCKET: unused
+  S3_REGION: eu-central-1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: database, namespace: load }
+spec:
+  selector: { matchLabels: { app: database } }
+  template:
+    metadata: { labels: { app: database } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18.6-alpine
+          env:
+            - { name: POSTGRES_USER, value: load }
+            - { name: POSTGRES_PASSWORD, value: load }
+          readinessProbe: { exec: { command: [pg_isready, -U, load, -h, 127.0.0.1] }, periodSeconds: 2 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: database, namespace: load }
+spec: { type: NodePort, selector: { app: database }, ports: [{ port: 5432, nodePort: 30432 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: valkey, namespace: load }
+spec:
+  selector: { matchLabels: { app: valkey } }
+  template:
+    metadata: { labels: { app: valkey } }
+    spec:
+      containers:
+        - { name: valkey, image: 'valkey/valkey:8.1-alpine' }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: valkey, namespace: load }
+spec: { type: NodePort, selector: { app: valkey }, ports: [{ port: 6379, nodePort: 30379 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: backend, namespace: load }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: backend } }
+  template:
+    metadata: { labels: { app: backend } }
+    spec:
+      initContainers:
+        - name: migrate
+          image: buddy-stream-backend:load
+          imagePullPolicy: Never
+          envFrom: [{ configMapRef: { name: backend } }]
+          command: [/bin/sh, -ec]
+          args: ['exec atlas migrate apply --dir file://atlas/migrations --url "$DATABASE_URL"']
+      containers:
+        - name: backend
+          image: buddy-stream-backend:load
+          imagePullPolicy: Never
+          envFrom: [{ configMapRef: { name: backend } }]
+          ports: [{ containerPort: 3000 }]
+          # Like in the BuddyStream-IAC repository. Without them the results say nothing about the real one.
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /api/v1/system/health/ready, port: 3000 }
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata: { name: backend, namespace: load }
+spec: { type: NodePort, selector: { app: backend }, ports: [{ port: 3000, nodePort: 30300 }] }
