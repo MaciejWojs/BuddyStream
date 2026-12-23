@@ -43,3 +43,6 @@ jobs:
             echo "Audit failed, review the audit manually"
             exit 1
           fi
+
+      - name: Test
+        run: bun test
