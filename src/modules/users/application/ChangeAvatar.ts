@@ -42,8 +42,8 @@ export class ChangeAvatar {
     }
 
     await storeImage(decoded, this.mediaStorage, key);
-    const updated = user.changeAvatarKey(key).changeAvatarPlaceholder(placeholder);
-    await this.userRepository.save(updated);
-    return updated;
+    return this.userRepository.change(userId, (current) =>
+      current.changeAvatarKey(key).changeAvatarPlaceholder(placeholder)
+    );
   }
 }

@@ -10,6 +10,17 @@ export class UserDao implements IUserDao {
     this.db = db;
   }
 
+  async change(id: string, decide: (user: UserSelect) => UserSelect) {
+    return this.db.transaction(async (tx) => {
+      const [current] = await tx.select().from(users).where(eq(users.id, id)).for('no key update');
+      if (!current) {
+        return null;
+      }
+      const [changed] = await tx.update(users).set(decide(current)).where(eq(users.id, id)).returning();
+      return changed ?? null;
+    });
+  }
+
   async create(data: UserInsert) {
     const [user] = await this.db.insert(users).values(data).returning();
     if (!user) {

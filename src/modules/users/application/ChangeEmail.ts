@@ -22,8 +22,6 @@ export class ChangeEmail {
       throw new UserError('user.email.taken');
     }
 
-    const updated = user.changeEmail(email);
-    await this.userRepository.save(updated);
-    return updated;
+    return this.userRepository.change(userId, (current) => current.changeEmail(email));
   }
 }

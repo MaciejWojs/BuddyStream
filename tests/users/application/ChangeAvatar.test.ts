@@ -47,6 +47,23 @@ describe('ChangeAvatar', () => {
     expect((await users.findById(user.userId))?.avatarPlaceholder).toBe(updated.avatarPlaceholder);
   });
 
+  it('keeps a username changed while the image was uploading', async () => {
+    const { users, media, changeAvatar, changeUsername } = appTest();
+    const user = account();
+    await users.save(user);
+    const upload = media.upload.bind(media);
+    media.upload = async (write) => {
+      await changeUsername.execute(user.userId, new Username('grace'));
+      return upload(write);
+    };
+
+    await changeAvatar.execute(user.userId, PNG);
+
+    const saved = await users.findById(user.userId);
+    expect(saved?.username.value).toBe('grace');
+    expect(saved?.avatarKey).not.toBeNull();
+  });
+
   it('leaves the user unchanged when the bytes are not an image', async () => {
     const { users, media, changeAvatar } = appTest();
     const user = account();

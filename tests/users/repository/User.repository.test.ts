@@ -64,6 +64,24 @@ describe('UserRepository', () => {
     expect((await users.findById(created.userId))?.username.value).toBe('ada_new');
   });
 
+  it('changes the stored user, not the copy read earlier', async () => {
+    const users = repository();
+    const created = user();
+    await users.save(created);
+    await users.save(created.changeEmail(new Email('ada.next@example.com')));
+
+    const renamed = await users.change(created.userId, (current) => current.changeUsername(new Username('ada_new')));
+
+    expect(renamed.email.value).toBe('ada.next@example.com');
+    expect(renamed.username.value).toBe('ada_new');
+  });
+
+  it('refuses to change a missing user', async () => {
+    await expect(repository().change(new UserId(), (current) => current)).rejects.toEqual(
+      expect.objectContaining({ code: 'user.not_found' })
+    );
+  });
+
   it('deletes a user', async () => {
     const users = repository();
     const created = user();

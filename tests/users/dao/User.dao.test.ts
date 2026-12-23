@@ -11,6 +11,11 @@ export class UserDaoTest implements IUserDao {
 
   private readonly usernames = new Set<string>();
 
+  async change(id: string, decide: (user: UserSelect) => UserSelect) {
+    const current = this.byId.get(id);
+    return current ? this.update(decide({ ...current })) : null;
+  }
+
   private copy(row: UserSelect | undefined) {
     return row ? { ...row } : null;
   }
