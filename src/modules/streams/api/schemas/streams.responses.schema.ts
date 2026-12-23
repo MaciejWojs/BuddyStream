@@ -17,7 +17,7 @@ export const streamPayloadSchema = z.compile(
     description: z.string().openapi({
       description: 'Description of the stream'
     }),
-    status: z.enum(['ready', 'live', 'ended', 'failed']).openapi({
+    status: z.enum(['ready', 'live', 'ended']).openapi({
       description: 'Status of the stream'
     }),
     createdAt: timestampSchema

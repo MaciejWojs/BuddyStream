@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { StreamError } from '../errors/StreamErrors';
 
-const streamStatuses = ['ready', 'live', 'ended', 'failed'] as const;
+const streamStatuses = ['ready', 'live', 'ended'] as const;
 
 const streamStatusSchema = z.compile(z.enum(streamStatuses));
 
