@@ -9,6 +9,8 @@ import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 import { DbDaoFactory } from './DbDaoFactory';
 import { RepositoryFactory } from './RepositoryFactory';
 
+const IVS_TIMEOUT_MS = 3_000;
+
 export function productionRepositories(cache?: ChatBlockCache) {
   return new RepositoryFactory(new DbDaoFactory(), createMediaStorageS3(s3Config()), cache, broadcasting());
 }
@@ -21,7 +23,12 @@ function broadcasting() {
     return undefined;
   }
   // The credentials come from the standard AWS variables or profile.
-  return { keys: new StreamKeyCipher(secret), video: new LiveVideoIvs(new IvsClient({ region })) };
+  const client = new IvsClient({
+    region,
+    // Without the second option a late answer is only logged.
+    requestHandler: { requestTimeout: IVS_TIMEOUT_MS, throwOnRequestTimeout: true }
+  });
+  return { keys: new StreamKeyCipher(secret), video: new LiveVideoIvs(client) };
 }
 
 function s3Config() {
