@@ -47,4 +47,8 @@ export class IvsBinding {
 
     return IvsBinding.create({ arn, ingestEndpoint, playbackUrl, encryptedStreamKey });
   }
+
+  withStreamKey(encryptedStreamKey: EncryptedStreamKey) {
+    return new IvsBinding(this.arn, this.ingestEndpoint, this.playbackUrl, encryptedStreamKey);
+  }
 }

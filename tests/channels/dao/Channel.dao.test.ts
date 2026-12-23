@@ -15,6 +15,11 @@ export class ChannelDaoTest implements IChannelDao {
 
   private readonly rows: ChannelSelect[] = [];
 
+  async change(id: string, decide: (channel: ChannelSelect) => Promise<ChannelSelect>) {
+    const row = this.byId.get(id);
+    return row ? { ...Object.assign(row, await decide({ ...row })) } : null;
+  }
+
   private copy(row: ChannelSelect | undefined) {
     return row ? { ...row } : null;
   }

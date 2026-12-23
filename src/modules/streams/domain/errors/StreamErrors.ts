@@ -5,6 +5,10 @@ const streamErrorCatalog = {
     kind: 'conflict',
     message: 'Channel already has an active stream'
   },
+  'stream.already_started': {
+    kind: 'conflict',
+    message: 'Stream has already started'
+  },
   'stream.channel.not_found': {
     kind: 'not_found',
     message: 'Channel not found'

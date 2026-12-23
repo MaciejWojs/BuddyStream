@@ -16,4 +16,6 @@ export interface ILiveVideo {
   deleteChannel(arn: string): Promise<void>;
   /** The sessions of all channels that receive video now. */
   findLiveSessions(): Promise<VideoSession[]>;
+  /** Disconnects whoever broadcasts now, because the old key may have leaked. Safe to repeat after a failure. */
+  replaceStreamKey(channelArn: string): Promise<string>;
 }

@@ -2,6 +2,7 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AnnounceStream } from './usecases/AnnounceStream';
+import { CancelStream } from './usecases/CancelStream';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
 import { GetStream } from './usecases/GetStream';
@@ -14,6 +15,10 @@ export class StreamUseCases {
     private readonly repositories: IRepositoryFactory,
     private readonly events: IDomainEvents
   ) {}
+
+  cancelStream() {
+    return new CancelStream(this.repositories.streamRepository(), this.repositories.channelRepository());
+  }
 
   changeStreamThumbnail() {
     return new ChangeStreamThumbnail(

@@ -11,4 +11,8 @@ export class Channel {
     readonly createdAt: Date,
     readonly updatedAt: Date | null
   ) {}
+
+  changeIvs(ivs: IvsBinding) {
+    return new Channel(this.id, this.ownerId, ivs, this.createdAt, new Date());
+  }
 }

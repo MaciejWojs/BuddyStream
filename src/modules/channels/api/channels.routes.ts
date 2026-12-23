@@ -9,6 +9,7 @@ import { ENV } from '@/shared/types/HonoENV';
 
 import { createChannelRoute } from './openapi/createChannel';
 import { getChannelIngestRoute } from './openapi/getChannelIngest';
+import { replaceStreamKeyRoute } from './openapi/replaceStreamKey';
 import { ChannelPayload } from './schemas/channels.responses.schema';
 
 function toChannel(channel: Channel): ChannelPayload {
@@ -42,6 +43,17 @@ export function createChannelsRouter(useCases: UseCaseFactory) {
       const ingest = await query.execute(new UserId(jwtPayload.sub), new ChannelId(channelId));
       c.header('Cache-Control', 'no-store');
       return c.json(ingest, 200);
+    })
+    .openapi(replaceStreamKeyRoute, async (c) => {
+      const jwtPayload = c.get('jwt-payload');
+      if (!jwtPayload) {
+        return c.json({ message: 'Unauthorized' as const }, 401);
+      }
+
+      const { channelId } = c.req.valid('param');
+      const command = useCases.channels.replaceStreamKey();
+      await command.execute(new UserId(jwtPayload.sub), new ChannelId(channelId));
+      return c.body(null, 204);
     });
 
   return channelsRouter;

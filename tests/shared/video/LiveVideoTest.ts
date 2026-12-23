@@ -24,4 +24,13 @@ export class LiveVideoTest implements ILiveVideo {
   async findLiveSessions() {
     return this.sessions;
   }
+
+  async replaceStreamKey(channelArn: string) {
+    const channel = this.channels.get(channelArn);
+    if (!channel) {
+      throw new Error('no such channel');
+    }
+    channel.streamKey = `${channel.streamKey}_new`;
+    return channel.streamKey;
+  }
 }

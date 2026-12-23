@@ -32,6 +32,14 @@ export class StreamDao implements IStreamDao {
     return streamPersistence;
   }
 
+  async deleteReady(id: string) {
+    const deleted = await this.db
+      .delete(streams)
+      .where(and(eq(streams.id, id), eq(streams.status, 'ready')))
+      .returning({ id: streams.id });
+    return deleted.length > 0;
+  }
+
   async findActive() {
     return this.db.select().from(streams).where(isActive);
   }

@@ -11,6 +11,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { ENV } from '@/shared/types/HonoENV';
 
+import { cancelStreamRoute } from './openapi/cancelStream';
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
 import { getStreamRoute } from './openapi/getStream';
@@ -78,6 +79,17 @@ export function createChannelStreamsRouter(useCases: UseCaseFactory) {
 
 export function createStreamsRouter(useCases: UseCaseFactory) {
   const streamsRouter = new OpenAPIHono<ENV>({ defaultHook })
+    .openapi(cancelStreamRoute, async (c) => {
+      const jwtPayload = c.get('jwt-payload');
+      if (!jwtPayload) {
+        return c.json({ message: 'Unauthorized' }, 401);
+      }
+
+      const { streamId } = c.req.valid('param');
+      const command = useCases.streams.cancelStream();
+      await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId));
+      return c.body(null, 204);
+    })
     .openapi(changeStreamThumbnailRoute, async (c) => {
       const jwtPayload = c.get('jwt-payload');
       if (!jwtPayload) {
