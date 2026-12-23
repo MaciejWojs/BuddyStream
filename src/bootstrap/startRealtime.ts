@@ -28,7 +28,6 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories, events);
-  const streams = repositories.streamRepository();
   const refreshTokens = repositories.refreshTokenRepository();
   const socketServer = new SocketServer(
     {
@@ -46,13 +45,12 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),
     editChatMessage: useCases.chat.editChatMessage(),
-    getChatAccess: useCases.chat.getChatAccess(),
+    getStreamChannel: useCases.chat.getStreamChannel(),
+    joinChat: useCases.chat.joinChat(),
     listChatModeration: useCases.chat.listChatModeration(),
-    listRecentChatMessages: useCases.chat.listRecentChatMessages(),
     removeChatMessage: useCases.chat.removeChatMessage(),
     restoreChatMessage: useCases.chat.restoreChatMessage(),
     sendChatMessage: useCases.chat.sendChatMessage(),
-    streams,
     unblockChatUser: useCases.chat.unblockChatUser()
   };
   socketServer.start((socket) => {

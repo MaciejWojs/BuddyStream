@@ -7,6 +7,11 @@ import { AuthorizationError } from '@/modules/authorization/domain/errors/Author
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { type ChatAdmission } from '@/modules/chat/api/chatAdmission';
+import { ChatAccessPolicy } from '@/modules/chat/application/ChatAccessPolicy';
+import { type GetChatAccess } from '@/modules/chat/application/usecases/GetChatAccess';
+import { GetStreamChannel } from '@/modules/chat/application/usecases/GetStreamChannel';
+import { JoinChat } from '@/modules/chat/application/usecases/JoinChat';
+import { type ListRecentChatMessages } from '@/modules/chat/application/usecases/ListRecentChatMessages';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
 
@@ -70,11 +75,13 @@ function attach(
   const errors: Record<string, unknown>[] = [];
   const deps = {
     admission: { allow },
-    getChatAccess: {
-      execute: async () => ({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false })
-    },
-    listRecentChatMessages: { execute },
-    streams: { findById }
+    joinChat: new JoinChat(
+      new ChatAccessPolicy({ findById } as never, {} as never, {} as never, {} as never),
+      {
+        execute: async () => ({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false })
+      } as unknown as GetChatAccess,
+      { execute } as unknown as ListRecentChatMessages
+    )
   } as unknown as ChatSocketDeps;
   const server = {
     emit(_socket: Socket, _event: 'chat:error', payload: { code: string; message: string }) {
@@ -608,7 +615,7 @@ describe('blocking', () => {
     } as unknown as SocketServer<typeof chatIncomingEvents, typeof chatOutgoingEvents>;
     const deps = {
       admission: { allow: async () => true },
-      streams: { findById: async () => ({ channelId }) },
+      getStreamChannel: { execute: async () => channelId },
       ...useCases
     } as unknown as ChatSocketDeps;
     registerChatSocket(opened.socket, server, deps);
@@ -646,7 +653,10 @@ describe('blocking', () => {
     const { reply } = await send(
       'chat:unblock',
       {},
-      { streams: { findById: async () => null }, unblockChatUser: { execute: async () => ({ changed: true }) } }
+      {
+        getStreamChannel: new GetStreamChannel({ findById: async () => null } as never),
+        unblockChatUser: { execute: async () => ({ changed: true }) }
+      }
     );
 
     expect(reply).toEqual(expect.objectContaining({ code: 'chat.stream.not_found' }));

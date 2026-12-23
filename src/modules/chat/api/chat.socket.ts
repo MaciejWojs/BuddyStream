@@ -2,15 +2,14 @@ import type { Socket } from 'socket.io';
 
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
-import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { BlockChatUser } from '../application/usecases/BlockChatUser';
 import { EditChatMessage } from '../application/usecases/EditChatMessage';
-import { GetChatAccess } from '../application/usecases/GetChatAccess';
+import { GetStreamChannel } from '../application/usecases/GetStreamChannel';
+import { JoinChat } from '../application/usecases/JoinChat';
 import { ListChatModeration } from '../application/usecases/ListChatModeration';
-import { ListRecentChatMessages } from '../application/usecases/ListRecentChatMessages';
 import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
 import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
@@ -33,19 +32,21 @@ export type ChatSocketDeps = {
   admission: ChatAdmission;
   blockChatUser: BlockChatUser;
   editChatMessage: EditChatMessage;
-  getChatAccess: GetChatAccess;
+  getStreamChannel: GetStreamChannel;
+  joinChat: JoinChat;
   listChatModeration: ListChatModeration;
-  listRecentChatMessages: ListRecentChatMessages;
   removeChatMessage: RemoveChatMessage;
   restoreChatMessage: RestoreChatMessage;
   sendChatMessage: SendChatMessage;
-  streams: IStreamRepository;
   unblockChatUser: UnblockChatUser;
 };
 
 type ChatSocketServer<Incoming extends typeof chatIncomingEvents> = SocketServer<Incoming, typeof chatOutgoingEvents>;
 type SocketAck = (payload: Record<string, unknown>) => void;
 type ChatPayload = { code: string; message: string };
+
+/** A newer join or a leave came before this join was done. */
+class JoinReplaced extends Error {}
 
 function fail<Incoming extends typeof chatIncomingEvents>(
   sockets: ChatSocketServer<Incoming>,
@@ -103,6 +104,12 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   };
   const isCurrentJoin = (room: string, generation: number) => latestJoin.get(room) === generation;
 
+  const stopIfReplaced = (room: string, generation: number) => {
+    if (!isCurrentJoin(room, generation)) {
+      throw new JoinReplaced();
+    }
+  };
+
   const admit = async (action: ChatAction) => {
     if (!(await deps.admission.allow(action, socket.data.userId))) {
       throw new ChatError('chat.rate_limited');
@@ -131,14 +138,6 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     }
   };
 
-  const channelOf = async (streamId: string) => {
-    const stream = await deps.streams.findById(new StreamId(streamId));
-    if (!stream) {
-      throw new ChatError('chat.stream.not_found');
-    }
-    return stream.channelId;
-  };
-
   sockets.on(socket, 'chat:join', (data, ack) => {
     return (async () => {
       if (refuse(sockets, socket, ack)) {
@@ -148,37 +147,20 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       const generation = replaceJoin(room);
       try {
         await admit('join');
-        const streamId = new StreamId(data.streamId);
-        const stream = await deps.streams.findById(streamId);
-        if (!stream) {
-          throw new ChatError('chat.stream.not_found');
-        }
-        if (stream.status.value !== 'live') {
-          throw new ChatError('chat.stream.not_live');
-        }
-        if (!isCurrentJoin(room, generation)) {
-          reply(sockets, socket, ack, JOIN_SUPERSEDED);
-          return;
-        }
-        await socket.join(room);
-        if (!isCurrentJoin(room, generation)) {
-          reply(sockets, socket, ack, JOIN_SUPERSEDED);
-          return;
-        }
-        const [recent, access] = await Promise.all([
-          deps.listRecentChatMessages.execute(streamId),
-          deps.getChatAccess.execute(streamId, new UserId(socket.data.userId))
-        ]);
-        if (!isCurrentJoin(room, generation)) {
-          reply(sockets, socket, ack, JOIN_SUPERSEDED);
-          return;
-        }
+        const { blockedUntil, messages, ...permissions } = await deps.joinChat.execute(
+          new StreamId(data.streamId),
+          new UserId(socket.data.userId),
+          async () => {
+            stopIfReplaced(room, generation);
+            await socket.join(room);
+            stopIfReplaced(room, generation);
+          }
+        );
+        stopIfReplaced(room, generation);
         ack?.({
-          blockedUntil: access.blockedUntil?.toISOString() ?? null,
-          canBlock: access.canBlock,
-          canDelete: access.canDelete,
-          canRestore: access.canRestore,
-          messages: recent.map(wireMessage),
+          ...permissions,
+          blockedUntil: blockedUntil?.toISOString() ?? null,
+          messages: messages.map(wireMessage),
           streamId: data.streamId
         });
       } catch (error) {
@@ -186,7 +168,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
           await socket.leave(room);
         }
         if (!isCurrentJoin(room, generation)) {
-          if (!chatClientError(error)) {
+          if (!(error instanceof JoinReplaced) && !chatClientError(error)) {
             console.error(error);
           }
           reply(sockets, socket, ack, JOIN_SUPERSEDED);
@@ -268,7 +250,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   sockets.on(socket, 'chat:block', async (data, ack) => {
     const block = await command('moderate', data.streamId, ack, async () =>
       deps.blockChatUser.execute(
-        await channelOf(data.streamId),
+        await deps.getStreamChannel.execute(new StreamId(data.streamId)),
         new UserId(data.userId),
         new ChatBlockDuration(data.seconds),
         new UserId(socket.data.userId)
@@ -283,7 +265,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
   sockets.on(socket, 'chat:unblock', async (data, ack) => {
     const unblocked = await command('moderate', data.streamId, ack, async () =>
       deps.unblockChatUser.execute(
-        await channelOf(data.streamId),
+        await deps.getStreamChannel.execute(new StreamId(data.streamId)),
         new UserId(data.userId),
         new UserId(socket.data.userId)
       )
