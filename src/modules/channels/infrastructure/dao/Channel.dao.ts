@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { channels } from '@/infrastructure/db/schema/streaming/core/channels';
@@ -13,6 +13,10 @@ export class ChannelDao implements IChannelDao {
   async findById(id: string) {
     const [channel] = await this.db.select().from(channels).where(eq(channels.id, id));
     return channel ?? null;
+  }
+
+  async findByIds(ids: string[]) {
+    return this.db.select().from(channels).where(inArray(channels.id, ids));
   }
 
   async findByOwnerId(ownerId: string) {

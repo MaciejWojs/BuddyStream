@@ -24,7 +24,7 @@ async function open(userId: UserId, secondsLeft = 60) {
   const exp = Math.floor(Date.now() / 1000) + secondsLeft;
   const token = await sign({ exp, sub: userId.value }, EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'), 'HS256');
   const { events, repositories } = appTest();
-  broadcastStreams(events, userEvents);
+  broadcastStreams(events, userEvents, { emitToRoom() {} });
   const response = await createHttpApp(repositories, events).request('/api/v1/events', {
     headers: { cookie: `accessToken=${token}` }
   });

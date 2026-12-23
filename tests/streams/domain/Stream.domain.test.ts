@@ -61,6 +61,27 @@ describe('Stream', () => {
     );
   });
 
+  it('ends and changes nothing but the status and the end', () => {
+    const live = { ...row, started_at: startedAt, status: 'live' };
+    const endedAt = new Date('2026-01-01T11:00:00.000Z');
+
+    const ended = StreamMapper.toDomain(live).markEnded(endedAt);
+
+    expect(StreamMapper.toPersistence(ended)).toEqual({ ...live, ended_at: endedAt, status: 'ended', updated_at: now });
+  });
+
+  it('never ends before its start', () => {
+    const live = StreamMapper.toDomain({ ...row, started_at: startedAt, status: 'live' });
+
+    expect(live.markEnded(new Date('2026-01-01T09:59:59.000Z')).period.endedAt).toEqual(startedAt);
+  });
+
+  it.each(['ready', 'ended', 'failed'])('does not end from %s', (status) => {
+    expect(() => StreamMapper.toDomain({ ...row, status }).markEnded(now)).toThrow(
+      expect.objectContaining({ code: 'stream.status.not_live' })
+    );
+  });
+
   it('replaces the thumbnail and changes nothing else', () => {
     const changed = StreamMapper.toDomain(row).changeThumbnail(new ThumbnailKey('thumbnails/new.webp'), 'new');
 

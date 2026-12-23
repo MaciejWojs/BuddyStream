@@ -19,6 +19,11 @@ export class StreamDaoTest implements IStreamDao {
     return activeId !== undefined && activeId !== row.id;
   }
 
+  async change(id: string, decide: (stream: StreamSelect) => StreamSelect) {
+    const current = this.byId.get(id);
+    return current ? this.update(decide({ ...current })) : null;
+  }
+
   private copy(row: StreamSelect | undefined) {
     return row ? { ...row } : null;
   }
@@ -33,6 +38,10 @@ export class StreamDaoTest implements IStreamDao {
     this.byId.set(row.id, row);
     this.reindex(row);
     return { ...row };
+  }
+
+  async findActive() {
+    return this.rows.filter((row) => ACTIVE_STATUSES.has(row.status)).map((row) => ({ ...row }));
   }
 
   async findActiveByChannelId(channelId: string) {

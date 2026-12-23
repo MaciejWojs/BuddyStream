@@ -17,6 +17,10 @@ const channelErrorCatalog = {
     kind: 'invariant',
     message: 'IVS binding must include the ARN, ingest endpoint, playback URL, and encrypted stream key'
   },
+  'channel.not_found': {
+    kind: 'not_found',
+    message: 'Channel not found'
+  },
   'channel.playback_url.invalid': {
     kind: 'validation',
     message: 'Invalid playback URL'
@@ -28,6 +32,10 @@ const channelErrorCatalog = {
   'channel.stream_key.plaintext': {
     kind: 'validation',
     message: 'Stream key must already be encrypted'
+  },
+  'channel.video.not_configured': {
+    kind: 'conflict',
+    message: 'Channel has no video configured'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 

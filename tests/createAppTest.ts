@@ -1,14 +1,20 @@
 import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 
 import { DbDaoFactoryTest } from './infrastructure/factories/DbDaoFactoryTest';
 import { MediaStorageTest } from './shared/media/MediaStorageTest';
+import { LiveVideoTest } from './shared/video/LiveVideoTest';
 
 export function createAppTest() {
   const media = new MediaStorageTest();
+  const video = new LiveVideoTest();
   const dao = new DbDaoFactoryTest();
-  const repositories = new RepositoryFactory(dao, media);
+  const repositories = new RepositoryFactory(dao, media, undefined, {
+    keys: new StreamKeyCipher('ab'.repeat(32)),
+    video
+  });
   const events = new DomainEvents();
   const useCases = new UseCaseFactory(repositories, events);
 
@@ -25,6 +31,7 @@ export function createAppTest() {
     createStream: useCases.streams.createStream(),
     editChatMessage: useCases.chat.editChatMessage(),
     events,
+    getChannelIngest: useCases.channels.getChannelIngest(),
     getChatAccess: useCases.chat.getChatAccess(),
     getGlobalUserPermission: useCases.authorization.getGlobalUserPermission(),
     getGlobalUserRoles: useCases.authorization.getGlobalUserRoles(),
@@ -51,8 +58,11 @@ export function createAppTest() {
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),
     streams: repositories.streamRepository(),
+    syncLiveStreams: useCases.streams.syncLiveStreams()!,
     tokens: repositories.refreshTokenRepository(),
     unblockChatUser: useCases.chat.unblockChatUser(),
-    users: repositories.userRepository()
+    useCases,
+    users: repositories.userRepository(),
+    video
   };
 }

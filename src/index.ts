@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import { createHttpApp } from './bootstrap/createHttpApp';
 import { seedDatabase } from './bootstrap/seedDatabase';
 import { startRealtime } from './bootstrap/startRealtime';
+import { startStreamSync } from './bootstrap/startStreamSync';
 import { initalizeConfig } from './config';
 import { EnvProvider } from './config/runtime/EnvProvider';
 import { db } from './infrastructure/db/client';
@@ -39,6 +40,8 @@ async function main() {
     websocket: realtime.websocket
   });
 
+  const streamSync = startStreamSync(repositories, events);
+
   const stop = async () => {
     system.markStopping();
     setTimeout(() => {
@@ -49,7 +52,7 @@ async function main() {
     // Stops accepting connections at once and settles when the requests in progress are done.
     const drained = server.stop();
     realtime.stop();
-    await drained;
+    await Promise.all([drained, streamSync.stop()]);
     await db.$client.close({ timeout: SHUTDOWN_TIMEOUT_MS / 1000 });
     process.exit(0);
   };

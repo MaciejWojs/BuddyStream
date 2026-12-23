@@ -18,6 +18,12 @@ const usernameCodec = z.codec(z.string(), z.instanceof(Username), {
 });
 
 export const streamDomainEvents = {
+  'stream.ended': z.compile(
+    z.object({
+      endedAt: dateCodec,
+      streamId: idCodec(StreamId)
+    })
+  ),
   // The followers travel with the event, so that only one instance has to read them.
   'stream.started': z.compile(
     z.object({

@@ -24,6 +24,25 @@ export const streamPayloadSchema = z.compile(
   })
 );
 
+export const streamDetailsPayloadSchema = z.compile(
+  z.object({
+    ...streamPayloadSchema.shape,
+    endedAt: timestampSchema.nullable(),
+    owner: z.object({
+      avatar_key: z.string().nullable(),
+      avatar_placeholder: z.string().nullable(),
+      id: uuidSchema,
+      username: z.string()
+    }),
+    playbackUrl: z.string().nullable().openapi({
+      description: 'HLS address for the Amazon IVS player. Present only while the stream is live'
+    }),
+    startedAt: timestampSchema.nullable(),
+    thumbnail_key: z.string().nullable(),
+    thumbnail_placeholder: z.string().nullable()
+  })
+);
+
 export const streamThumbnailPayloadSchema = z.compile(
   z.object({
     thumbnail_key: z.string().openapi({
@@ -36,4 +55,5 @@ export const streamThumbnailPayloadSchema = z.compile(
 );
 
 export type StreamPayload = z.infer<typeof streamPayloadSchema>;
+export type StreamDetailsPayload = z.infer<typeof streamDetailsPayloadSchema>;
 export type StreamThumbnailPayload = z.infer<typeof streamThumbnailPayloadSchema>;

@@ -35,9 +35,13 @@ Put these in `.env`. The file is gitignored. `bun run dev` loads it.
 | `S3_REGION`            | yes      | Bucket region                                                                |
 | `S3_ENDPOINT`          | no       | Custom S3 endpoint                                                           |
 | `S3_SESSION_TOKEN`     | no       | Temporary credentials                                                        |
+| `IVS_REGION`           | no       | Region of Amazon IVS. Omitted, channels are created without video            |
 | `SEED_ENABLED`         | no       | `true` or `1` lets `db-seed` write to the database. Defaults to `false`      |
+| `STREAM_KEY_SECRET`    | with IVS | 64 hex characters (`openssl rand -hex 32`) that encrypt the stream keys      |
 | `VALKEY_URL`           | no       | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
 | `PORT`                 | no       | Listen port. Defaults to `3000`                                              |
+
+IVS uses the standard AWS credentials, locally for example `AWS_PROFILE`. Changing `STREAM_KEY_SECRET` makes the stored stream keys unreadable.
 
 ## Run locally
 

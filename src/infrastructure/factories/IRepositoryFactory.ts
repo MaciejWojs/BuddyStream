@@ -13,8 +13,11 @@ import { type IFollowRepository } from '@/modules/follows/domain/repositories/IF
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { type IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
+import { type Broadcasting } from '@/shared/video/Broadcasting';
 
 export interface IRepositoryFactory {
+  /** Missing when IVS is not configured. */
+  broadcasting(): Broadcasting | undefined;
   channelRepository(): IChannelRepository;
   chatBlockRepository(): IChatBlockRepository;
   chatMessageRepository(): IChatMessageRepository;

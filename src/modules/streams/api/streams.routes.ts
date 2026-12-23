@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
+import { type GetStream } from '@/modules/streams/application/usecases/GetStream';
 import { Stream } from '@/modules/streams/domain/entities/Stream';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
@@ -12,7 +13,8 @@ import { ENV } from '@/shared/types/HonoENV';
 
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
-import { StreamPayload, StreamThumbnailPayload } from './schemas/streams.responses.schema';
+import { getStreamRoute } from './openapi/getStream';
+import { StreamDetailsPayload, StreamPayload, StreamThumbnailPayload } from './schemas/streams.responses.schema';
 
 function toStream(stream: Stream): StreamPayload {
   return {
@@ -22,6 +24,23 @@ function toStream(stream: Stream): StreamPayload {
     description: stream.description.value,
     status: stream.status.value,
     createdAt: stream.createdAt
+  };
+}
+
+function toDetails({ owner, playbackUrl, stream }: Awaited<ReturnType<GetStream['execute']>>): StreamDetailsPayload {
+  return {
+    ...toStream(stream),
+    endedAt: stream.period.endedAt,
+    owner: {
+      avatar_key: owner.avatarKey,
+      avatar_placeholder: owner.avatarPlaceholder,
+      id: owner.userId.value,
+      username: owner.username.value
+    },
+    playbackUrl: playbackUrl?.value ?? null,
+    startedAt: stream.period.startedAt,
+    thumbnail_key: stream.thumbnailKey?.value ?? null,
+    thumbnail_placeholder: stream.thumbnailPlaceholder
   };
 }
 
@@ -58,18 +77,24 @@ export function createChannelStreamsRouter(useCases: UseCaseFactory) {
 }
 
 export function createStreamsRouter(useCases: UseCaseFactory) {
-  const streamsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(changeStreamThumbnailRoute, async (c) => {
-    const jwtPayload = c.get('jwt-payload');
-    if (!jwtPayload) {
-      return c.json({ message: 'Unauthorized' }, 401);
-    }
+  const streamsRouter = new OpenAPIHono<ENV>({ defaultHook })
+    .openapi(changeStreamThumbnailRoute, async (c) => {
+      const jwtPayload = c.get('jwt-payload');
+      if (!jwtPayload) {
+        return c.json({ message: 'Unauthorized' }, 401);
+      }
 
-    const { streamId } = c.req.valid('param');
-    const { image } = c.req.valid('form');
-    const command = useCases.streams.changeStreamThumbnail();
-    const stream = await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId), image);
-    return c.json(toThumbnail(stream), 200);
-  });
+      const { streamId } = c.req.valid('param');
+      const { image } = c.req.valid('form');
+      const command = useCases.streams.changeStreamThumbnail();
+      const stream = await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId), image);
+      return c.json(toThumbnail(stream), 200);
+    })
+    .openapi(getStreamRoute, async (c) => {
+      const { streamId } = c.req.valid('param');
+      const query = useCases.streams.getStream();
+      return c.json(toDetails(await query.execute(new StreamId(streamId))), 200);
+    });
 
   return streamsRouter;
 }

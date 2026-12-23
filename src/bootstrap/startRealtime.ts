@@ -15,12 +15,13 @@ import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
+import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 
 const socketEvents = {
   ack: { ...authAckEvents, ...chatAckEvents },
   incoming: { ...authIncomingEvents, ...chatIncomingEvents },
-  outgoing: { ...chatOutgoingEvents }
+  outgoing: { ...chatOutgoingEvents, ...streamOutgoingEvents }
 };
 
 export function startRealtime(repositories: IRepositoryFactory, events: DomainEvents, store?: IKeyValueStore) {
@@ -40,7 +41,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     }
   );
   broadcastChat(events, socketServer);
-  broadcastStreams(events, userEvents);
+  broadcastStreams(events, userEvents, socketServer);
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),
     blockChatUser: useCases.chat.blockChatUser(),

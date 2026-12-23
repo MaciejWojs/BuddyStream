@@ -19,6 +19,11 @@ export class ChannelRepository implements IChannelRepository {
     return ChannelMapper.toDomain(channelPersistence);
   }
 
+  async findByIds(ids: ChannelId[]) {
+    const rows = await this.channelDao.findByIds(ids.map((id) => id.value));
+    return rows.map((row) => ChannelMapper.toDomain(row));
+  }
+
   async findByOwnerId(ownerId: UserId) {
     const channelPersistence = await this.channelDao.findByOwnerId(ownerId.value);
     if (!channelPersistence) {

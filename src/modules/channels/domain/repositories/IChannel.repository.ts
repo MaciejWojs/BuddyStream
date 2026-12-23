@@ -5,6 +5,7 @@ import { ChannelId } from '../value-objects/ChannelId';
 
 export interface IChannelRepository {
   findById(id: ChannelId): Promise<Channel | null>;
+  findByIds(ids: ChannelId[]): Promise<Channel[]>;
   findByOwnerId(ownerId: UserId): Promise<Channel | null>;
   save(channel: Channel): Promise<void>;
 }

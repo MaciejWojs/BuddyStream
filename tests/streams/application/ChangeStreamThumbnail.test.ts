@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 
+import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -36,6 +37,28 @@ describe('ChangeStreamThumbnail', () => {
     expect(media.size).toBe(2);
     expect((await streams.findById(stream.id))?.thumbnailKey?.value).toBe(updated.thumbnailKey?.value);
     expect((await streams.findById(stream.id))?.thumbnailPlaceholder).toBe(updated.thumbnailPlaceholder);
+  });
+
+  it('keeps the stream live when it started during the upload', async () => {
+    const { streams, media, createChannel, createStream, changeThumbnail, markStreamLive } = appTest();
+    const ownerId = new UserId();
+    const channel = await createChannel.execute(ownerId);
+    const stream = await createStream.execute(
+      ownerId,
+      channel.id,
+      new StreamTitle('Wieczór'),
+      new StreamDescription('Rozmowa')
+    );
+    const upload = media.upload.bind(media);
+    spyOn(media, 'upload').mockImplementationOnce(async (write) => {
+      await upload(write);
+      await markStreamLive.execute(stream.id, new Date(), new IvsStreamId('st-1'));
+    });
+
+    const updated = await changeThumbnail.execute(ownerId, stream.id, PNG);
+
+    expect(updated.status.value).toBe('live');
+    expect((await streams.findById(stream.id))?.status.value).toBe('live');
   });
 
   it('leaves the stream unchanged when the bytes are not an image', async () => {

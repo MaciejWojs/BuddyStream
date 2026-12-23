@@ -55,6 +55,24 @@ describe('streaming HTTP API', () => {
     });
   });
 
+  it('gives the broadcasting key only to the owner of the channel', async () => {
+    const { accessToken, channel, client, cookie } = openStreaming();
+    const owner = await accessToken(userId());
+    const { id: channelId } = await channel(owner);
+    const ingest = client.api.v1.channels[':channelId'].ingest;
+
+    const response = await ingest.$get({ ...cookie(owner), param: { channelId } });
+    const foreign = await ingest.$get({ ...cookie(await accessToken(userId())), param: { channelId } });
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.json()).toEqual({
+      server: 'rtmps://a1b2c3.global-contribute.live-video.net:443/app/',
+      streamKey: `sk_eu-central-1_${channelId}`
+    });
+    expect(foreign.status).toBe(404);
+  });
+
   it('creates a ready stream and rejects a second active one', async () => {
     const { accessToken, channel, client, cookie } = openStreaming();
     const token = await accessToken(userId());

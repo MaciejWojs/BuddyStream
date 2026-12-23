@@ -2,6 +2,7 @@ import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { StreamMapper } from '@/shared/mappers/StreamMapper';
 
 import { Stream } from '../../domain/entities/Stream';
+import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
 import { StreamId } from '../../domain/value-objects/StreamId';
 import { IStreamDao } from '../dao/IStream.dao';
@@ -9,6 +10,21 @@ import { IStreamDao } from '../dao/IStream.dao';
 export class StreamRepository implements IStreamRepository {
   constructor(private readonly streamDao: IStreamDao) {
     this.streamDao = streamDao;
+  }
+
+  async change(id: StreamId, decide: (stream: Stream) => Stream) {
+    const row = await this.streamDao.change(id.value, (current) =>
+      StreamMapper.toPersistence(decide(StreamMapper.toDomain(current)))
+    );
+    if (!row) {
+      throw new StreamError('stream.not_found');
+    }
+    return StreamMapper.toDomain(row);
+  }
+
+  async findActive() {
+    const rows = await this.streamDao.findActive();
+    return rows.map((row) => StreamMapper.toDomain(row));
   }
 
   async findActiveByChannelId(channelId: ChannelId) {
