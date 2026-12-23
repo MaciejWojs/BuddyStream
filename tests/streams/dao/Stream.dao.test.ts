@@ -40,6 +40,17 @@ export class StreamDaoTest implements IStreamDao {
     return { ...row };
   }
 
+  async deleteReady(id: string) {
+    const row = this.byId.get(id);
+    if (row?.status !== 'ready') {
+      return false;
+    }
+    this.rows.splice(this.rows.indexOf(row), 1);
+    this.byId.delete(id);
+    this.activeByChannel.delete(row.channel_id);
+    return true;
+  }
+
   async findActive() {
     return this.rows.filter((row) => ACTIVE_STATUSES.has(row.status)).map((row) => ({ ...row }));
   }

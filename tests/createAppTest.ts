@@ -22,6 +22,7 @@ export function createAppTest() {
     assignGlobalRole: useCases.authorization.assignGlobalRole(),
     assignStreamerRole: useCases.authorization.assignStreamerRole(),
     blockChatUser: useCases.chat.blockChatUser(),
+    cancelStream: useCases.streams.cancelStream(),
     changeAvatar: useCases.users.changeAvatar(),
     changeEmail: useCases.users.changeEmail(),
     changeThumbnail: useCases.streams.changeStreamThumbnail(),

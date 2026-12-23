@@ -22,6 +22,10 @@ export class StreamRepository implements IStreamRepository {
     return StreamMapper.toDomain(row);
   }
 
+  async deleteReady(id: StreamId) {
+    return this.streamDao.deleteReady(id.value);
+  }
+
   async findActive() {
     const rows = await this.streamDao.findActive();
     return rows.map((row) => StreamMapper.toDomain(row));

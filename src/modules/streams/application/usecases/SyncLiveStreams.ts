@@ -46,7 +46,7 @@ export class SyncLiveStreams {
       try {
         await this.sync(stream, sessionByArn.get(arn), lostBefore.get(stream.id.value));
       } catch (error) {
-        if (!changedByAnotherInstance(error)) {
+        if (!changedMeanwhile(error)) {
           console.error('stream sync failed', stream.id.value, error);
         }
       }
@@ -73,9 +73,11 @@ export class SyncLiveStreams {
   }
 }
 
-function changedByAnotherInstance(error: unknown) {
+function changedMeanwhile(error: unknown) {
   return (
     error instanceof StreamError &&
-    (error.code === 'stream.status.not_ready' || error.code === 'stream.status.not_live')
+    (error.code === 'stream.status.not_ready' ||
+      error.code === 'stream.status.not_live' ||
+      error.code === 'stream.not_found')
   );
 }

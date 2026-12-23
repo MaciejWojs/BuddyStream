@@ -73,6 +73,17 @@ describe('streaming HTTP API', () => {
     expect(foreign.status).toBe(404);
   });
 
+  it('cancels a stream once', async () => {
+    const { accessToken, channel, client, cookie, stream } = openStreaming();
+    const token = await accessToken(userId());
+    const { id: channelId } = await channel(token);
+    const { id: streamId } = await stream(token, channelId, { description: 'Not today', title: 'Cancelled' });
+    const cancel = () => client.api.v1.streams[':streamId'].$delete({ ...cookie(token), param: { streamId } });
+
+    expect(statusCode(await cancel())).toBe(204);
+    expect(statusCode(await cancel())).toBe(404);
+  });
+
   it('creates a ready stream and rejects a second active one', async () => {
     const { accessToken, channel, client, cookie } = openStreaming();
     const token = await accessToken(userId());
