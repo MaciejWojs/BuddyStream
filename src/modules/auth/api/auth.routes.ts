@@ -8,6 +8,7 @@ import { Password } from '@/modules/users/domain/value-objects/Passord';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { RefreshTokenHash } from '../domain/value-objects/RefreshTokenHash';
@@ -23,11 +24,8 @@ const refreshTokenCookieName = APP_CONFIG.http.refreshTokenCookie.name;
 export function createAuthRouter(useCases: UseCaseFactory) {
   const authRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(meRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
-      const userId = new UserId(jwtPayload.sub);
+      const session = requireSession(c);
+      const userId = new UserId(session.sub);
       const command = useCases.users.getUserInformation();
       const user = await command.execute(userId);
 

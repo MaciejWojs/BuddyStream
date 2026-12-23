@@ -29,6 +29,7 @@ One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/in
 - Entities are immutable: a change returns a new one.
 - A value object checks itself in the constructor and throws the error of its module, e.g. `StreamError('stream.title.invalid')`. Limits come from `APP_CONFIG`.
 - Errors have a code from the catalog of their module. `asClientDomainError` in `src/shared/api/errors/mapDomainError.ts` turns their kind into an HTTP status. `invariant` has none, so the API has to map it, or it ends as 500. Chat maps `permission.denied` to 403 and several chat invariants to 409 in `chatHttpError` / `chatClientError`.
+- A route for signed-in users starts with `requireSession(c)`, which answers 401 by itself.
 - Authorization checks a permission code, never the name of a role. Roles are global or given by one streamer. The channel owner passes `ChatAccessPolicy` without a permission code.
 - When a decision depends on the current row, make it under a lock and save in the same transaction, like `ChatMessageRepository.change`.
 

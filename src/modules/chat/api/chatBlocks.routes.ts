@@ -4,6 +4,7 @@ import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { ChatBlock } from '../domain/entities/ChatBlock';
@@ -23,40 +24,26 @@ function wireBlock(block: ChatBlock) {
 export function createChatBlocksRouter(useCases: UseCaseFactory) {
   return new OpenAPIHono<ENV>({ defaultHook })
     .openapi(listChatBlocksRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
       const { channelId } = c.req.valid('param');
-      const blocks = await useCases.chat.listChatBlocks().execute(new ChannelId(channelId), new UserId(jwtPayload.sub));
+      const blocks = await useCases.chat.listChatBlocks().execute(new ChannelId(channelId), new UserId(session.sub));
       return c.json({ blocks: blocks.map(wireBlock) }, 200);
     })
     .openapi(blockChatUserRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
       const { channelId, userId } = c.req.valid('param');
       const { seconds } = c.req.valid('json');
       const block = await useCases.chat
         .blockChatUser()
-        .execute(
-          new ChannelId(channelId),
-          new UserId(userId),
-          new ChatBlockDuration(seconds),
-          new UserId(jwtPayload.sub)
-        );
+        .execute(new ChannelId(channelId), new UserId(userId), new ChatBlockDuration(seconds), new UserId(session.sub));
       return c.json(wireBlock(block), 200);
     })
     .openapi(unblockChatUserRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
       const { channelId, userId } = c.req.valid('param');
       await useCases.chat
         .unblockChatUser()
-        .execute(new ChannelId(channelId), new UserId(userId), new UserId(jwtPayload.sub));
+        .execute(new ChannelId(channelId), new UserId(userId), new UserId(session.sub));
       return c.body(null, 204);
     })
     .onError((error, c) => {

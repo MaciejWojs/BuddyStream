@@ -7,6 +7,7 @@ import { Email } from '@/modules/users/domain/value-objects/Email';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { changeAvatarRoute } from './openapi/changeAvatar';
@@ -28,36 +29,27 @@ function toProfile(user: User): MePayload {
 export function createUsersRouter(useCases: UseCaseFactory) {
   const usersRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(changeUsernameRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
 
       const { username } = c.req.valid('json');
       const command = useCases.users.changeUsername();
-      const user = await command.execute(new UserId(jwtPayload.sub), new Username(username));
+      const user = await command.execute(new UserId(session.sub), new Username(username));
       return c.json(toProfile(user), 200);
     })
     .openapi(changeEmailRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
 
       const { email } = c.req.valid('json');
       const command = useCases.users.changeEmail();
-      const user = await command.execute(new UserId(jwtPayload.sub), new Email(email));
+      const user = await command.execute(new UserId(session.sub), new Email(email));
       return c.json(toProfile(user), 200);
     })
     .openapi(changeAvatarRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' as const }, 401);
-      }
+      const session = requireSession(c);
 
       const { image } = c.req.valid('form');
       const command = useCases.users.changeAvatar();
-      const user = await command.execute(new UserId(jwtPayload.sub), image);
+      const user = await command.execute(new UserId(session.sub), image);
       return c.json(toProfile(user), 200);
     });
 
