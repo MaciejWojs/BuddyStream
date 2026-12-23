@@ -8,9 +8,9 @@ import { PermissionDescription } from '@/modules/authorization/domain/value-obje
 import { RoleCode } from '@/modules/authorization/domain/value-objects/roles/shared/RoleCode';
 import { RoleDescription } from '@/modules/authorization/domain/value-objects/roles/shared/RoleDescription';
 import { RoleName } from '@/modules/authorization/domain/value-objects/roles/shared/RoleName';
-import { GlobalRoleMapper } from '@/shared/mappers/GlobalRoleMapper';
-import { PermissionMapper } from '@/shared/mappers/PermissionMapper';
-import { StreamerRoleMapper } from '@/shared/mappers/StreamerRoleMapper';
+import { GlobalRoleMapper } from '@/modules/authorization/infrastructure/mappers/GlobalRole.mapper';
+import { PermissionMapper } from '@/modules/authorization/infrastructure/mappers/Permission.mapper';
+import { StreamerRoleMapper } from '@/modules/authorization/infrastructure/mappers/StreamerRole.mapper';
 
 const { database, domain } = APP_CONFIG;
 const now = new Date('2026-01-02T00:00:00.000Z');

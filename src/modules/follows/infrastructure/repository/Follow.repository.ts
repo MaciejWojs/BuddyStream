@@ -1,10 +1,10 @@
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { FollowMapper } from '@/shared/mappers/FollowMapper';
 
 import { Follow } from '../../domain/entities/Follow';
 import { IFollowRepository } from '../../domain/repositories/IFollow.repository';
 import { FollowId } from '../../domain/value-objects/FollowId';
 import { IFollowDao } from '../dao/IFollow.dao';
+import { FollowMapper } from '../mappers/Follow.mapper';
 
 export class FollowRepository implements IFollowRepository {
   constructor(private readonly followDao: IFollowDao) {

@@ -1,7 +1,8 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { ChatBlock } from '@/modules/chat/domain/entities/ChatBlock';
-import { ChatBlockInsert, ChatBlockSelect } from '@/modules/chat/infrastructure/dao/IChatBlock.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatBlock } from '../../domain/entities/ChatBlock';
+import { ChatBlockInsert, ChatBlockSelect } from '../dao/IChatBlock.dao';
 
 export class ChatBlockMapper {
   static toDomain(block: ChatBlockSelect): ChatBlock {

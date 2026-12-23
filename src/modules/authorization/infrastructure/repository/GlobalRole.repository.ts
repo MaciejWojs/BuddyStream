@@ -1,9 +1,8 @@
-import { GlobalRoleMapper } from '@/shared/mappers/GlobalRoleMapper';
-
 import { GlobalRole } from '../../domain/entities/GlobalRole';
 import { IGlobalRoleRepository } from '../../domain/repositories/IGlobalRole.repository';
 import { GlobalRoleId } from '../../domain/value-objects/roles/GlobalRoleId';
 import { type IGlobalRoleDao } from '../dao/IGlobalRole.dao';
+import { GlobalRoleMapper } from '../mappers/GlobalRole.mapper';
 
 export class GlobalRoleRepository implements IGlobalRoleRepository {
   constructor(private readonly globalRoleDao: IGlobalRoleDao) {

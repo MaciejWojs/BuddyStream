@@ -1,8 +1,8 @@
-import { Permission } from '@/modules/authorization/domain/entities/Permission';
-import { PermissionCode } from '@/modules/authorization/domain/value-objects/permissions/PermissionCode';
-import { PermissionDescription } from '@/modules/authorization/domain/value-objects/permissions/PermissionDescription';
-import { PermissionId } from '@/modules/authorization/domain/value-objects/permissions/PermissionId';
-import { PermissionSelect } from '@/modules/authorization/infrastructure/dao/IPermission.dao';
+import { Permission } from '../../domain/entities/Permission';
+import { PermissionCode } from '../../domain/value-objects/permissions/PermissionCode';
+import { PermissionDescription } from '../../domain/value-objects/permissions/PermissionDescription';
+import { PermissionId } from '../../domain/value-objects/permissions/PermissionId';
+import { PermissionSelect } from '../dao/IPermission.dao';
 
 export class PermissionMapper {
   static toDomain(permission: PermissionSelect): Permission {

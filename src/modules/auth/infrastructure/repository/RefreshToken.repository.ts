@@ -1,10 +1,9 @@
-import { RefreshTokenMapper } from '@/shared/mappers/RefreshTokenMapper';
-
 import { RefreshToken } from '../../domain/entities/RefreshToken';
 import { IRefreshTokenRepository } from '../../domain/repositories/IRefreshToken.repository';
 import { RefreshTokenHash } from '../../domain/value-objects/RefreshTokenHash';
 import { RefreshTokenId } from '../../domain/value-objects/RefreshTokenId';
 import { IRefreshTokenDao } from '../dao/IRefreshToken.dao';
+import { RefreshTokenMapper } from '../mappers/RefreshToken.mapper';
 
 export class RefreshTokenRepository implements IRefreshTokenRepository {
   constructor(private readonly refreshTokenDao: IRefreshTokenDao) {

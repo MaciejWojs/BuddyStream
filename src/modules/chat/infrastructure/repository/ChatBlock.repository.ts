@@ -1,10 +1,10 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { ChatBlockMapper } from '@/shared/mappers/ChatBlockMapper';
 
 import { ChatBlock } from '../../domain/entities/ChatBlock';
 import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';
 import { IChatBlockDao } from '../dao/IChatBlock.dao';
+import { ChatBlockMapper } from '../mappers/ChatBlock.mapper';
 
 export class ChatBlockRepository implements IChatBlockRepository {
   constructor(private readonly chatBlockDao: IChatBlockDao) {}

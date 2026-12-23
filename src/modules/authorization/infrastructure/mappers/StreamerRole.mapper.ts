@@ -1,9 +1,9 @@
-import { StreamerRole } from '@/modules/authorization/domain/entities/StreamerRole';
-import { RoleCode } from '@/modules/authorization/domain/value-objects/roles/shared/RoleCode';
-import { RoleDescription } from '@/modules/authorization/domain/value-objects/roles/shared/RoleDescription';
-import { RoleName } from '@/modules/authorization/domain/value-objects/roles/shared/RoleName';
-import { StreamerRoleId } from '@/modules/authorization/domain/value-objects/roles/StreamerRoleId';
-import { StreamerRoleSelect } from '@/modules/authorization/infrastructure/dao/IStreamerRole.dao';
+import { StreamerRole } from '../../domain/entities/StreamerRole';
+import { RoleCode } from '../../domain/value-objects/roles/shared/RoleCode';
+import { RoleDescription } from '../../domain/value-objects/roles/shared/RoleDescription';
+import { RoleName } from '../../domain/value-objects/roles/shared/RoleName';
+import { StreamerRoleId } from '../../domain/value-objects/roles/StreamerRoleId';
+import { StreamerRoleSelect } from '../dao/IStreamerRole.dao';
 
 export class StreamerRoleMapper {
   static toDomain(streamerRolePersistence: StreamerRoleSelect) {

@@ -1,5 +1,3 @@
-import { UserMapper } from '@/shared/mappers/UserMapper';
-
 import { User } from '../../domain/entities/User';
 import { UserError } from '../../domain/errors/UserErrors';
 import { IUserRepository } from '../../domain/repositories/IUser.repository';
@@ -7,6 +5,7 @@ import { Email } from '../../domain/value-objects/Email';
 import { UserId } from '../../domain/value-objects/UserId';
 import { Username } from '../../domain/value-objects/Username';
 import { IUserDao } from '../dao/IUser.dao';
+import { UserMapper } from '../mappers/User.mapper';
 
 export class UserRepository implements IUserRepository {
   constructor(private readonly userDao: IUserDao) {

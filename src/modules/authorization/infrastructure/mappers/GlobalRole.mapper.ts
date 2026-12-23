@@ -1,9 +1,9 @@
-import { GlobalRole } from '@/modules/authorization/domain/entities/GlobalRole';
-import { GlobalRoleId } from '@/modules/authorization/domain/value-objects/roles/GlobalRoleId';
-import { RoleCode } from '@/modules/authorization/domain/value-objects/roles/shared/RoleCode';
-import { RoleDescription } from '@/modules/authorization/domain/value-objects/roles/shared/RoleDescription';
-import { RoleName } from '@/modules/authorization/domain/value-objects/roles/shared/RoleName';
-import { GlobalRoleSelect } from '@/modules/authorization/infrastructure/dao/IGlobalRole.dao';
+import { GlobalRole } from '../../domain/entities/GlobalRole';
+import { GlobalRoleId } from '../../domain/value-objects/roles/GlobalRoleId';
+import { RoleCode } from '../../domain/value-objects/roles/shared/RoleCode';
+import { RoleDescription } from '../../domain/value-objects/roles/shared/RoleDescription';
+import { RoleName } from '../../domain/value-objects/roles/shared/RoleName';
+import { GlobalRoleSelect } from '../dao/IGlobalRole.dao';
 
 export class GlobalRoleMapper {
   static toDomain(globalRole: GlobalRoleSelect): GlobalRole {

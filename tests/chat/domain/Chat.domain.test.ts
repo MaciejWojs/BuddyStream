@@ -5,9 +5,9 @@ import { randomUUIDv7 } from 'bun';
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
+import { ChatMessageMapper } from '@/modules/chat/infrastructure/mappers/ChatMessage.mapper';
+import { ChatMessageEditMapper } from '@/modules/chat/infrastructure/mappers/ChatMessageEdit.mapper';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { ChatMessageEditMapper } from '@/shared/mappers/ChatMessageEditMapper';
-import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
 
 const MAX_LENGTH = APP_CONFIG.database.limits.max_message_body_length;
 const now = new Date('2026-01-02T00:00:00.000Z');

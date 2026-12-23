@@ -13,16 +13,16 @@ import { chatMessageEdits } from '@/infrastructure/db/schema/streaming/chat/chat
 import { channels } from '@/infrastructure/db/schema/streaming/core/channels';
 import { streams } from '@/infrastructure/db/schema/streaming/core/streams';
 import { users } from '@/infrastructure/db/schema/users';
-import { ChannelMapper } from '@/shared/mappers/ChannelMapper';
-import { ChatMessageEditMapper } from '@/shared/mappers/ChatMessageEditMapper';
-import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
-import { FollowMapper } from '@/shared/mappers/FollowMapper';
-import { GlobalRoleMapper } from '@/shared/mappers/GlobalRoleMapper';
-import { PermissionMapper } from '@/shared/mappers/PermissionMapper';
-import { RefreshTokenMapper } from '@/shared/mappers/RefreshTokenMapper';
-import { StreamerRoleMapper } from '@/shared/mappers/StreamerRoleMapper';
-import { StreamMapper } from '@/shared/mappers/StreamMapper';
-import { UserMapper } from '@/shared/mappers/UserMapper';
+import { RefreshTokenMapper } from '@/modules/auth/infrastructure/mappers/RefreshToken.mapper';
+import { GlobalRoleMapper } from '@/modules/authorization/infrastructure/mappers/GlobalRole.mapper';
+import { PermissionMapper } from '@/modules/authorization/infrastructure/mappers/Permission.mapper';
+import { StreamerRoleMapper } from '@/modules/authorization/infrastructure/mappers/StreamerRole.mapper';
+import { ChannelMapper } from '@/modules/channels/infrastructure/mappers/Channel.mapper';
+import { ChatMessageMapper } from '@/modules/chat/infrastructure/mappers/ChatMessage.mapper';
+import { ChatMessageEditMapper } from '@/modules/chat/infrastructure/mappers/ChatMessageEdit.mapper';
+import { FollowMapper } from '@/modules/follows/infrastructure/mappers/Follow.mapper';
+import { StreamMapper } from '@/modules/streams/infrastructure/mappers/Stream.mapper';
+import { UserMapper } from '@/modules/users/infrastructure/mappers/User.mapper';
 
 const timestamps = {
   created_at: new Date('2026-01-01T00:00:00.000Z'),

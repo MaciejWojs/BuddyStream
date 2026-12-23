@@ -1,5 +1,5 @@
-import { ChatMessageEvent } from '@/modules/chat/domain/entities/ChatMessageEvent';
-import { ChatMessageEventInsert } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
+import { ChatMessageEvent } from '../../domain/entities/ChatMessageEvent';
+import { ChatMessageEventInsert } from '../dao/IChatMessage.dao';
 
 export class ChatMessageEventMapper {
   static toPersistence(event: ChatMessageEvent): ChatMessageEventInsert {

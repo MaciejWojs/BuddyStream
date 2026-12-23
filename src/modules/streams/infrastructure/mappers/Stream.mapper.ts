@@ -1,18 +1,19 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { Stream } from '@/modules/streams/domain/entities/Stream';
-import { DurationMs } from '@/modules/streams/domain/value-objects/DurationMs';
-import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
-import { LikesCount } from '@/modules/streams/domain/value-objects/LikesCount';
-import { MediaConvertJobId } from '@/modules/streams/domain/value-objects/MediaConvertJobId';
-import { RecordingKey } from '@/modules/streams/domain/value-objects/RecordingKey';
-import { RecordingStatus } from '@/modules/streams/domain/value-objects/RecordingStatus';
-import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
-import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
-import { StreamPeriod } from '@/modules/streams/domain/value-objects/StreamPeriod';
-import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
-import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
-import { ThumbnailKey } from '@/modules/streams/domain/value-objects/ThumbnailKey';
-import { StreamSelect } from '@/modules/streams/infrastructure/dao/IStream.dao';
+
+import { Stream } from '../../domain/entities/Stream';
+import { DurationMs } from '../../domain/value-objects/DurationMs';
+import { IvsStreamId } from '../../domain/value-objects/IvsStreamId';
+import { LikesCount } from '../../domain/value-objects/LikesCount';
+import { MediaConvertJobId } from '../../domain/value-objects/MediaConvertJobId';
+import { RecordingKey } from '../../domain/value-objects/RecordingKey';
+import { RecordingStatus } from '../../domain/value-objects/RecordingStatus';
+import { StreamDescription } from '../../domain/value-objects/StreamDescription';
+import { StreamId } from '../../domain/value-objects/StreamId';
+import { StreamPeriod } from '../../domain/value-objects/StreamPeriod';
+import { StreamStatus } from '../../domain/value-objects/StreamStatus';
+import { StreamTitle } from '../../domain/value-objects/StreamTitle';
+import { ThumbnailKey } from '../../domain/value-objects/ThumbnailKey';
+import { StreamSelect } from '../dao/IStream.dao';
 
 export class StreamMapper {
   static toDomain(stream: StreamSelect): Stream {

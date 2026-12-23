@@ -1,8 +1,9 @@
-import { RefreshToken } from '@/modules/auth/domain/entities/RefreshToken';
-import { RefreshTokenHash } from '@/modules/auth/domain/value-objects/RefreshTokenHash';
-import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
-import { RefreshTokenSelect } from '@/modules/auth/infrastructure/dao/IRefreshToken.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { RefreshToken } from '../../domain/entities/RefreshToken';
+import { RefreshTokenHash } from '../../domain/value-objects/RefreshTokenHash';
+import { RefreshTokenId } from '../../domain/value-objects/RefreshTokenId';
+import { RefreshTokenSelect } from '../dao/IRefreshToken.dao';
 
 export class RefreshTokenMapper {
   static toDomain(refreshToken: RefreshTokenSelect): RefreshToken {

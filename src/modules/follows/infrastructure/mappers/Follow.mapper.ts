@@ -1,7 +1,8 @@
-import { Follow } from '@/modules/follows/domain/entities/Follow';
-import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
-import { FollowSelect } from '@/modules/follows/infrastructure/dao/IFollow.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { Follow } from '../../domain/entities/Follow';
+import { FollowId } from '../../domain/value-objects/FollowId';
+import { FollowSelect } from '../dao/IFollow.dao';
 
 export class FollowMapper {
   static toDomain(follow: FollowSelect): Follow {
