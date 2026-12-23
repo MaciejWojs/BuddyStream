@@ -44,5 +44,8 @@ jobs:
             exit 1
           fi
 
+      - name: Use the example settings
+        run: cp .env.example .env
+
       - name: Test
         run: bun test

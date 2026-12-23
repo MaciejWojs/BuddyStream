@@ -22,7 +22,7 @@ One Bun process serves HTTP and Socket.IO. Hono handles HTTP under `/api/v1`. So
 
 ## Configuration
 
-Put these in `.env`. The file is gitignored. `bun run dev` loads it.
+Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `bun run dev` loads it.
 
 | Variable               | Required | Role                                                                         |
 | ---------------------- | -------- | ---------------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ bun run typecheck
 bun test
 ```
 
-`bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, and `bun audit` (see `.github/workflows/check.yaml`).
+`bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, `bun audit` and `bun test` (see `.github/workflows/check.yaml`).
 
 ## Layout
 

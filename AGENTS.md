@@ -76,7 +76,7 @@ bun run typecheck
 bun test
 ```
 
-The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs format, lint, typecheck and audit, and does not run `bun test`.
+The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs the same checks, the tests with the settings from `.env.example`. A new required variable has to be added there.
 
 - Commits follow Conventional Commits, in English, one logical change each, signed and without attribution lines.
 - Changing a socket event or a response breaks the [frontend](https://github.com/MaciejWojs/BuddyStream-Frontend). Change both and mark the commit with `!`.
