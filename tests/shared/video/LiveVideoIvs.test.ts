@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 
-import { IvsClient } from '@aws-sdk/client-ivs';
+import { ChannelNotBroadcasting, IvsClient } from '@aws-sdk/client-ivs';
 
 import { LiveVideoIvs } from '@/shared/video/LiveVideoIvs';
 
@@ -46,5 +46,27 @@ describe('LiveVideoIvs', () => {
       { channelArn: 'first', id: 'st-1', startedAt: startTime },
       { channelArn: 'third', id: 'st-3', startedAt: startTime }
     ]);
+  });
+
+  it('revokes the old key before it disconnects the broadcaster', async () => {
+    const { send, video } = ivs({ streamKeys: [{ arn: 'old' }] }, {}, {}, { streamKey: { value: 'sk_2' } });
+
+    expect(await video.replaceStreamKey('channel')).toBe('sk_2');
+    expect(send.mock.calls.map(([command]) => command.constructor.name)).toEqual([
+      'ListStreamKeysCommand',
+      'DeleteStreamKeyCommand',
+      'StopStreamCommand',
+      'CreateStreamKeyCommand'
+    ]);
+  });
+
+  it('replaces the key of a channel that nobody broadcasts on and that lost its key', async () => {
+    const { send, video } = ivs({ streamKeys: [] });
+    send.mockImplementationOnce(async () => {
+      throw new ChannelNotBroadcasting({ $metadata: {}, message: 'offline' });
+    });
+    send.mockImplementationOnce(async () => ({ streamKey: { value: 'sk_2' } }));
+
+    expect(await video.replaceStreamKey('channel')).toBe('sk_2');
   });
 });

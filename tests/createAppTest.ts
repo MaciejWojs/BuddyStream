@@ -56,6 +56,7 @@ export function createAppTest() {
     revokeGlobalRolePermission: useCases.authorization.revokeGlobalRolePermission(),
     revokeStreamerRole: useCases.authorization.revokeStreamerRole(),
     revokeStreamerRolePermission: useCases.authorization.revokeStreamerRolePermission(),
+    replaceStreamKey: useCases.channels.replaceStreamKey(),
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),
     streams: repositories.streamRepository(),

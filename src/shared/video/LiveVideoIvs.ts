@@ -1,4 +1,14 @@
-import { CreateChannelCommand, DeleteChannelCommand, type IvsClient, paginateListStreams } from '@aws-sdk/client-ivs';
+import {
+  ChannelNotBroadcasting,
+  CreateChannelCommand,
+  CreateStreamKeyCommand,
+  DeleteChannelCommand,
+  DeleteStreamKeyCommand,
+  type IvsClient,
+  ListStreamKeysCommand,
+  paginateListStreams,
+  StopStreamCommand
+} from '@aws-sdk/client-ivs';
 
 import { type ILiveVideo, type VideoSession } from './ILiveVideo';
 
@@ -36,5 +46,31 @@ export class LiveVideoIvs implements ILiveVideo {
       }
     }
     return sessions;
+  }
+
+  async replaceStreamKey(channelArn: string) {
+    // IVS allows one key per channel. There is none if an earlier attempt failed halfway.
+    const { streamKeys } = await this.client.send(new ListStreamKeysCommand({ channelArn }));
+    for (const { arn } of streamKeys ?? []) {
+      await this.client.send(new DeleteStreamKeyCommand({ arn }));
+    }
+    // Only now, because OBS reconnects as long as the key works.
+    await this.stopStream(channelArn);
+
+    const { streamKey } = await this.client.send(new CreateStreamKeyCommand({ channelArn }));
+    if (!streamKey?.value) {
+      throw new Error('IVS returned no stream key');
+    }
+    return streamKey.value;
+  }
+
+  private async stopStream(channelArn: string) {
+    try {
+      await this.client.send(new StopStreamCommand({ channelArn }));
+    } catch (error) {
+      if (!(error instanceof ChannelNotBroadcasting)) {
+        throw error;
+      }
+    }
   }
 }

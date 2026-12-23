@@ -73,6 +73,21 @@ describe('streaming HTTP API', () => {
     expect(foreign.status).toBe(404);
   });
 
+  it('replaces the broadcasting key only for the owner of the channel', async () => {
+    const { accessToken, channel, client, cookie } = openStreaming();
+    const owner = await accessToken(userId());
+    const { id: channelId } = await channel(owner);
+    const { ingest } = client.api.v1.channels[':channelId'];
+
+    const foreign = await ingest.key.$post({ ...cookie(await accessToken(userId())), param: { channelId } });
+    const replaced = await ingest.key.$post({ ...cookie(owner), param: { channelId } });
+
+    expect(foreign.status).toBe(404);
+    expect(replaced.status).toBe(204);
+    const response = await ingest.$get({ ...cookie(owner), param: { channelId } });
+    expect(await response.json()).toMatchObject({ streamKey: `sk_eu-central-1_${channelId}_new` });
+  });
+
   it('cancels a stream once', async () => {
     const { accessToken, channel, client, cookie, stream } = openStreaming();
     const token = await accessToken(userId());

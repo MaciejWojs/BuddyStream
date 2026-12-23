@@ -13,3 +13,5 @@ export const getChannelIngestParamsSchema = z.compile(
     })
   })
 );
+
+export const replaceStreamKeyParamsSchema = getChannelIngestParamsSchema;
