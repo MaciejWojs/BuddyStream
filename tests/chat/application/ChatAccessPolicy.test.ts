@@ -43,15 +43,15 @@ async function globalUserWith(codes: string[], context: Awaited<ReturnType<typeo
   return user;
 }
 
-function streamOf(channelId: ChannelId, status: 'live' | 'ready') {
+function streamOf(channelId: ChannelId, status: StreamStatus) {
   const createdAt = new Date('2026-01-01T00:00:00.000Z');
-  const startedAt = status === 'live' ? createdAt : null;
+  const startedAt = status === StreamStatus.LIVE ? createdAt : null;
   return new Stream(
     new StreamId(),
     channelId,
     new StreamTitle('Wieczór'),
     new StreamDescription('Rozmowa'),
-    new StreamStatus(status),
+    status,
     null,
     null,
     null,
@@ -169,7 +169,7 @@ describe('ChatAccessPolicy', () => {
     it('rejects a stream that is not live', async () => {
       const { policy, streams } = await setup();
       // Another channel: this one already has its live stream, and a channel has one active stream at a time.
-      const ready = streamOf(new ChannelId(), 'ready');
+      const ready = streamOf(new ChannelId(), StreamStatus.READY);
       await streams.save(ready);
 
       await expect(policy.liveStream(ready.id)).rejects.toEqual(error('chat.stream.not_live'));
@@ -194,7 +194,7 @@ describe('ChatAccessPolicy', () => {
 
     it('rejects a live stream whose channel is gone', async () => {
       const { policy, streams } = await setup();
-      const orphan = streamOf(new ChannelId(), 'live');
+      const orphan = streamOf(new ChannelId(), StreamStatus.LIVE);
       await streams.save(orphan);
 
       await expect(policy.moderatedStream(orphan.id)).rejects.toEqual(error('chat.stream.not_found'));

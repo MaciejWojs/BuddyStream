@@ -5,6 +5,7 @@ import { Stream } from '../../domain/entities/Stream';
 import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
 import { IvsStreamId } from '../../domain/value-objects/IvsStreamId';
+import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 import { MarkStreamEnded } from './MarkStreamEnded';
 import { MarkStreamLive } from './MarkStreamLive';
 
@@ -54,7 +55,7 @@ export class SyncLiveStreams {
   }
 
   private async sync(stream: Stream, session: VideoSession | undefined, lostBefore: Date | undefined) {
-    if (stream.status.value === 'ready') {
+    if (stream.status === StreamStatus.READY) {
       if (session) {
         await this.markStreamLive.execute(stream.id, session.startedAt, new IvsStreamId(session.id));
       }

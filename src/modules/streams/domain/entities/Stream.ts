@@ -61,24 +61,24 @@ export class Stream {
 
   markEnded(endedAt: Date) {
     const { startedAt } = this.period;
-    if (this.status.value !== 'live' || !startedAt) {
+    if (this.status !== StreamStatus.LIVE || !startedAt) {
       throw new StreamError('stream.status.not_live');
     }
 
     return this.copy({
-      status: new StreamStatus('ended'),
+      status: StreamStatus.ENDED,
       // IVS and this server have different clocks.
       period: StreamPeriod.create(startedAt, endedAt < startedAt ? startedAt : endedAt)
     });
   }
 
   markLive(startedAt: Date, ivsStreamId: IvsStreamId) {
-    if (this.status.value !== 'ready') {
+    if (this.status !== StreamStatus.READY) {
       throw new StreamError('stream.status.not_ready');
     }
 
     return this.copy({
-      status: new StreamStatus('live'),
+      status: StreamStatus.LIVE,
       ivsStreamId,
       period: StreamPeriod.create(startedAt, null)
     });

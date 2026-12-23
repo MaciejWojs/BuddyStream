@@ -6,6 +6,7 @@ import { IChannelRepository } from '@/modules/channels/domain/repositories/IChan
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { ChatError } from '../domain/errors/ChatErrors';
@@ -45,7 +46,7 @@ export class ChatAccessPolicy {
 
   async liveStreamId(channelId: ChannelId) {
     const stream = await this.streamRepository.findActiveByChannelId(channelId);
-    return stream?.status.value === 'live' ? stream.id : null;
+    return stream?.status === StreamStatus.LIVE ? stream.id : null;
   }
 
   async liveStream(streamId: StreamId) {
@@ -53,7 +54,7 @@ export class ChatAccessPolicy {
     if (!stream) {
       throw new ChatError('chat.stream.not_found');
     }
-    if (stream.status.value !== 'live') {
+    if (stream.status !== StreamStatus.LIVE) {
       throw new ChatError('chat.stream.not_live');
     }
     return stream;

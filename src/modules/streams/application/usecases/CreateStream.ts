@@ -38,7 +38,7 @@ export class CreateStream {
       channelId,
       title,
       description,
-      new StreamStatus('ready'),
+      StreamStatus.READY,
       null,
       null,
       null,

@@ -63,7 +63,7 @@ const stream = {
   channel_id: randomUUIDv7(),
   title: 'Wieczór',
   description: 'Rozmowa',
-  status: 'ended',
+  status: 'ended' as const,
   thumbnail_key: 'thumbnails/1.webp',
   thumbnail_placeholder: 'placeholder',
   likes_count: 12,
