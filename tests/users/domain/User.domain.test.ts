@@ -104,18 +104,34 @@ describe('Username', () => {
     );
   });
 
-  it.each(['Ada_Lovelace-1815', '_ada'])('accepts %j', (name) => {
+  it.each(['Ada_Lovelace-1815', '_ada', '__Nick__', 'a_b', 'x--y', 'jan123'])('accepts %j', (name) => {
     expect(new Username(name).value).toBe(name);
   });
 
-  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n'])('rejects %j', (name) => {
-    expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
-  });
-
-  it.each(['1ada', '-ada', '__ada', '_1ada', '---', '___'])(
-    'rejects %j, which does not start with a letter',
-    (name) => {
-      expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
+  it.each([
+    [
+      'other characters',
+      [
+        'ada lovelace',
+        'ada/lovelace',
+        'ada?',
+        'ada#1',
+        'ada.l',
+        'ada@l',
+        'żaneta',
+        'аda',
+        'ada\n',
+        'ada\u200b',
+        '😀😀😀'
+      ]
+    ],
+    ['no letter at the start', ['1ada', '-ada', '___ada', '_1ada', '_-ada', '123', '---', '___', '-_-']],
+    ['more than two _ or - in a row', ['ada---lovelace', 'ada___lovelace', 'ada_-_lovelace', 'lovelace___']],
+    ['- at the end', ['ada-', 'lovelace--']],
+    ['more _ and - than other characters', ['a--b-', 'a__', '_a_', '__a__', '__ab_c__', 'a_-b_-c__']]
+  ])('rejects %s', (_reason, names) => {
+    for (const name of names) {
+      expect(() => new Username(name), name).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
     }
-  );
+  });
 });
