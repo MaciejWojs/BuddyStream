@@ -2,6 +2,7 @@ import { IvsClient } from '@aws-sdk/client-ivs';
 
 import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type ChatBlockCache } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
+import { type ChatReactionStore } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 import { LiveVideoIvs } from '@/shared/video/LiveVideoIvs';
 import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
@@ -11,7 +12,7 @@ import { RepositoryFactory } from './RepositoryFactory';
 
 const IVS_TIMEOUT_MS = 3_000;
 
-export function productionRepositories(cache?: ChatBlockCache) {
+export function productionRepositories(cache?: ChatBlockCache & ChatReactionStore) {
   return new RepositoryFactory(new DbDaoFactory(), createMediaStorageS3(s3Config()), cache, broadcasting());
 }
 

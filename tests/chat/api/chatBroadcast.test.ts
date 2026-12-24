@@ -67,6 +67,17 @@ describe('broadcastChat', () => {
     ]);
   });
 
+  it('tells the room the new counts, but not who has reacted', async () => {
+    const { author, reactToStream, stream } = await liveMessage();
+    const heard = listen();
+
+    await reactToStream.execute(author.userId, stream.id, 'like');
+
+    expect(heard).toEqual([
+      [streamRoom(stream.id.value), 'chat.reactions.changed', { dislikes: 0, likes: 1, streamId: stream.id.value }]
+    ]);
+  });
+
   it('says nothing when nothing has changed', async () => {
     const { author, owner, removeChatMessage, restoreChatMessage, sent, stream, unblockChatUser } = await liveMessage();
     await removeChatMessage.execute(sent.id, owner.userId);

@@ -59,5 +59,8 @@ export const chatDomainEvents = {
   'chat.message.deleted': messageEvent,
   'chat.message.edited': messageEvent,
   'chat.message.restored': messageEvent,
-  'chat.message.sent': messageEvent
+  'chat.message.sent': messageEvent,
+  'chat.reactions.changed': z.compile(
+    z.object({ dislikes: z.int().nonnegative(), likes: z.int().nonnegative(), streamId: idCodec(StreamId) })
+  )
 } as const satisfies Record<`chat.${string}`, z.ZodType>;

@@ -9,6 +9,7 @@ import { type IStreamerUserRoleRepository } from '@/modules/authorization/domain
 import { type IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type IChatBlockRepository } from '@/modules/chat/domain/repositories/IChatBlock.repository';
 import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/IChatMessage.repository';
+import { type IChatReactionRepository } from '@/modules/chat/domain/repositories/IChatReaction.repository';
 import { type IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { type IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
@@ -21,6 +22,7 @@ export interface IRepositoryFactory {
   channelRepository(): IChannelRepository;
   chatBlockRepository(): IChatBlockRepository;
   chatMessageRepository(): IChatMessageRepository;
+  chatReactionRepository(): IChatReactionRepository;
   followRepository(): IFollowRepository;
   globalRolePermissionRepository(): IGlobalRolePermissionRepository;
   globalRoleRepository(): IGlobalRoleRepository;

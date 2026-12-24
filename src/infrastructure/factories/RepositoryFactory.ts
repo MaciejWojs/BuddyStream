@@ -13,6 +13,11 @@ import {
 } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
+import {
+  ChatReactionRepository,
+  type ChatReactionStore,
+  memoryReactionStore
+} from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
@@ -23,12 +28,16 @@ import { type IDbDaoFactory } from './IDbDaoFactory';
 import { type IRepositoryFactory } from './IRepositoryFactory';
 
 export class RepositoryFactory implements IRepositoryFactory {
+  private readonly reactions: ChatReactionStore;
+
   constructor(
     private readonly dao: IDbDaoFactory,
     private readonly media: IMediaStorage,
-    private readonly cache?: ChatBlockCache,
+    private readonly cache?: ChatBlockCache & ChatReactionStore,
     private readonly live?: Broadcasting
-  ) {}
+  ) {
+    this.reactions = cache ?? memoryReactionStore();
+  }
 
   broadcasting() {
     return this.live;
@@ -45,6 +54,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   chatMessageRepository() {
     return new ChatMessageRepository(this.dao.chatMessageDao());
+  }
+
+  chatReactionRepository() {
+    return new ChatReactionRepository(this.reactions);
   }
 
   followRepository() {

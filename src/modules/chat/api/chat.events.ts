@@ -4,6 +4,8 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type DomainEventName } from '@/shared/domain/events/domainEvents';
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
+import { chatReactions } from '../domain/repositories/IChatReaction.repository';
+
 const MAX_MESSAGE_BODY_LENGTH = APP_CONFIG.database.limits.max_message_body_length;
 
 export const chatJoinEventSchema = z.compile(
@@ -59,6 +61,31 @@ export const chatErrorEventSchema = z.compile(
   })
 );
 
+const chatReactionSchema = z.enum(chatReactions).nullable();
+
+const chatReactionSummarySchema = z.object({
+  dislikes: z.int(),
+  likes: z.int(),
+  own: chatReactionSchema
+});
+
+export const chatReactEventSchema = z.compile(
+  z.object({
+    reaction: chatReactionSchema,
+    streamId: uuidSchema
+  })
+);
+
+export const chatReactAckSchema = z.compile(z.union([chatReactionSummarySchema, chatErrorEventSchema]));
+
+export const chatReactionsChangedSchema = z.compile(
+  z.object({
+    dislikes: z.int(),
+    likes: z.int(),
+    streamId: uuidSchema
+  })
+);
+
 export const chatJoinAckSchema = z.compile(
   z.union([
     z.object({
@@ -67,6 +94,7 @@ export const chatJoinAckSchema = z.compile(
       canDelete: z.boolean(),
       canRestore: z.boolean(),
       messages: z.array(chatMessageEventSchema),
+      reactions: chatReactionSummarySchema,
       streamId: uuidSchema
     }),
     chatErrorEventSchema
@@ -188,7 +216,8 @@ export const chatIncomingEvents = {
   'chat:restore': chatRestoreEventSchema,
   'chat:block': chatBlockEventSchema,
   'chat:unblock': chatUnblockEventSchema,
-  'chat:moderation': chatModerationEventSchema
+  'chat:moderation': chatModerationEventSchema,
+  'chat:react': chatReactEventSchema
 } as const satisfies Record<string, z.ZodType>;
 
 export const chatAckEvents = {
@@ -200,7 +229,8 @@ export const chatAckEvents = {
   'chat:restore': chatRestoreAckSchema,
   'chat:block': chatBlockAckSchema,
   'chat:unblock': chatUnblockAckSchema,
-  'chat:moderation': chatModerationAckSchema
+  'chat:moderation': chatModerationAckSchema,
+  'chat:react': chatReactAckSchema
 } as const satisfies Record<string, z.ZodType>;
 
 /** Not the domain events themselves: those hold more than clients may see, such as the body of a deleted message. */
@@ -211,5 +241,6 @@ export const chatOutgoingEvents = {
   'chat.message.deleted': chatDeleteResultSchema,
   'chat.message.restored': chatMessageEventSchema,
   'chat.block.placed': chatBlockResultSchema,
-  'chat.block.lifted': chatUnblockEventSchema
+  'chat.block.lifted': chatUnblockEventSchema,
+  'chat.reactions.changed': chatReactionsChangedSchema
 } as const satisfies Partial<Record<DomainEventName | 'chat:error', z.ZodType>>;

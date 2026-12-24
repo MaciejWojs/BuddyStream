@@ -34,6 +34,7 @@ export const domainLimitsSchema = z.strictObject({
         edit: positiveInt,
         join: positiveInt,
         moderate: positiveInt,
+        react: positiveInt,
         send: positiveInt
       })
     })

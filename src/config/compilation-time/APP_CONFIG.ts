@@ -92,6 +92,7 @@ export const APP_CONFIG = defineConfig({
           edit: 3,
           join: 10,
           moderate: 10,
+          react: 5,
           send: 5
         }
       }

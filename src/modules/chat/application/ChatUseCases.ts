@@ -12,6 +12,7 @@ import { JoinChat } from './usecases/JoinChat';
 import { ListChatBlocks } from './usecases/ListChatBlocks';
 import { ListChatModeration } from './usecases/ListChatModeration';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
+import { ReactToStream } from './usecases/ReactToStream';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
 import { RestoreChatMessage } from './usecases/RestoreChatMessage';
 import { SendChatMessage } from './usecases/SendChatMessage';
@@ -61,7 +62,12 @@ export class ChatUseCases {
   }
 
   joinChat() {
-    return new JoinChat(this.access(), this.getChatAccess(), this.listRecentChatMessages());
+    return new JoinChat(
+      this.access(),
+      this.getChatAccess(),
+      this.listRecentChatMessages(),
+      this.repositories.chatReactionRepository()
+    );
   }
 
   listChatBlocks() {
@@ -78,6 +84,10 @@ export class ChatUseCases {
 
   listRecentChatMessages() {
     return new ListRecentChatMessages(this.repositories.chatMessageRepository());
+  }
+
+  reactToStream() {
+    return new ReactToStream(this.access(), this.repositories.chatReactionRepository(), this.events);
   }
 
   removeChatMessage() {

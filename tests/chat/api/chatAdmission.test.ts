@@ -53,7 +53,7 @@ describe('chatAdmission', () => {
     const now = () => 1_700_000_000_000;
     const admission = chatAdmission(memoryRateCounter(now), now);
     const { per_second } = APP_CONFIG.domain.limits.chat;
-    const allowed = { edit: 0, join: 0, moderate: 0, send: 0 };
+    const allowed = { edit: 0, join: 0, moderate: 0, react: 0, send: 0 };
 
     for (const action of Object.keys(allowed) as ChatAction[]) {
       for (let attempt = 0; attempt < 20; attempt += 1) {

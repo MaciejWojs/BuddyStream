@@ -52,6 +52,7 @@ export function createAppTest() {
     messages: repositories.chatMessageRepository(),
     regenerate: useCases.auth.regenerateAccessToken(),
     registerUser: useCases.auth.registerUser(),
+    reactToStream: useCases.chat.reactToStream(),
     removeChatMessage: useCases.chat.removeChatMessage(),
     restoreChatMessage: useCases.chat.restoreChatMessage(),
     revokeGlobalRole: useCases.authorization.revokeGlobalRole(),
