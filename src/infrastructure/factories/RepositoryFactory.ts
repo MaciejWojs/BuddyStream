@@ -91,6 +91,10 @@ export class RepositoryFactory implements IRepositoryFactory {
     return new StreamRepository(this.dao.streamDao());
   }
 
+  transaction<T>(work: (repositories: IRepositoryFactory) => Promise<T>): Promise<T> {
+    return this.dao.transaction((dao) => work(new RepositoryFactory(dao, this.media, this.cache, this.live)));
+  }
+
   userRepository() {
     return new UserRepository(this.dao.userDao());
   }

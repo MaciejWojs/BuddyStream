@@ -32,5 +32,7 @@ export interface IRepositoryFactory {
   streamerRoleRepository(): IStreamerRoleRepository;
   streamerUserRoleRepository(): IStreamerUserRoleRepository;
   streamRepository(): IStreamRepository;
+  /** Everything `work` does through the given repositories is saved together or not at all. */
+  transaction<T>(work: (repositories: IRepositoryFactory) => Promise<T>): Promise<T>;
   userRepository(): IUserRepository;
 }

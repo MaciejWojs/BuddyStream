@@ -109,6 +109,10 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
     return this.streamerUserRoles;
   }
 
+  transaction<T>(work: (dao: IDbDaoFactory) => Promise<T>): Promise<T> {
+    return work(this);
+  }
+
   userDao() {
     this.users ??= new UserDaoTest();
     return this.users;

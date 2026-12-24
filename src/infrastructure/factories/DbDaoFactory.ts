@@ -1,4 +1,4 @@
-import { db } from '@/infrastructure/db/client';
+import { type DatabaseClient, db as database } from '@/infrastructure/db/client';
 import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
 import { GlobalRoleDao } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao';
 import { GlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao';
@@ -17,59 +17,65 @@ import { UserDao } from '@/modules/users/infrastructure/dao/User.dao';
 import { type IDbDaoFactory } from './IDbDaoFactory';
 
 export class DbDaoFactory implements IDbDaoFactory {
+  constructor(private readonly db: DatabaseClient = database) {}
+
   channelDao() {
-    return new ChannelDao(db);
+    return new ChannelDao(this.db);
   }
 
   chatBlockDao() {
-    return new ChatBlockDao(db);
+    return new ChatBlockDao(this.db);
   }
 
   chatMessageDao() {
-    return new ChatMessageDao(db);
+    return new ChatMessageDao(this.db);
   }
 
   followDao() {
-    return new FollowDao(db);
+    return new FollowDao(this.db);
   }
 
   globalRoleDao() {
-    return new GlobalRoleDao(db);
+    return new GlobalRoleDao(this.db);
   }
 
   globalRolePermissionDao() {
-    return new GlobalRolePermissionDao(db);
+    return new GlobalRolePermissionDao(this.db);
   }
 
   globalUserRoleDao() {
-    return new GlobalUserRoleDao(db);
+    return new GlobalUserRoleDao(this.db);
   }
 
   permissionDao() {
-    return new PermissionDao(db);
+    return new PermissionDao(this.db);
   }
 
   refreshTokenDao() {
-    return new RefreshTokenDao(db);
+    return new RefreshTokenDao(this.db);
   }
 
   streamDao() {
-    return new StreamDao(db);
+    return new StreamDao(this.db);
   }
 
   streamerRoleDao() {
-    return new StreamerRoleDao(db);
+    return new StreamerRoleDao(this.db);
   }
 
   streamerRolePermissionDao() {
-    return new StreamerRolePermissionDao(db);
+    return new StreamerRolePermissionDao(this.db);
   }
 
   streamerUserRoleDao() {
-    return new StreamerUserRoleDao(db);
+    return new StreamerUserRoleDao(this.db);
+  }
+
+  transaction<T>(work: (dao: IDbDaoFactory) => Promise<T>): Promise<T> {
+    return this.db.transaction((tx) => work(new DbDaoFactory(tx)));
   }
 
   userDao() {
-    return new UserDao(db);
+    return new UserDao(this.db);
   }
 }

@@ -27,5 +27,7 @@ export interface IDbDaoFactory {
   streamerRoleDao(): IStreamerRoleDao;
   streamerRolePermissionDao(): IStreamerRolePermissionDao;
   streamerUserRoleDao(): IStreamerUserRoleDao;
+  /** Everything `work` does through the given factory is saved together or not at all. */
+  transaction<T>(work: (dao: IDbDaoFactory) => Promise<T>): Promise<T>;
   userDao(): IUserDao;
 }
