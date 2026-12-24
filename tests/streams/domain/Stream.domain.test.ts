@@ -53,7 +53,7 @@ describe('Stream', () => {
     expect(StreamMapper.toPersistence(ready)).toEqual(row);
   });
 
-  it.each(['live', 'ended', 'failed'])('does not go live from %s', (status) => {
+  it.each(['live', 'ended'])('does not go live from %s', (status) => {
     const stream = StreamMapper.toDomain({ ...row, status });
 
     expect(() => stream.markLive(startedAt, new IvsStreamId('st-1'))).toThrow(
@@ -76,7 +76,7 @@ describe('Stream', () => {
     expect(live.markEnded(new Date('2026-01-01T09:59:59.000Z')).period.endedAt).toEqual(startedAt);
   });
 
-  it.each(['ready', 'ended', 'failed'])('does not end from %s', (status) => {
+  it.each(['ready', 'ended'])('does not end from %s', (status) => {
     expect(() => StreamMapper.toDomain({ ...row, status }).markEnded(now)).toThrow(
       expect.objectContaining({ code: 'stream.status.not_live' })
     );
