@@ -1,5 +1,6 @@
 import { describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 
+import { randomUUIDv7 } from 'bun';
 import { sign } from 'hono/jwt';
 
 import { createHttpApp } from '@/bootstrap/createHttpApp';
@@ -20,9 +21,13 @@ import { account } from '../authorization/application/fixtures';
 
 const startedAt = new Date('2026-01-01T00:00:00.000Z');
 
-async function open(userId: UserId, secondsLeft = 60) {
+async function open(userId: UserId, secondsLeft = 60, sid = randomUUIDv7()) {
   const exp = Math.floor(Date.now() / 1000) + secondsLeft;
-  const token = await sign({ exp, sub: userId.value }, EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'), 'HS256');
+  const token = await sign(
+    { exp, sid, sub: userId.value },
+    EnvProvider.getInstance().get('ACCESS_TOKEN_SECRET'),
+    'HS256'
+  );
   const { events, repositories } = appTest();
   broadcastStreams(events, userEvents, { emitToRoom() {} });
   const response = await createHttpApp(repositories, events).request('/api/v1/events', {
@@ -97,6 +102,18 @@ describe('GET /events', () => {
     userEvents.close();
 
     expect((await reader.read()).done).toBe(true);
+  });
+
+  it('ends only the connections of the session that has ended', async () => {
+    const [user, sid] = [new UserId(), randomUUIDv7()];
+    const [ended, other] = [await open(user, 60, sid), await open(user)];
+    await Promise.all([ended.next(), other.next()]);
+
+    userEvents.closeSession(sid);
+
+    expect((await ended.reader.read()).done).toBe(true);
+    expect(await Promise.race([other.next(), Bun.sleep(20).then(() => 'open')])).toBe('open');
+    await other.reader.cancel();
   });
 
   it('rejects an expired token', async () => {

@@ -47,19 +47,20 @@ describe('UserEvents', () => {
   it('closes the open connections only', () => {
     const events = new UserEvents();
     const closed: string[] = [];
-    events.subscribe(
-      'ada',
-      () => {},
-      () => closed.push('open')
-    );
-    events.subscribe(
-      'ada',
-      () => {},
-      () => closed.push('left')
-    )();
+    events.onClose('session', () => {
+      closed.push('open');
+    });
+    events.onClose('session', () => {
+      closed.push('ended');
+    })();
+    events.onClose('other', () => {
+      closed.push('other');
+    });
+
+    events.closeSession('session');
+    expect(closed).toEqual(['open']);
 
     events.close();
-
-    expect(closed).toEqual(['open']);
+    expect(closed).toEqual(['open', 'open', 'other']);
   });
 });

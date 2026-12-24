@@ -17,16 +17,16 @@ export function createEventsRouter() {
 
     const expiresAt = session.exp * 1000;
     return streamSSE(c, async (stream) => {
-      const unsubscribe = userEvents.subscribe(
-        session.sub,
-        ({ data, id, type }) => {
-          void stream.writeSSE({ data: JSON.stringify(data), event: type, id });
-        },
-        () => {
-          void stream.close();
-        }
-      );
-      stream.onAbort(unsubscribe);
+      const unsubscribe = userEvents.subscribe(session.sub, ({ data, id, type }) => {
+        void stream.writeSSE({ data: JSON.stringify(data), event: type, id });
+      });
+      const forget = userEvents.onClose(session.sid, () => {
+        void stream.close();
+      });
+      stream.onAbort(() => {
+        unsubscribe();
+        forget();
+      });
       try {
         while (!stream.aborted && !stream.closed && Date.now() < expiresAt) {
           await stream.write(': ping\n\n');
@@ -34,6 +34,7 @@ export function createEventsRouter() {
         }
       } finally {
         unsubscribe();
+        forget();
       }
     });
   });
