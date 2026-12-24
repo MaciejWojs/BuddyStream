@@ -58,6 +58,16 @@ describe('ChangeUsername', () => {
     expect((await users.findById(grace.userId))?.username.value).toBe('grace');
   });
 
+  it('rejects a reserved name', async () => {
+    const { users, changeUsername } = appTest();
+    const account = user('ada', 'ada@example.com');
+    await users.save(account);
+
+    await expect(changeUsername.execute(account.userId, new Username('support'))).rejects.toEqual(
+      expect.objectContaining({ code: 'user.username.reserved' })
+    );
+  });
+
   it('rejects a missing user', async () => {
     const { changeUsername } = appTest();
 

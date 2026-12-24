@@ -2,6 +2,8 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { PLATFORM_USER_ROLE_NAME } from '@/modules/authorization/application/seed/AuthorizationSeed';
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { User } from '@/modules/users/domain/entities/User';
+import { UserError } from '@/modules/users/domain/errors/UserErrors';
+import { isReservedUsername } from '@/modules/users/domain/reservedUsernames';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Password';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -11,6 +13,9 @@ export class RegisterUser {
   constructor(private readonly repositories: IRepositoryFactory) {}
 
   async execute(email: Email, password: Password, username: Username): Promise<User> {
+    if (isReservedUsername(username.value)) {
+      throw new UserError('user.username.reserved');
+    }
     const role = await this.repositories.globalRoleRepository().findByName(PLATFORM_USER_ROLE_NAME);
     if (!role) {
       throw new AuthorizationError('role.global.not_found');

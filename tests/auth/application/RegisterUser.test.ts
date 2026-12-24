@@ -38,6 +38,15 @@ describe('RegisterUser', () => {
     );
   });
 
+  it('rejects a reserved username', async () => {
+    const { registerUser, users } = appTest();
+
+    await expect(registerUser.execute(email, password, new Username('Adm1n'))).rejects.toEqual(
+      expect.objectContaining({ code: 'user.username.reserved' })
+    );
+    expect(await users.findByEmail(email)).toBeNull();
+  });
+
   it('rejects registration when the platform user role is missing', async () => {
     const { registerUser, users } = appTest();
 
