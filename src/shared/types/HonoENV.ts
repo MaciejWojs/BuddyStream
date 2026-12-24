@@ -1,6 +1,8 @@
 export type JwtPayload = {
   /** Seconds since the epoch. */
   exp: number;
+  /** The session, which is the id of the refresh token. */
+  sid: string;
   sub: string;
 };
 

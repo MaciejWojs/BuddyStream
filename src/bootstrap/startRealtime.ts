@@ -65,6 +65,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
 
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     socketServer.disconnectSession(sessionId.value);
+    userEvents.closeSession(sessionId.value);
   });
   const joined = store ? events.join(store, crypto.randomUUID()) : Promise.resolve();
 

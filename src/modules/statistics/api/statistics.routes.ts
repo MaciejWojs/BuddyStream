@@ -29,7 +29,7 @@ export function createStatisticsRouter(useCases: UseCaseFactory) {
       const expiresAt = session.exp * 1000;
       const query = useCases.statistics.getLiveStatistics();
       return streamSSE(c, async (stream) => {
-        const forget = userEvents.onClose(() => {
+        const forget = userEvents.onClose(session.sid, () => {
           void stream.close();
         });
         stream.onAbort(forget);

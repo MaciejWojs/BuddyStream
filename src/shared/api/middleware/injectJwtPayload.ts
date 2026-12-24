@@ -51,6 +51,10 @@ export const injectJwtPayload = defineMiddleware<ENV>(async (c, next) => {
   }
 
   const userId = new UserId(decodedPayload.sub as string);
-  c.set('jwt-payload', { exp: decodedPayload.exp as number, sub: userId.value });
+  c.set('jwt-payload', {
+    exp: decodedPayload.exp as number,
+    sid: decodedPayload.sid as string,
+    sub: userId.value
+  });
   await next();
 });
