@@ -19,7 +19,8 @@ export const configSchema = z
   })
   .superRefine((config, ctx) => {
     const minUsername = config.domain.limits.users.min_username_length;
-    const maxUsername = config.database.limits.users.max_username_length;
+    const maxUsername = config.domain.limits.users.max_username_length;
+    const maxStoredUsername = config.database.limits.users.max_username_length;
     const minPassword = config.domain.limits.users.min_password_length;
     const maxPassword = config.domain.limits.users.max_password_length;
     const minRefreshTokenSecret = config.domain.limits.refresh_tokens.min_secret_length;
@@ -35,6 +36,13 @@ export const configSchema = z
         code: 'custom',
         message: 'min username length cannot exceed max username length',
         path: ['domain', 'limits', 'users', 'min_username_length']
+      });
+    }
+    if (maxUsername > maxStoredUsername) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'max username length cannot exceed the length of its column',
+        path: ['domain', 'limits', 'users', 'max_username_length']
       });
     }
     if (minPassword > maxPassword) {

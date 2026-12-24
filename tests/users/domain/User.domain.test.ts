@@ -90,8 +90,7 @@ describe('Email', () => {
 
 describe('Username', () => {
   it('accepts both ends of the allowed length and nothing longer', () => {
-    const { min_username_length: min } = domain.limits.users;
-    const { max_username_length: max } = database.limits.users;
+    const { max_username_length: max, min_username_length: min } = domain.limits.users;
 
     expect(new Username('a'.repeat(min)).value).toHaveLength(min);
     expect(new Username('a'.repeat(max)).value).toHaveLength(max);

@@ -8,6 +8,7 @@ export const domainLimitsSchema = z.strictObject({
   limits: z.strictObject({
     users: z.strictObject({
       min_username_length: positiveInt,
+      max_username_length: positiveInt,
       min_password_length: positiveInt,
       max_password_length: positiveInt,
       min_password_strength: z.int().min(0).max(4)
