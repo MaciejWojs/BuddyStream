@@ -45,14 +45,22 @@ describe('ChangeUsername', () => {
     expect((await users.findById(account.userId))?.username.value).toBe('ada');
   });
 
-  it('rejects a name that another user already has', async () => {
+  it('changes only the case of the own name', async () => {
+    const { users, changeUsername } = appTest();
+    const account = user('ada', 'ada@example.com');
+    await users.save(account);
+
+    expect((await changeUsername.execute(account.userId, new Username('Ada'))).username.value).toBe('Ada');
+  });
+
+  it.each(['ada', 'ADA'])('rejects %j when another user is called ada', async (name) => {
     const { users, changeUsername } = appTest();
     const ada = user('ada', 'ada@example.com');
     const grace = user('grace', 'grace@example.com');
     await users.save(ada);
     await users.save(grace);
 
-    await expect(changeUsername.execute(grace.userId, new Username('ada'))).rejects.toEqual(
+    await expect(changeUsername.execute(grace.userId, new Username(name))).rejects.toEqual(
       expect.objectContaining({ code: 'user.username.taken', message: 'Username already taken' })
     );
     expect((await users.findById(grace.userId))?.username.value).toBe('grace');

@@ -27,7 +27,8 @@ describe('RegisterUser', () => {
 
   it.each([
     ['e-mail', email, new Username('eve'), 'user.already_exists'],
-    ['username', new Email('eve@example.com'), username, 'user.username.taken']
+    ['username', new Email('eve@example.com'), username, 'user.username.taken'],
+    ['username in another case', new Email('eve@example.com'), new Username('ADA'), 'user.username.taken']
   ])('rejects a taken %s', async (_, nextEmail, nextUsername, code) => {
     const { registerUser, repositories } = appTest();
     await new AuthorizationSeed(repositories).execute();

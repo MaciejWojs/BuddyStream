@@ -33,7 +33,7 @@ export class DiscoveryDao implements IDiscoveryDao {
     const [channel] = await this.db
       .select({ followers: this.countFollowers(), owner })
       .from(users)
-      .where(eq(users.username, username));
+      .where(eq(sql`lower(${users.username})`, username.toLowerCase()));
     return channel ?? null;
   }
 

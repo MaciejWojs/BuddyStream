@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { getBrokenConstraint } from '@/infrastructure/db/getBrokenConstraint';
@@ -26,7 +26,7 @@ export class UserDao implements IUserDao {
       switch (getBrokenConstraint(error)) {
         case 'users_email_key':
           throw new UserError('user.email.taken');
-        case 'users_username_key':
+        case 'users_username_lower_idx':
           throw new UserError('user.username.taken');
         default:
           throw error;
@@ -57,8 +57,12 @@ export class UserDao implements IUserDao {
     return this.db.select().from(users).where(inArray(users.id, ids));
   }
 
+  /** Ignores the case. */
   async findByUsername(username: string) {
-    const [user] = await this.db.select().from(users).where(eq(users.username, username));
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(sql`lower(${users.username})`, username.toLowerCase()));
     return user ?? null;
   }
 

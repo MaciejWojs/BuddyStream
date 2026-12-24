@@ -22,7 +22,7 @@ export class ChangeUsername {
     }
 
     const taken = await this.userRepository.findByUsername(username);
-    if (taken) {
+    if (taken && taken.userId.value !== userId.value) {
       throw new UserError('user.username.taken');
     }
 
