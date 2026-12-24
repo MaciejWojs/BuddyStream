@@ -11,8 +11,15 @@ const FORCE_UUID_V7 = APP_CONFIG.domain.force_uuid_v7;
 
 export const baseTypeRegistry = z.registry<{ id: string }>();
 
+// It is a part of the address of the channel.
 export const usernameSchema = z
-  .compile(z.string().min(MIN_USERNAME_LENGTH).max(MAX_USERNAME_LENGTH))
+  .compile(
+    z
+      .string()
+      .min(MIN_USERNAME_LENGTH)
+      .max(MAX_USERNAME_LENGTH)
+      .regex(/^[a-zA-Z0-9_-]+$/)
+  )
   .register(baseTypeRegistry, { id: 'Username' });
 
 // Outer spaces are cut off first, so the rules apply to the value that is stored.

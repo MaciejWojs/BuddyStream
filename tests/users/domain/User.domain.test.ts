@@ -104,9 +104,11 @@ describe('Username', () => {
     );
   });
 
-  it('rejects a name that contains whitespace', () => {
-    expect(() => new Username('ada lovelace')).toThrow(
-      expect.objectContaining({ code: 'user.username.whitespace', message: 'Username cannot contain whitespace' })
-    );
+  it('accepts letters, digits, _ and -', () => {
+    expect(new Username('Ada_Lovelace-1815').value).toBe('Ada_Lovelace-1815');
+  });
+
+  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n'])('rejects %j', (name) => {
+    expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
   });
 });
