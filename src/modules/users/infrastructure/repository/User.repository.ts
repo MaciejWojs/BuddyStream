@@ -36,6 +36,11 @@ export class UserRepository implements IUserRepository {
     return user ? UserMapper.toDomain(user) : null;
   }
 
+  async findByIds(ids: UserId[]) {
+    const users = await this.userDao.findByIds(ids.map((id) => id.value));
+    return users.map((user) => UserMapper.toDomain(user));
+  }
+
   async findByUsername(username: Username) {
     const user = await this.userDao.findByUsername(username.value);
     return user ? UserMapper.toDomain(user) : null;

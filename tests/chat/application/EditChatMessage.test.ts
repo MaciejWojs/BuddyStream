@@ -10,6 +10,7 @@ import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle'
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../../appTestContext';
+import { account } from '../../authorization/application/fixtures';
 
 async function liveMessage() {
   const context = appTest();
@@ -26,7 +27,9 @@ async function liveMessage() {
     new Date('2026-01-01T00:00:00.000Z'),
     new IvsStreamId('st-1a2b3c')
   );
-  const authorId = new UserId();
+  const author = account('bob', 'bob@example.com');
+  await context.users.save(author);
+  const authorId = author.userId;
   const sent = await context.sendChatMessage.execute(authorId, stream.id, new ChatMessageBody('Pierwsza'));
   return { ...context, authorId, sent, stream };
 }

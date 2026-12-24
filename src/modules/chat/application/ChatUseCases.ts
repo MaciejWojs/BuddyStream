@@ -78,12 +78,13 @@ export class ChatUseCases {
     return new ListChatModeration(
       this.access(),
       this.repositories.chatBlockRepository(),
-      this.repositories.chatMessageRepository()
+      this.repositories.chatMessageRepository(),
+      this.repositories.userRepository()
     );
   }
 
   listRecentChatMessages() {
-    return new ListRecentChatMessages(this.repositories.chatMessageRepository());
+    return new ListRecentChatMessages(this.repositories.chatMessageRepository(), this.repositories.userRepository());
   }
 
   reactToStream() {
@@ -95,7 +96,12 @@ export class ChatUseCases {
   }
 
   restoreChatMessage() {
-    return new RestoreChatMessage(this.access(), this.repositories.chatMessageRepository(), this.events);
+    return new RestoreChatMessage(
+      this.access(),
+      this.repositories.chatMessageRepository(),
+      this.repositories.userRepository(),
+      this.events
+    );
   }
 
   sendChatMessage() {
@@ -103,6 +109,7 @@ export class ChatUseCases {
       this.access(),
       this.repositories.chatMessageRepository(),
       this.repositories.chatBlockRepository(),
+      this.repositories.userRepository(),
       this.events
     );
   }

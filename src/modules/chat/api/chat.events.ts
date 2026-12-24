@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
 import { type DomainEventName } from '@/shared/domain/events/domainEvents';
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
@@ -46,6 +47,7 @@ export const chatEditResultSchema = z.compile(
 
 export const chatMessageEventSchema = z.compile(
   z.object({
+    author: userSummarySchema,
     authorId: uuidSchema,
     body: z.string(),
     createdAt: z.iso.datetime(),
@@ -187,11 +189,13 @@ export const chatModerationAckSchema = z.compile(
         z.object({
           blockedBy: uuidSchema,
           expiresAt: z.iso.datetime(),
+          user: userSummarySchema,
           userId: uuidSchema
         })
       ),
       messages: z.array(
         z.object({
+          author: userSummarySchema,
           authorId: uuidSchema,
           body: z.string(),
           createdAt: z.iso.datetime(),

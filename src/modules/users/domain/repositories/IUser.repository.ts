@@ -7,6 +7,7 @@ export interface IUserRepository {
   /** Decides on the current user, which nobody else can change in the meantime. */
   change(id: UserId, decide: (user: User) => User): Promise<User>;
   findById(id: UserId): Promise<User | null>;
+  findByIds(ids: UserId[]): Promise<User[]>;
   findByUsername(username: Username): Promise<User | null>;
   findByEmail(email: Email): Promise<User | null>;
   save(user: User): Promise<void>;

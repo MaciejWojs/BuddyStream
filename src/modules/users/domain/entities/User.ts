@@ -1,3 +1,4 @@
+import { type UserSummary } from '../userSummary';
 import { Email } from '../value-objects/Email';
 import { Password } from '../value-objects/Password';
 import { UserId } from '../value-objects/UserId';
@@ -46,5 +47,14 @@ export class User {
       changes.createdAt ?? this.createdAt,
       new Date()
     );
+  }
+
+  summarize(): UserSummary {
+    return {
+      avatarKey: this.avatarKey,
+      avatarPlaceholder: this.avatarPlaceholder,
+      id: this.userId,
+      username: this.username
+    };
   }
 }

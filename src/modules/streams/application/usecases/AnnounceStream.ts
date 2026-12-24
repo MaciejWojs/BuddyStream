@@ -29,12 +29,7 @@ export class AnnounceStream {
     }
     await this.events.publish('stream.started', {
       followerIds,
-      owner: {
-        avatarKey: owner.avatarKey,
-        avatarPlaceholder: owner.avatarPlaceholder,
-        id: owner.userId,
-        username: owner.username
-      },
+      owner: owner.summarize(),
       startedAt,
       streamId: stream.id,
       title: stream.title

@@ -7,6 +7,7 @@ import { Stream } from '@/modules/streams/domain/entities/Stream';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
+import { wireUserSummary } from '@/modules/users/api/wireUserSummary';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { requireSession } from '@/shared/api/session';
@@ -40,12 +41,7 @@ function toDetails({
     ...toStream(stream),
     endedAt: stream.period.endedAt,
     followers,
-    owner: {
-      avatar_key: owner.avatarKey,
-      avatar_placeholder: owner.avatarPlaceholder,
-      id: owner.userId.value,
-      username: owner.username.value
-    },
+    owner: wireUserSummary(owner.summarize()),
     playbackUrl: playbackUrl?.value ?? null,
     startedAt: stream.period.startedAt,
     thumbnail_key: stream.thumbnailKey?.value ?? null,

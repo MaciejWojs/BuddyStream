@@ -25,8 +25,8 @@ const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing
   'chat.message.deleted': ({ message }) => wireDelete(message),
   'chat.message.edited': ({ message }) => wireEdit(message),
   // The clients have dropped the message, so they need all of it, not only its id.
-  'chat.message.restored': ({ message }) => wireMessage(message),
-  'chat.message.sent': ({ message }) => wireMessage(message),
+  'chat.message.restored': ({ author, message }) => wireMessage(message, author),
+  'chat.message.sent': ({ author, message }) => wireMessage(message, author),
   'chat.reactions.changed': ({ streamId, ...counts }) => ({ ...counts, streamId: streamId.value })
 };
 

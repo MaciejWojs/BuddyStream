@@ -3,6 +3,7 @@ import type { Socket } from 'socket.io';
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { wireUserSummary } from '@/modules/users/api/wireUserSummary';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { BlockChatUser } from '../application/usecases/BlockChatUser';
@@ -162,7 +163,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
         ack?.({
           ...permissions,
           blockedUntil: blockedUntil?.toISOString() ?? null,
-          messages: messages.map(wireMessage),
+          messages: messages.map(({ author, message }) => wireMessage(message, author)),
           reactions,
           streamId: data.streamId
         });
@@ -247,7 +248,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
     if (!restored) {
       return;
     }
-    ack?.(wireMessage(restored.message));
+    ack?.(wireMessage(restored.message, restored.author));
   });
 
   sockets.on(socket, 'chat:block', async (data, ack) => {
@@ -297,13 +298,14 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       return;
     }
     ack?.({
-      blocks: moderation.blocks.map((block) => ({
+      blocks: moderation.blocks.map(({ block, user }) => ({
         blockedBy: block.blockedBy.value,
         expiresAt: block.expiresAt.toISOString(),
+        user: wireUserSummary(user),
         userId: block.userId.value
       })),
-      messages: moderation.removed.map(({ deletedBy, message }) => ({
-        ...wireMessage(message),
+      messages: moderation.removed.map(({ author, deletedBy, message }) => ({
+        ...wireMessage(message, author),
         ...wireDelete(message),
         deletedBy: deletedBy.value
       })),

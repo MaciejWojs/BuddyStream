@@ -121,8 +121,10 @@ describe('showSocketEvents', () => {
 
 describe('socket acknowledgements', () => {
   const streamId = randomUUIDv7();
+  const authorId = randomUUIDv7();
   const message = {
-    authorId: randomUUIDv7(),
+    author: { avatar_key: null, avatar_placeholder: null, id: authorId, username: 'bob' },
+    authorId,
     body: 'hi',
     createdAt: '2026-12-12T12:00:00.000Z',
     id: randomUUIDv7(),

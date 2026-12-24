@@ -57,6 +57,10 @@ export class UserDaoTest implements IUserDao {
     return this.copy(this.byId.get(id));
   }
 
+  async findByIds(ids: string[]) {
+    return this.rows.filter((row) => ids.includes(row.id)).map((row) => ({ ...row }));
+  }
+
   async findByUsername(username: string) {
     if (!this.usernames.has(username)) {
       return null;

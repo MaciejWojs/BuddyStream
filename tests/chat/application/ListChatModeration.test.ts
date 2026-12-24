@@ -17,10 +17,12 @@ describe('ListChatModeration', () => {
 
     const { blocks, removed } = await listChatModeration.execute(stream.id, owner.userId);
 
-    expect(removed.map(({ deletedBy, message }) => [message.id.value, deletedBy.value])).toEqual([
-      [sent.id.value, owner.userId.value]
+    expect(
+      removed.map(({ author, deletedBy, message }) => [message.id.value, author.username.value, deletedBy.value])
+    ).toEqual([[sent.id.value, 'bob', owner.userId.value]]);
+    expect(blocks.map(({ block, user }) => [block.userId.value, user.username.value])).toEqual([
+      [author.userId.value, 'bob']
     ]);
-    expect(blocks.map(({ userId }) => userId.value)).toEqual([author.userId.value]);
   });
 
   it('no longer lists a restored message', async () => {
