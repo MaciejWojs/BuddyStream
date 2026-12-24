@@ -13,6 +13,10 @@ import { GetStreamChannel } from '@/modules/chat/application/usecases/GetStreamC
 import { JoinChat } from '@/modules/chat/application/usecases/JoinChat';
 import { type ListRecentChatMessages } from '@/modules/chat/application/usecases/ListRecentChatMessages';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
+import {
+  ChatReactionRepository,
+  memoryReactionStore
+} from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 
@@ -81,7 +85,8 @@ function attach(
       {
         execute: async () => ({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false })
       } as unknown as GetChatAccess,
-      { execute } as unknown as ListRecentChatMessages
+      { execute } as unknown as ListRecentChatMessages,
+      new ChatReactionRepository(memoryReactionStore())
     )
   } as unknown as ChatSocketDeps;
   const server = {
@@ -168,6 +173,7 @@ describe('chat:join', () => {
       canDelete: false,
       canRestore: false,
       messages: [],
+      reactions: { dislikes: 0, likes: 0, own: null },
       streamId
     });
     expect(opened.rooms.has(streamRoom(streamId))).toBe(true);
@@ -277,7 +283,8 @@ describe('rate limits', () => {
     ['chat:restore', 'moderate'],
     ['chat:block', 'moderate'],
     ['chat:unblock', 'moderate'],
-    ['chat:moderation', 'moderate']
+    ['chat:moderation', 'moderate'],
+    ['chat:react', 'react']
   ] as const)('%s uses the limit for "%s"', async (event, action) => {
     const opened = openSocket();
     opened.rooms.add(streamRoom(streamId));

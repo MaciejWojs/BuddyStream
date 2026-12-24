@@ -26,7 +26,8 @@ const views: { [K in ChatBroadcast]: (event: DomainEvent<K>) => z.infer<Outgoing
   'chat.message.edited': ({ message }) => wireEdit(message),
   // The clients have dropped the message, so they need all of it, not only its id.
   'chat.message.restored': ({ message }) => wireMessage(message),
-  'chat.message.sent': ({ message }) => wireMessage(message)
+  'chat.message.sent': ({ message }) => wireMessage(message),
+  'chat.reactions.changed': ({ streamId, ...counts }) => ({ ...counts, streamId: streamId.value })
 };
 
 export function broadcastChat(events: DomainEvents, sockets: ChatRooms) {

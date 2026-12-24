@@ -80,13 +80,16 @@ describe('inspectSocketEvents', () => {
       { direction: 'ACK', name: 'chat:unblock' },
       { direction: 'IN', name: 'chat:moderation' },
       { direction: 'ACK', name: 'chat:moderation' },
+      { direction: 'IN', name: 'chat:react' },
+      { direction: 'ACK', name: 'chat:react' },
       { direction: 'OUT', name: 'chat:error' },
       { direction: 'OUT', name: 'chat.message.sent' },
       { direction: 'OUT', name: 'chat.message.edited' },
       { direction: 'OUT', name: 'chat.message.deleted' },
       { direction: 'OUT', name: 'chat.message.restored' },
       { direction: 'OUT', name: 'chat.block.placed' },
-      { direction: 'OUT', name: 'chat.block.lifted' }
+      { direction: 'OUT', name: 'chat.block.lifted' },
+      { direction: 'OUT', name: 'chat.reactions.changed' }
     ]);
   });
 });
@@ -143,6 +146,7 @@ describe('socket acknowledgements', () => {
         canDelete: false,
         canRestore: false,
         messages: [message],
+        reactions: { dislikes: 0, likes: 1, own: 'like' },
         streamId
       }).success
     ).toBe(true);

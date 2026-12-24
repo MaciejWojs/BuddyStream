@@ -10,6 +10,7 @@ import { EditChatMessage } from '../application/usecases/EditChatMessage';
 import { GetStreamChannel } from '../application/usecases/GetStreamChannel';
 import { JoinChat } from '../application/usecases/JoinChat';
 import { ListChatModeration } from '../application/usecases/ListChatModeration';
+import { ReactToStream } from '../application/usecases/ReactToStream';
 import { RemoveChatMessage } from '../application/usecases/RemoveChatMessage';
 import { RestoreChatMessage } from '../application/usecases/RestoreChatMessage';
 import { SendChatMessage } from '../application/usecases/SendChatMessage';
@@ -35,6 +36,7 @@ export type ChatSocketDeps = {
   getStreamChannel: GetStreamChannel;
   joinChat: JoinChat;
   listChatModeration: ListChatModeration;
+  reactToStream: ReactToStream;
   removeChatMessage: RemoveChatMessage;
   restoreChatMessage: RestoreChatMessage;
   sendChatMessage: SendChatMessage;
@@ -147,7 +149,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       const generation = replaceJoin(room);
       try {
         await admit('join');
-        const { blockedUntil, messages, ...permissions } = await deps.joinChat.execute(
+        const { blockedUntil, messages, reactions, ...permissions } = await deps.joinChat.execute(
           new StreamId(data.streamId),
           new UserId(socket.data.userId),
           async () => {
@@ -161,6 +163,7 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
           ...permissions,
           blockedUntil: blockedUntil?.toISOString() ?? null,
           messages: messages.map(wireMessage),
+          reactions,
           streamId: data.streamId
         });
       } catch (error) {
@@ -274,6 +277,16 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       return;
     }
     ack?.({ streamId: data.streamId, userId: data.userId });
+  });
+
+  sockets.on(socket, 'chat:react', async (data, ack) => {
+    const summary = await command('react', data.streamId, ack, () =>
+      deps.reactToStream.execute(new UserId(socket.data.userId), new StreamId(data.streamId), data.reaction)
+    );
+    if (!summary) {
+      return;
+    }
+    ack?.(summary);
   });
 
   sockets.on(socket, 'chat:moderation', async (data, ack) => {

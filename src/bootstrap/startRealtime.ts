@@ -48,6 +48,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     getStreamChannel: useCases.chat.getStreamChannel(),
     joinChat: useCases.chat.joinChat(),
     listChatModeration: useCases.chat.listChatModeration(),
+    reactToStream: useCases.chat.reactToStream(),
     removeChatMessage: useCases.chat.removeChatMessage(),
     restoreChatMessage: useCases.chat.restoreChatMessage(),
     sendChatMessage: useCases.chat.sendChatMessage(),
