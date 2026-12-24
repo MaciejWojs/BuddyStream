@@ -1,10 +1,9 @@
-import { PermissionMapper } from '@/shared/mappers/PermissionMapper';
-
 import { Permission } from '../../domain/entities/Permission';
 import { IPermissionRepository } from '../../domain/repositories/IPermission.repository';
 import { PermissionCode } from '../../domain/value-objects/permissions/PermissionCode';
 import { PermissionId } from '../../domain/value-objects/permissions/PermissionId';
 import { type IPermissionDao } from '../dao/IPermission.dao';
+import { PermissionMapper } from '../mappers/Permission.mapper';
 
 export class PermissionRepository implements IPermissionRepository {
   constructor(private readonly permissionDao: IPermissionDao) {}

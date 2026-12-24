@@ -1,9 +1,9 @@
-import { User } from '@/modules/users/domain/entities/User';
-import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
-import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { Username } from '@/modules/users/domain/value-objects/Username';
-import { UserSelect } from '@/modules/users/infrastructure/dao/IUser.dao';
+import { User } from '../../domain/entities/User';
+import { Email } from '../../domain/value-objects/Email';
+import { Password } from '../../domain/value-objects/Passord';
+import { UserId } from '../../domain/value-objects/UserId';
+import { Username } from '../../domain/value-objects/Username';
+import { UserSelect } from '../dao/IUser.dao';
 
 export class UserMapper {
   static toDomain(user: UserSelect): User {

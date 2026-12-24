@@ -1,9 +1,10 @@
-import { ChatMessageEdit } from '@/modules/chat/domain/entities/ChatMessageEdit';
-import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
-import { ChatMessageEditId } from '@/modules/chat/domain/value-objects/ChatMessageEditId';
-import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { ChatMessageEditSelect } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatMessageEdit } from '../../domain/entities/ChatMessageEdit';
+import { ChatMessageBody } from '../../domain/value-objects/ChatMessageBody';
+import { ChatMessageEditId } from '../../domain/value-objects/ChatMessageEditId';
+import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
+import { ChatMessageEditSelect } from '../dao/IChatMessage.dao';
 
 export class ChatMessageEditMapper {
   static toDomain(edit: ChatMessageEditSelect): ChatMessageEdit {

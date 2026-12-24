@@ -1,14 +1,14 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { ChatMessageEditMapper } from '@/shared/mappers/ChatMessageEditMapper';
-import { ChatMessageEventMapper } from '@/shared/mappers/ChatMessageEventMapper';
-import { ChatMessageMapper } from '@/shared/mappers/ChatMessageMapper';
 
 import { ChatMessage } from '../../domain/entities/ChatMessage';
 import { ChatError } from '../../domain/errors/ChatErrors';
 import { ChatMessageChange, IChatMessageRepository } from '../../domain/repositories/IChatMessage.repository';
 import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
 import { IChatMessageDao } from '../dao/IChatMessage.dao';
+import { ChatMessageMapper } from '../mappers/ChatMessage.mapper';
+import { ChatMessageEditMapper } from '../mappers/ChatMessageEdit.mapper';
+import { ChatMessageEventMapper } from '../mappers/ChatMessageEvent.mapper';
 
 export class ChatMessageRepository implements IChatMessageRepository {
   constructor(private readonly chatMessageDao: IChatMessageDao) {

@@ -25,7 +25,7 @@ One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/in
 | `api`            | routes, socket handlers, Zod schemas, OpenAPI                                             | `application`, `domain`. Routes take `UseCaseFactory`; socket handlers take `SocketServer` and `DomainEvents` |
 
 - Dependencies come through the constructor. `DbDaoFactory`, `RepositoryFactory` and `UseCaseFactory` live in `src/infrastructure/factories`. `productionRepositories` wires Postgres, S3 and the optional chat-block cache. `<Module>UseCases` builds each use case.
-- A DAO knows rows and a repository knows entities. `src/shared/mappers` translates between them.
+- A DAO knows rows and a repository knows entities. The mappers in `infrastructure/mappers` of the module translate between them.
 - Entities are immutable: a change returns a new one.
 - A value object checks itself in the constructor and throws the error of its module, e.g. `StreamError('stream.title.invalid')`. Limits come from `APP_CONFIG`.
 - Errors have a code from the catalog of their module. `asClientDomainError` in `src/shared/api/errors/mapDomainError.ts` turns their kind into an HTTP status. `invariant` has none, so the API has to map it, or it ends as 500. Chat maps `permission.denied` to 403 and several chat invariants to 409 in `chatHttpError` / `chatClientError`.

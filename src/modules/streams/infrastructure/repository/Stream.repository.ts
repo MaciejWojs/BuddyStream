@@ -1,11 +1,11 @@
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { StreamMapper } from '@/shared/mappers/StreamMapper';
 
 import { Stream } from '../../domain/entities/Stream';
 import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
 import { StreamId } from '../../domain/value-objects/StreamId';
 import { IStreamDao } from '../dao/IStream.dao';
+import { StreamMapper } from '../mappers/Stream.mapper';
 
 export class StreamRepository implements IStreamRepository {
   constructor(private readonly streamDao: IStreamDao) {

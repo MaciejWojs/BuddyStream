@@ -1,10 +1,9 @@
-import { StreamerRoleMapper } from '@/shared/mappers/StreamerRoleMapper';
-
 import { StreamerRole } from '../../domain/entities/StreamerRole';
 import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
 import { IStreamerRoleRepository } from '../../domain/repositories/IStreamerRole.repository';
 import { StreamerRoleId } from '../../domain/value-objects/roles/StreamerRoleId';
 import { type IStreamerRoleDao } from '../dao/IStreamerRole.dao';
+import { StreamerRoleMapper } from '../mappers/StreamerRole.mapper';
 
 export class StreamerRoleRepository implements IStreamerRoleRepository {
   constructor(private readonly streamerRoleDao: IStreamerRoleDao) {}

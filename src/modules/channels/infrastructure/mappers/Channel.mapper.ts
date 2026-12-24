@@ -1,8 +1,9 @@
-import { Channel } from '@/modules/channels/domain/entities/Channel';
-import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
-import { IvsBinding } from '@/modules/channels/domain/value-objects/IvsBinding';
-import { ChannelSelect } from '@/modules/channels/infrastructure/dao/IChannel.dao';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { Channel } from '../../domain/entities/Channel';
+import { ChannelId } from '../../domain/value-objects/ChannelId';
+import { IvsBinding } from '../../domain/value-objects/IvsBinding';
+import { ChannelSelect } from '../dao/IChannel.dao';
 
 export class ChannelMapper {
   static toDomain(channel: ChannelSelect): Channel {

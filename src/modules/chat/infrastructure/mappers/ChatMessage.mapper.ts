@@ -1,9 +1,10 @@
-import { ChatMessage } from '@/modules/chat/domain/entities/ChatMessage';
-import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
-import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { ChatMessageSelect } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { ChatMessage } from '../../domain/entities/ChatMessage';
+import { ChatMessageBody } from '../../domain/value-objects/ChatMessageBody';
+import { ChatMessageId } from '../../domain/value-objects/ChatMessageId';
+import { ChatMessageSelect } from '../dao/IChatMessage.dao';
 
 export class ChatMessageMapper {
   static toDomain(message: ChatMessageSelect): ChatMessage {

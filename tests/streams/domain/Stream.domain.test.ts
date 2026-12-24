@@ -4,7 +4,7 @@ import { randomUUIDv7 } from 'bun';
 
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { ThumbnailKey } from '@/modules/streams/domain/value-objects/ThumbnailKey';
-import { StreamMapper } from '@/shared/mappers/StreamMapper';
+import { StreamMapper } from '@/modules/streams/infrastructure/mappers/Stream.mapper';
 
 const now = new Date('2026-01-02T00:00:00.000Z');
 const startedAt = new Date('2026-01-01T10:00:00.000Z');

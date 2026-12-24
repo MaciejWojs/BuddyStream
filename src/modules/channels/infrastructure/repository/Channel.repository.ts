@@ -1,11 +1,11 @@
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { ChannelMapper } from '@/shared/mappers/ChannelMapper';
 
 import { Channel } from '../../domain/entities/Channel';
 import { ChannelError } from '../../domain/errors/ChannelErrors';
 import { IChannelRepository } from '../../domain/repositories/IChannel.repository';
 import { ChannelId } from '../../domain/value-objects/ChannelId';
 import { IChannelDao } from '../dao/IChannel.dao';
+import { ChannelMapper } from '../mappers/Channel.mapper';
 
 export class ChannelRepository implements IChannelRepository {
   constructor(private readonly channelDao: IChannelDao) {
