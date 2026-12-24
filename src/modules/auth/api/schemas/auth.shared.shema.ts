@@ -33,5 +33,5 @@ export const usernameSchema = usernameType.meta({
 
 export const timestampSchema = z.date().meta({
   description: 'Timestamp of the resource',
-  example: new Date().toISOString()
+  example: '2026-12-24T12:00:00.000Z'
 });
