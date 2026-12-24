@@ -108,7 +108,7 @@ describe('Username', () => {
     expect(new Username('Ada_Lovelace-1815').value).toBe('Ada_Lovelace-1815');
   });
 
-  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n'])('rejects %j', (name) => {
+  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n', '1ada'])('rejects %j', (name) => {
     expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
   });
 });
