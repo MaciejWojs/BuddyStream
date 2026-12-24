@@ -44,11 +44,13 @@ describe('GET /streams/{streamId}', () => {
 
     expect(await get()).toMatchObject({
       endedAt: null,
+      followers: 0,
       owner: { avatar_key: null, avatar_placeholder: null, id: owner.userId.value, username: 'ada' },
       playbackUrl: channel.ivs?.playbackUrl.value,
       startedAt: startedAt.toISOString(),
       status: 'live',
-      title: 'Wieczór'
+      title: 'Wieczór',
+      viewers: 0
     });
   });
 

@@ -10,6 +10,10 @@ export class FollowDao implements IFollowDao {
     this.db = db;
   }
 
+  async countFollowers(followeeId: string) {
+    return this.db.$count(followers, eq(followers.followee_id, followeeId));
+  }
+
   async delete(follow: FollowSelect) {
     await this.db.delete(followers).where(eq(followers.id, follow.id));
   }
