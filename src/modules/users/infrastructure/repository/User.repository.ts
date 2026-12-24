@@ -1,6 +1,7 @@
 import { UserMapper } from '@/shared/mappers/UserMapper';
 
 import { User } from '../../domain/entities/User';
+import { UserError } from '../../domain/errors/UserErrors';
 import { IUserRepository } from '../../domain/repositories/IUser.repository';
 import { Email } from '../../domain/value-objects/Email';
 import { UserId } from '../../domain/value-objects/UserId';
@@ -10,6 +11,16 @@ import { IUserDao } from '../dao/IUser.dao';
 export class UserRepository implements IUserRepository {
   constructor(private readonly userDao: IUserDao) {
     this.userDao = userDao;
+  }
+
+  async change(id: UserId, decide: (user: User) => User) {
+    const row = await this.userDao.change(id.value, (current) =>
+      UserMapper.toPersistence(decide(UserMapper.toDomain(current)))
+    );
+    if (!row) {
+      throw new UserError('user.not_found');
+    }
+    return UserMapper.toDomain(row);
   }
 
   async delete(id: UserId) {

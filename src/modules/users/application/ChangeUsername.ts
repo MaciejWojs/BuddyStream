@@ -21,8 +21,6 @@ export class ChangeUsername {
       throw new UserError('user.username.taken');
     }
 
-    const renamed = user.changeUsername(username);
-    await this.userRepository.save(renamed);
-    return renamed;
+    return this.userRepository.change(userId, (current) => current.changeUsername(username));
   }
 }
