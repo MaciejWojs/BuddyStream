@@ -15,6 +15,7 @@ import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
+import { announceChatPermissions } from '@/modules/chat/api/chatPermissions';
 import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 
@@ -42,6 +43,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     }
   );
   broadcastChat(events, socketServer);
+  announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);
   const chatDeps: ChatSocketDeps = {
     admission: chatAdmission(store ?? memoryRateCounter()),

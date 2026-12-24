@@ -89,7 +89,8 @@ describe('inspectSocketEvents', () => {
       { direction: 'OUT', name: 'chat.message.restored' },
       { direction: 'OUT', name: 'chat.block.placed' },
       { direction: 'OUT', name: 'chat.block.lifted' },
-      { direction: 'OUT', name: 'chat.reactions.changed' }
+      { direction: 'OUT', name: 'chat.reactions.changed' },
+      { direction: 'OUT', name: 'chat.permissions.changed' }
     ]);
   });
 });

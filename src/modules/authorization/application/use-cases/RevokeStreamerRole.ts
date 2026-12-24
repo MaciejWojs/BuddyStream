@@ -1,5 +1,6 @@
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
 import { IStreamerRoleRepository } from '../../domain/repositories/IStreamerRole.repository';
@@ -10,7 +11,8 @@ export class RevokeStreamerRole {
   constructor(
     private readonly streamerRoleRepository: IStreamerRoleRepository,
     private readonly streamerUserRoleRepository: IStreamerUserRoleRepository,
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(streamerId: UserId, userId: UserId, streamerRoleId: StreamerRoleId) {
@@ -37,5 +39,6 @@ export class RevokeStreamerRole {
     if (!revoked) {
       throw new AuthorizationError('role.assignment.not_found');
     }
+    await this.events.publish('authorization.roles.changed', { userId });
   }
 }
