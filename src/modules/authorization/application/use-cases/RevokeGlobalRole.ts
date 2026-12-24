@@ -1,5 +1,6 @@
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AuthorizationError } from '../../domain/errors/AuthorizationErrors';
 import { IGlobalRoleRepository } from '../../domain/repositories/IGlobalRole.repository';
@@ -10,7 +11,8 @@ export class RevokeGlobalRole {
   constructor(
     private readonly globalRoleRepository: IGlobalRoleRepository,
     private readonly globalUserRoleRepository: IGlobalUserRoleRepository,
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(userId: UserId, globalRoleId: GlobalRoleId) {
@@ -29,5 +31,6 @@ export class RevokeGlobalRole {
     if (!revoked) {
       throw new AuthorizationError('role.assignment.not_found');
     }
+    await this.events.publish('authorization.roles.changed', { userId });
   }
 }

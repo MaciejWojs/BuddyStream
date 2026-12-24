@@ -1,4 +1,5 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AddModerator } from './use-cases/AddModerator';
 import { AssignGlobalRole } from './use-cases/AssignGlobalRole';
@@ -19,7 +20,10 @@ import { RevokeStreamerRole } from './use-cases/RevokeStreamerRole';
 import { RevokeStreamerRolePermission } from './use-cases/RevokeStreamerRolePermission';
 
 export class AuthorizationUseCases {
-  constructor(private readonly repositories: IRepositoryFactory) {}
+  constructor(
+    private readonly repositories: IRepositoryFactory,
+    private readonly events: IDomainEvents
+  ) {}
 
   addModerator() {
     return new AddModerator(
@@ -33,7 +37,8 @@ export class AuthorizationUseCases {
     return new AssignGlobalRole(
       this.repositories.globalRoleRepository(),
       this.repositories.globalUserRoleRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 
@@ -41,7 +46,8 @@ export class AuthorizationUseCases {
     return new AssignStreamerRole(
       this.repositories.streamerRoleRepository(),
       this.repositories.streamerUserRoleRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 
@@ -114,7 +120,8 @@ export class AuthorizationUseCases {
     return new RevokeGlobalRole(
       this.repositories.globalRoleRepository(),
       this.repositories.globalUserRoleRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 
@@ -130,7 +137,8 @@ export class AuthorizationUseCases {
     return new RevokeStreamerRole(
       this.repositories.streamerRoleRepository(),
       this.repositories.streamerUserRoleRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 

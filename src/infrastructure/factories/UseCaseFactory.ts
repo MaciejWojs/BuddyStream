@@ -31,7 +31,7 @@ export class UseCaseFactory {
 
   constructor(repositories: IRepositoryFactory, events: IDomainEvents) {
     this.auth = new AuthUseCases(repositories, events);
-    this.authorization = new AuthorizationUseCases(repositories);
+    this.authorization = new AuthorizationUseCases(repositories, events);
     this.channels = new ChannelUseCases(repositories);
     this.chat = new ChatUseCases(
       repositories,
