@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type UserEvents } from '@/infrastructure/sse/UserEvents';
+import { wireUserSummary } from '@/modules/users/api/wireUserSummary';
 
 import { type streamOutgoingEvents } from './stream.events';
 import { streamRoom } from './streamRoom';
@@ -22,12 +23,7 @@ export function broadcastStreams(events: DomainEvents, users: Pick<UserEvents, '
       followerIds.map((follower) => follower.value),
       {
         data: {
-          owner: {
-            avatar_key: owner.avatarKey,
-            avatar_placeholder: owner.avatarPlaceholder,
-            id: owner.id.value,
-            username: owner.username.value
-          },
+          owner: wireUserSummary(owner),
           startedAt: startedAt.toISOString(),
           streamId: streamId.value,
           title: title.value

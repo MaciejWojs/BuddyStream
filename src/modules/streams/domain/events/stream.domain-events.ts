@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { userSummaryCodec } from '@/modules/users/domain/userSummary';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { Username } from '@/modules/users/domain/value-objects/Username';
 import { dateCodec, idCodec } from '@/shared/domain/events/codecs';
 
 import { StreamId } from '../value-objects/StreamId';
@@ -10,11 +10,6 @@ import { StreamTitle } from '../value-objects/StreamTitle';
 const titleCodec = z.codec(z.string(), z.instanceof(StreamTitle), {
   decode: (value) => new StreamTitle(value),
   encode: (title) => title.value
-});
-
-const usernameCodec = z.codec(z.string(), z.instanceof(Username), {
-  decode: (value) => new Username(value),
-  encode: (username) => username.value
 });
 
 export const streamDomainEvents = {
@@ -28,13 +23,7 @@ export const streamDomainEvents = {
   'stream.started': z.compile(
     z.object({
       followerIds: z.array(idCodec(UserId)),
-      // Not the whole user, which has a password hash.
-      owner: z.object({
-        avatarKey: z.string().nullable(),
-        avatarPlaceholder: z.string().nullable(),
-        id: idCodec(UserId),
-        username: usernameCodec
-      }),
+      owner: userSummaryCodec,
       startedAt: dateCodec,
       streamId: idCodec(StreamId),
       title: titleCodec
