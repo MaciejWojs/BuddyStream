@@ -15,7 +15,7 @@ function repository() {
   return new StreamRepository(new StreamDaoTest());
 }
 
-function stream(channelId: ChannelId, status: StreamStatus = new StreamStatus('ready'), id = new StreamId()) {
+function stream(channelId: ChannelId, status: StreamStatus = StreamStatus.READY, id = new StreamId()) {
   const startedAt = status.value === 'ended' ? new Date('2026-01-01T00:00:00.000Z') : null;
   const endedAt = status.value === 'ended' ? new Date('2026-01-01T01:00:00.000Z') : null;
   return new Stream(
@@ -70,7 +70,7 @@ describe('StreamRepository', () => {
     const channelId = new ChannelId();
     const first = stream(channelId);
     await streams.save(first);
-    await streams.save(stream(channelId, new StreamStatus('ended'), first.id));
+    await streams.save(stream(channelId, StreamStatus.ENDED, first.id));
 
     const next = stream(channelId);
     await streams.save(next);

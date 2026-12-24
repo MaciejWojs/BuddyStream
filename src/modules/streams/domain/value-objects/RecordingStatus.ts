@@ -1,24 +1,25 @@
-import { z } from 'zod';
-
 import { StreamError } from '../errors/StreamErrors';
 
-const recordingStatuses = ['processing', 'ready', 'failed'] as const;
-
-const recordingStatusSchema = z.compile(z.enum(recordingStatuses));
+export const recordingStatuses = ['processing', 'ready', 'failed'] as const;
 
 export type RecordingStatusValue = (typeof recordingStatuses)[number];
 
 export class RecordingStatus {
-  private readonly status: RecordingStatusValue;
+  static readonly PROCESSING = new RecordingStatus('processing');
 
-  constructor(status: string) {
-    if (!recordingStatusSchema.validate(status)) {
+  static readonly READY = new RecordingStatus('ready');
+
+  static readonly FAILED = new RecordingStatus('failed');
+
+  static readonly ALL = [RecordingStatus.PROCESSING, RecordingStatus.READY, RecordingStatus.FAILED];
+
+  private constructor(readonly value: RecordingStatusValue) {}
+
+  static from(value: string) {
+    const status = RecordingStatus.ALL.find((known) => known.value === value);
+    if (!status) {
       throw new StreamError('stream.recording_status.invalid');
     }
-    this.status = status;
-  }
-
-  get value(): RecordingStatusValue {
-    return this.status;
+    return status;
   }
 }

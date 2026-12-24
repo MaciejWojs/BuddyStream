@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
+import { streamStatuses } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
 export const streamPayloadSchema = z.compile(
@@ -17,7 +18,7 @@ export const streamPayloadSchema = z.compile(
     description: z.string().openapi({
       description: 'Description of the stream'
     }),
-    status: z.enum(['ready', 'live', 'ended']).openapi({
+    status: z.enum(streamStatuses).openapi({
       description: 'Status of the stream'
     }),
     createdAt: timestampSchema

@@ -14,7 +14,7 @@ const row = {
   channel_id: randomUUIDv7(),
   title: 'Wieczór',
   description: 'Rozmowa',
-  status: 'ready',
+  status: 'ready' as const,
   thumbnail_key: 'thumbnails/old.webp',
   thumbnail_placeholder: 'old',
   likes_count: 3,
@@ -53,7 +53,7 @@ describe('Stream', () => {
     expect(StreamMapper.toPersistence(ready)).toEqual(row);
   });
 
-  it.each(['live', 'ended'])('does not go live from %s', (status) => {
+  it.each(['live', 'ended'] as const)('does not go live from %s', (status) => {
     const stream = StreamMapper.toDomain({ ...row, status });
 
     expect(() => stream.markLive(startedAt, new IvsStreamId('st-1'))).toThrow(
@@ -62,7 +62,7 @@ describe('Stream', () => {
   });
 
   it('ends and changes nothing but the status and the end', () => {
-    const live = { ...row, started_at: startedAt, status: 'live' };
+    const live = { ...row, started_at: startedAt, status: 'live' as const };
     const endedAt = new Date('2026-01-01T11:00:00.000Z');
 
     const ended = StreamMapper.toDomain(live).markEnded(endedAt);

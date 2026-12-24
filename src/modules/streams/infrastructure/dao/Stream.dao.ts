@@ -1,12 +1,12 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
-import { streams } from '@/infrastructure/db/schema/streaming/core/streams';
+import { isActiveStatus, streams } from '@/infrastructure/db/schema/streaming/core/streams';
 
+import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 import { IStreamDao, StreamInsert, StreamSelect } from './IStream.dao';
 
-// Spelled like the index, so that PostgreSQL uses it.
-const isActive = sql`${streams.status} in ('ready', 'live')`;
+const isActive = isActiveStatus(streams.status);
 
 export class StreamDao implements IStreamDao {
   constructor(private readonly db: DatabaseClient) {
@@ -35,7 +35,7 @@ export class StreamDao implements IStreamDao {
   async deleteReady(id: string) {
     const deleted = await this.db
       .delete(streams)
-      .where(and(eq(streams.id, id), eq(streams.status, 'ready')))
+      .where(and(eq(streams.id, id), eq(streams.status, StreamStatus.READY.value)))
       .returning({ id: streams.id });
     return deleted.length > 0;
   }

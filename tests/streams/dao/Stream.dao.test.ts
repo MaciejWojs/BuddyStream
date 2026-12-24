@@ -1,8 +1,7 @@
 import { randomUUIDv7 } from 'bun';
 
+import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { IStreamDao, type StreamInsert, type StreamSelect } from '@/modules/streams/infrastructure/dao/IStream.dao';
-
-const ACTIVE_STATUSES = new Set(['ready', 'live']);
 
 export class StreamDaoTest implements IStreamDao {
   private readonly activeByChannel = new Map<string, string>();
@@ -12,7 +11,7 @@ export class StreamDaoTest implements IStreamDao {
   private readonly rows: StreamSelect[] = [];
 
   private activeTaken(row: StreamSelect) {
-    if (!ACTIVE_STATUSES.has(row.status)) {
+    if (!StreamStatus.from(row.status).isActive) {
       return false;
     }
     const activeId = this.activeByChannel.get(row.channel_id);
@@ -52,7 +51,7 @@ export class StreamDaoTest implements IStreamDao {
   }
 
   async findActive() {
-    return this.rows.filter((row) => ACTIVE_STATUSES.has(row.status)).map((row) => ({ ...row }));
+    return this.rows.filter((row) => StreamStatus.from(row.status).isActive).map((row) => ({ ...row }));
   }
 
   async findActiveByChannelId(channelId: string) {
@@ -91,7 +90,7 @@ export class StreamDaoTest implements IStreamDao {
     if (activeId === row.id) {
       this.activeByChannel.delete(row.channel_id);
     }
-    if (ACTIVE_STATUSES.has(row.status)) {
+    if (StreamStatus.from(row.status).isActive) {
       this.activeByChannel.set(row.channel_id, row.id);
     }
   }

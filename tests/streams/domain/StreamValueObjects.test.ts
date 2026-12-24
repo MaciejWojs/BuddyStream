@@ -6,7 +6,7 @@ import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId'
 import { LikesCount } from '@/modules/streams/domain/value-objects/LikesCount';
 import { MediaConvertJobId } from '@/modules/streams/domain/value-objects/MediaConvertJobId';
 import { RecordingKey } from '@/modules/streams/domain/value-objects/RecordingKey';
-import { RecordingStatus } from '@/modules/streams/domain/value-objects/RecordingStatus';
+import { RecordingStatus, recordingStatuses } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamPeriod } from '@/modules/streams/domain/value-objects/StreamPeriod';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -61,11 +61,10 @@ describe.each([
 });
 
 describe('RecordingStatus', () => {
-  it('accepts only the statuses of the database enum', () => {
-    expect(new RecordingStatus('processing').value).toBe('processing');
-    expect(new RecordingStatus('ready').value).toBe('ready');
-    expect(new RecordingStatus('failed').value).toBe('failed');
-    expect(() => new RecordingStatus('live')).toThrow(
+  it('has one object for every status of the list', () => {
+    expect(RecordingStatus.ALL.map((status) => status.value)).toEqual([...recordingStatuses]);
+    expect(RecordingStatus.from('ready')).toBe(RecordingStatus.READY);
+    expect(() => RecordingStatus.from('live')).toThrow(
       expect.objectContaining({ code: 'stream.recording_status.invalid' })
     );
   });

@@ -4,6 +4,7 @@ import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repos
 import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
 import { StreamId } from '../../domain/value-objects/StreamId';
+import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 
 export class GetStream {
   constructor(
@@ -20,7 +21,7 @@ export class GetStream {
       throw new StreamError('stream.not_found');
     }
     // The address belongs to the channel, so after the end it would play the next stream.
-    const playbackUrl = stream.status.value === 'live' ? (channel.ivs?.playbackUrl ?? null) : null;
+    const playbackUrl = stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl ?? null) : null;
     return { owner, playbackUrl, stream };
   }
 }
