@@ -1,5 +1,6 @@
 import { randomUUIDv7 } from 'bun';
 
+import { UserError } from '@/modules/users/domain/errors/UserErrors';
 import { IUserDao, type UserInsert, type UserSelect } from '@/modules/users/infrastructure/dao/IUser.dao';
 
 export class UserDaoTest implements IUserDao {
@@ -85,7 +86,7 @@ export class UserDaoTest implements IUserDao {
     const usernameTaken = data.username !== current.username && this.usernames.has(data.username);
     const emailTaken = data.email !== current.email && this.emails.has(data.email);
     if (usernameTaken || emailTaken) {
-      throw new Error('Failed to update user');
+      throw new UserError(usernameTaken ? 'user.username.taken' : 'user.email.taken');
     }
 
     this.usernames.delete(current.username);

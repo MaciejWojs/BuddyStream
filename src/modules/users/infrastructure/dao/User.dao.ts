@@ -1,8 +1,10 @@
 import { eq } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
+import { getBrokenConstraint } from '@/infrastructure/db/getBrokenConstraint';
 import { users } from '@/infrastructure/db/schema/users';
 
+import { UserError } from '../../domain/errors/UserErrors';
 import { IUserDao, UserInsert, UserSelect } from './IUser.dao';
 
 export class UserDao implements IUserDao {
@@ -11,13 +13,24 @@ export class UserDao implements IUserDao {
   }
 
   async change(id: string, decide: (user: UserSelect) => UserSelect) {
-    return this.db.transaction(async (tx) => {
+    const change = this.db.transaction(async (tx) => {
       const [current] = await tx.select().from(users).where(eq(users.id, id)).for('no key update');
       if (!current) {
         return null;
       }
       const [changed] = await tx.update(users).set(decide(current)).where(eq(users.id, id)).returning();
       return changed ?? null;
+    });
+    return change.catch((error: unknown) => {
+      // Somebody else has taken the value since it was checked.
+      switch (getBrokenConstraint(error)) {
+        case 'users_email_key':
+          throw new UserError('user.email.taken');
+        case 'users_username_key':
+          throw new UserError('user.username.taken');
+        default:
+          throw error;
+      }
     });
   }
 
