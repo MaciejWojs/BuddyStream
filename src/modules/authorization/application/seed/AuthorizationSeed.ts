@@ -21,6 +21,7 @@ import { GrantGlobalRolePermission } from '../use-cases/GrantGlobalRolePermissio
 import { GrantStreamerRolePermission } from '../use-cases/GrantStreamerRolePermission';
 
 export const PLATFORM_USER_ROLE_NAME = 'user';
+export const MODERATOR_ROLE_NAME = 'moderator';
 
 export class AuthorizationSeed {
   private readonly createGlobalRole: CreateGlobalRole;
@@ -114,7 +115,7 @@ export class AuthorizationSeed {
       'Platform account. The user broadcasts with this role.'
     );
     await this.createGlobal('admin', 'platform_admin', 'Platform administrator.');
-    await this.createStreamer('moderator', 'moderator', 'Channel moderator.');
+    await this.createStreamer(MODERATOR_ROLE_NAME, 'moderator', 'Channel moderator.');
 
     const broadcastStart = await this.ensurePermission('broadcast.start');
     const chatBlock = await this.ensurePermission('chat.block');
@@ -127,9 +128,9 @@ export class AuthorizationSeed {
     await this.grantGlobal('admin', chatDelete);
     await this.grantGlobal('admin', chatRestore);
     await this.grantGlobal('admin', userManage);
-    await this.grantStreamer('moderator', chatBlock);
-    await this.grantStreamer('moderator', chatDelete);
-    await this.grantStreamer('moderator', chatRestore);
+    await this.grantStreamer(MODERATOR_ROLE_NAME, chatBlock);
+    await this.grantStreamer(MODERATOR_ROLE_NAME, chatDelete);
+    await this.grantStreamer(MODERATOR_ROLE_NAME, chatRestore);
   }
 
   private async grantGlobal(roleName: string, permission: Permission) {
