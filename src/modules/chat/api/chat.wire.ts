@@ -1,9 +1,5 @@
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 
-export function streamRoom(streamId: string) {
-  return `stream:${streamId}`;
-}
-
 export function wireMessage(message: ChatMessage) {
   return {
     authorId: message.authorId.value,

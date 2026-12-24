@@ -2,9 +2,9 @@ import type { z } from 'zod';
 
 import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type UserEvents } from '@/infrastructure/sse/UserEvents';
-import { streamRoom } from '@/modules/chat/api/chat.wire';
 
 import { type streamOutgoingEvents } from './stream.events';
+import { streamRoom } from './streamRoom';
 
 export type StreamRooms = {
   emitToRoom(room: string, event: 'stream.ended', data: z.infer<(typeof streamOutgoingEvents)['stream.ended']>): void;

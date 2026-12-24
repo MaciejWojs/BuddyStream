@@ -7,6 +7,8 @@ import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { BlockChatUser } from './usecases/BlockChatUser';
 import { EditChatMessage } from './usecases/EditChatMessage';
 import { GetChatAccess } from './usecases/GetChatAccess';
+import { GetStreamChannel } from './usecases/GetStreamChannel';
+import { JoinChat } from './usecases/JoinChat';
 import { ListChatBlocks } from './usecases/ListChatBlocks';
 import { ListChatModeration } from './usecases/ListChatModeration';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
@@ -52,6 +54,14 @@ export class ChatUseCases {
 
   getChatAccess() {
     return new GetChatAccess(this.access(), this.repositories.chatBlockRepository());
+  }
+
+  getStreamChannel() {
+    return new GetStreamChannel(this.repositories.streamRepository());
+  }
+
+  joinChat() {
+    return new JoinChat(this.access(), this.getChatAccess(), this.listRecentChatMessages());
   }
 
   listChatBlocks() {

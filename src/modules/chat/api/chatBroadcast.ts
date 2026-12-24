@@ -1,10 +1,11 @@
 import type { z } from 'zod';
 
 import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
+import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { type DomainEvent, type DomainEventName } from '@/shared/domain/events/domainEvents';
 
 import { type chatOutgoingEvents } from './chat.events';
-import { streamRoom, wireDelete, wireEdit, wireMessage } from './chat.wire';
+import { wireDelete, wireEdit, wireMessage } from './chat.wire';
 
 type Outgoing = typeof chatOutgoingEvents;
 
