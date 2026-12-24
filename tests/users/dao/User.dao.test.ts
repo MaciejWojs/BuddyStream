@@ -23,13 +23,13 @@ export class UserDaoTest implements IUserDao {
 
   async create(data: UserInsert) {
     const row = this.materialize(data);
-    if (this.byId.has(row.id) || this.usernames.has(row.username) || this.emails.has(row.email)) {
+    if (this.byId.has(row.id) || this.usernames.has(row.username.toLowerCase()) || this.emails.has(row.email)) {
       return null;
     }
 
     this.rows.push(row);
     this.byId.set(row.id, row);
-    this.usernames.add(row.username);
+    this.usernames.add(row.username.toLowerCase());
     this.emails.add(row.email);
     return { ...row };
   }
@@ -42,7 +42,7 @@ export class UserDaoTest implements IUserDao {
 
     this.rows.splice(this.rows.indexOf(current), 1);
     this.byId.delete(id);
-    this.usernames.delete(current.username);
+    this.usernames.delete(current.username.toLowerCase());
     this.emails.delete(current.email);
   }
 
@@ -62,10 +62,7 @@ export class UserDaoTest implements IUserDao {
   }
 
   async findByUsername(username: string) {
-    if (!this.usernames.has(username)) {
-      return null;
-    }
-    return this.copy(this.rows.find((row) => row.username === username));
+    return this.copy(this.rows.find((row) => row.username.toLowerCase() === username.toLowerCase()));
   }
 
   private materialize(data: UserInsert): UserSelect {
@@ -87,15 +84,16 @@ export class UserDaoTest implements IUserDao {
       throw new Error('Failed to update user');
     }
 
-    const usernameTaken = data.username !== current.username && this.usernames.has(data.username);
+    const username = data.username.toLowerCase();
+    const usernameTaken = username !== current.username.toLowerCase() && this.usernames.has(username);
     const emailTaken = data.email !== current.email && this.emails.has(data.email);
     if (usernameTaken || emailTaken) {
       throw new UserError(usernameTaken ? 'user.username.taken' : 'user.email.taken');
     }
 
-    this.usernames.delete(current.username);
+    this.usernames.delete(current.username.toLowerCase());
     this.emails.delete(current.email);
-    this.usernames.add(data.username);
+    this.usernames.add(username);
     this.emails.add(data.email);
 
     const next = { ...data };

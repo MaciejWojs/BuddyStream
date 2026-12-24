@@ -1,5 +1,6 @@
-h1:3o+sYVAqTpEgKuEELl6y/l9hzzr0N1UCF/OnDiLB0vY=
+h1:fWKJqikYSsUqG1Qa3lMzTLK4UW2jR1aDokgD4ZqNlFE=
 20261105153247.sql h1:YpbisGr54HAFcLYTGoH9CcFpx2QqKDe/J/0xhotHC4g=
 20261111180835_widen_password_hash.sql h1:PDmUBh8q9tan6Jdq3+aReJq37dXXQhYFKSdqO6cp++4=
 20261218195654_chat_blocks.sql h1:amxFVpvZirvlS59jwx0TXl6sxSdD+cX9XG7qjlS0sDY=
 20261224150352_followers_followee_index.sql h1:rrhW7MHKehCy+wiw1qZO1hr07DCK1VCNo83QrjmLcRo=
+20261224233410_username_ignores_case.sql h1:eNS5zQYBrYe8L7arPXalWhK2+bpzy6hPpuuyv3svePQ=

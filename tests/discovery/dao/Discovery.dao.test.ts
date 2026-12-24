@@ -29,7 +29,7 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
   }
 
   async findChannel(username: string) {
-    const user = this.users.rows.find((row) => row.username === username);
+    const user = await this.users.findByUsername(username);
     return user ? this.summarize(user) : null;
   }
 

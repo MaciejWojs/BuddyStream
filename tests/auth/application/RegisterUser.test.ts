@@ -27,7 +27,8 @@ describe('RegisterUser', () => {
 
   it.each([
     ['e-mail', email, new Username('eve'), 'user.already_exists'],
-    ['username', new Email('eve@example.com'), username, 'user.username.taken']
+    ['username', new Email('eve@example.com'), username, 'user.username.taken'],
+    ['username in another case', new Email('eve@example.com'), new Username('ADA'), 'user.username.taken']
   ])('rejects a taken %s', async (_, nextEmail, nextUsername, code) => {
     const { registerUser, repositories } = appTest();
     await new AuthorizationSeed(repositories).execute();
@@ -36,6 +37,15 @@ describe('RegisterUser', () => {
     await expect(registerUser.execute(nextEmail, password, nextUsername)).rejects.toEqual(
       expect.objectContaining({ code })
     );
+  });
+
+  it('rejects a reserved username', async () => {
+    const { registerUser, users } = appTest();
+
+    await expect(registerUser.execute(email, password, new Username('Adm1n'))).rejects.toEqual(
+      expect.objectContaining({ code: 'user.username.reserved' })
+    );
+    expect(await users.findByEmail(email)).toBeNull();
   });
 
   it('rejects registration when the platform user role is missing', async () => {

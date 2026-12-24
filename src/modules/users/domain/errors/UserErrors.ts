@@ -42,6 +42,10 @@ const userErrorCatalog = {
     kind: 'validation',
     message: 'Invalid username'
   },
+  'user.username.reserved': {
+    kind: 'conflict',
+    message: 'Username is reserved'
+  },
   'user.username.taken': {
     kind: 'conflict',
     message: 'Username already taken'
