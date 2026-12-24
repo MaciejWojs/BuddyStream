@@ -70,7 +70,7 @@ const authorizationErrorCatalog = {
     message: 'Streamer role not found'
   },
   'role.streamer.self': {
-    kind: 'invariant',
+    kind: 'conflict',
     message: 'Streamer cannot receive their own role'
   }
 } as const satisfies Record<string, DomainErrorSpec>;

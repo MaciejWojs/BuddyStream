@@ -115,7 +115,7 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   }
 
   streamerUserRoleDao() {
-    this.streamerUserRoles ??= new StreamerUserRoleDaoTest();
+    this.streamerUserRoles ??= new StreamerUserRoleDaoTest(this.userDao());
     return this.streamerUserRoles;
   }
 

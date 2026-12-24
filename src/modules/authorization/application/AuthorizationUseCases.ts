@@ -1,5 +1,6 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 
+import { AddModerator } from './use-cases/AddModerator';
 import { AssignGlobalRole } from './use-cases/AssignGlobalRole';
 import { AssignStreamerRole } from './use-cases/AssignStreamerRole';
 import { CreateGlobalRole } from './use-cases/CreateGlobalRole';
@@ -10,6 +11,8 @@ import { GetStreamerUserPermission } from './use-cases/GetStreamerUserPermission
 import { GetStreamerUserRoles } from './use-cases/GetStreamerUserRoles';
 import { GrantGlobalRolePermission } from './use-cases/GrantGlobalRolePermission';
 import { GrantStreamerRolePermission } from './use-cases/GrantStreamerRolePermission';
+import { ListModerators } from './use-cases/ListModerators';
+import { RemoveModerator } from './use-cases/RemoveModerator';
 import { RevokeGlobalRole } from './use-cases/RevokeGlobalRole';
 import { RevokeGlobalRolePermission } from './use-cases/RevokeGlobalRolePermission';
 import { RevokeStreamerRole } from './use-cases/RevokeStreamerRole';
@@ -17,6 +20,14 @@ import { RevokeStreamerRolePermission } from './use-cases/RevokeStreamerRolePerm
 
 export class AuthorizationUseCases {
   constructor(private readonly repositories: IRepositoryFactory) {}
+
+  addModerator() {
+    return new AddModerator(
+      this.assignStreamerRole(),
+      this.repositories.streamerRoleRepository(),
+      this.repositories.userRepository()
+    );
+  }
 
   assignGlobalRole() {
     return new AssignGlobalRole(
@@ -86,6 +97,17 @@ export class AuthorizationUseCases {
       this.repositories.streamerRolePermissionRepository(),
       this.repositories.streamerRoleRepository()
     );
+  }
+
+  listModerators() {
+    return new ListModerators(
+      this.repositories.streamerRoleRepository(),
+      this.repositories.streamerUserRoleRepository()
+    );
+  }
+
+  removeModerator() {
+    return new RemoveModerator(this.revokeStreamerRole(), this.repositories.streamerRoleRepository());
   }
 
   revokeGlobalRole() {
