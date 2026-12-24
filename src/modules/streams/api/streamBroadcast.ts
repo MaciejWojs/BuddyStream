@@ -7,11 +7,22 @@ import { wireUserSummary } from '@/modules/users/api/wireUserSummary';
 import { type streamOutgoingEvents } from './stream.events';
 import { streamRoom } from './streamRoom';
 
+type Outgoing = typeof streamOutgoingEvents;
+
 export type StreamRooms = {
-  emitToRoom(room: string, event: 'stream.ended', data: z.infer<(typeof streamOutgoingEvents)['stream.ended']>): void;
+  emitToRoom<K extends keyof Outgoing>(room: string, event: K, data: z.infer<Outgoing[K]>): void;
 };
 
 export function broadcastStreams(events: DomainEvents, users: Pick<UserEvents, 'send'>, sockets: StreamRooms) {
+  events.onEveryInstance('stream.changed', ({ appearance, streamId }) => {
+    sockets.emitToRoom(streamRoom(streamId.value), 'stream.changed', {
+      description: appearance.description.value,
+      streamId: streamId.value,
+      thumbnail_key: appearance.thumbnailKey?.value ?? null,
+      thumbnail_placeholder: appearance.thumbnailPlaceholder,
+      title: appearance.title.value
+    });
+  });
   events.onEveryInstance('stream.ended', ({ endedAt, streamId }) => {
     sockets.emitToRoom(streamRoom(streamId.value), 'stream.ended', {
       endedAt: endedAt.toISOString(),

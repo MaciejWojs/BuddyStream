@@ -28,6 +28,7 @@ export function createAppTest() {
     cancelStream: useCases.streams.cancelStream(),
     changeAvatar: useCases.users.changeAvatar(),
     changeEmail: useCases.users.changeEmail(),
+    changeStreamDetails: useCases.streams.changeStreamDetails(),
     changeThumbnail: useCases.streams.changeStreamThumbnail(),
     changeUsername: useCases.users.changeUsername(),
     channels: repositories.channelRepository(),
