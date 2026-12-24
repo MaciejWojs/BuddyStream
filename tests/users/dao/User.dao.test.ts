@@ -23,7 +23,7 @@ export class UserDaoTest implements IUserDao {
   async create(data: UserInsert) {
     const row = this.materialize(data);
     if (this.byId.has(row.id) || this.usernames.has(row.username) || this.emails.has(row.email)) {
-      throw new Error('Failed to create user');
+      return null;
     }
 
     this.rows.push(row);

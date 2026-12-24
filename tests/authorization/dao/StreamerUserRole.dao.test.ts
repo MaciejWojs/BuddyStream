@@ -3,10 +3,6 @@ import { IStreamerUserRoleDao } from '@/modules/authorization/infrastructure/dao
 export class StreamerUserRoleDaoTest implements IStreamerUserRoleDao {
   private readonly triples = new Set<string>();
 
-  async find(streamerId: string, userId: string, streamerRoleId: string) {
-    return this.triples.has(this.tripleKey(streamerId, userId, streamerRoleId));
-  }
-
   async grant(streamerId: string, userId: string, streamerRoleId: string) {
     if (streamerId === userId) {
       throw new Error('Failed to assign streamer role');
@@ -14,9 +10,10 @@ export class StreamerUserRoleDaoTest implements IStreamerUserRoleDao {
 
     const key = this.tripleKey(streamerId, userId, streamerRoleId);
     if (this.triples.has(key)) {
-      throw new Error('Failed to assign streamer role');
+      return false;
     }
     this.triples.add(key);
+    return true;
   }
 
   async listRoleIds(streamerId: string, userId: string) {

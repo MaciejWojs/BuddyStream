@@ -22,7 +22,20 @@ describe('RegisterUser', () => {
       throw new Error('user role is missing');
     }
 
-    expect(await repositories.globalUserRoleRepository().find(user.userId, role.id)).toBe(true);
+    expect(await repositories.globalUserRoleRepository().listRoleIds(user.userId)).toEqual([role.id]);
+  });
+
+  it.each([
+    ['e-mail', email, new Username('eve'), 'user.already_exists'],
+    ['username', new Email('eve@example.com'), username, 'user.username.taken']
+  ])('rejects a taken %s', async (_, nextEmail, nextUsername, code) => {
+    const { registerUser, repositories } = appTest();
+    await new AuthorizationSeed(repositories).execute();
+    await registerUser.execute(email, password, username);
+
+    await expect(registerUser.execute(nextEmail, password, nextUsername)).rejects.toEqual(
+      expect.objectContaining({ code })
+    );
   });
 
   it('rejects registration when the platform user role is missing', async () => {

@@ -8,6 +8,6 @@ export interface IFollowDao {
   findByFollowerIdAndFolloweeId(followerId: string, followeeId: string): Promise<FollowSelect | null>;
   findById(id: string): Promise<FollowSelect | null>;
   findFollowerIds(followeeId: string): Promise<string[]>;
-  save(follow: FollowInsert): Promise<FollowSelect>;
+  save(follow: FollowInsert): Promise<FollowSelect | null>;
   delete(follow: FollowSelect): Promise<void>;
 }

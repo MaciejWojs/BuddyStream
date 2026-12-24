@@ -3,6 +3,6 @@ import { StreamerRoleId } from '../value-objects/roles/StreamerRoleId';
 
 export interface IStreamerRolePermissionRepository {
   find(streamerRoleId: StreamerRoleId, permissionId: PermissionId): Promise<boolean>;
-  grant(streamerRoleId: StreamerRoleId, permissionId: PermissionId): Promise<void>;
+  grant(streamerRoleId: StreamerRoleId, permissionId: PermissionId): Promise<boolean>;
   revoke(streamerRoleId: StreamerRoleId, permissionId: PermissionId): Promise<boolean>;
 }

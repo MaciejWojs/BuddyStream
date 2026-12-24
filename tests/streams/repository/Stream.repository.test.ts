@@ -62,7 +62,9 @@ describe('StreamRepository', () => {
     const channelId = new ChannelId();
     await streams.save(stream(channelId));
 
-    await expect(streams.save(stream(channelId))).rejects.toThrow('Failed to save stream');
+    await expect(streams.save(stream(channelId))).rejects.toEqual(
+      expect.objectContaining({ code: 'stream.already_active' })
+    );
   });
 
   it('allows a new ready stream after the previous one has ended', async () => {

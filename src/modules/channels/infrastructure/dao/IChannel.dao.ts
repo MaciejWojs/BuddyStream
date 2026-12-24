@@ -9,5 +9,5 @@ export interface IChannelDao {
   findById(id: string): Promise<ChannelSelect | null>;
   findByIds(ids: string[]): Promise<ChannelSelect[]>;
   findByOwnerId(ownerId: string): Promise<ChannelSelect | null>;
-  save(channel: ChannelInsert): Promise<ChannelSelect>;
+  save(channel: ChannelInsert): Promise<ChannelSelect | null>;
 }

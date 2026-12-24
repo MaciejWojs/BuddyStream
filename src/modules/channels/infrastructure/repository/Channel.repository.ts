@@ -44,6 +44,9 @@ export class ChannelRepository implements IChannelRepository {
   }
 
   async save(channel: Channel) {
-    await this.channelDao.save(ChannelMapper.toPersistence(channel));
+    const saved = await this.channelDao.save(ChannelMapper.toPersistence(channel));
+    if (!saved) {
+      throw new ChannelError('channel.already_exists');
+    }
   }
 }

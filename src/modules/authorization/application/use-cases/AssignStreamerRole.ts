@@ -33,10 +33,9 @@ export class AssignStreamerRole {
       throw new AuthorizationError('role.streamer.not_found');
     }
 
-    const alreadyAssigned = await this.streamerUserRoleRepository.find(streamerId, userId, streamerRoleId);
-    if (alreadyAssigned) {
+    const granted = await this.streamerUserRoleRepository.grant(streamerId, userId, streamerRoleId);
+    if (!granted) {
       throw new AuthorizationError('role.assignment.already_exists');
     }
-    await this.streamerUserRoleRepository.grant(streamerId, userId, streamerRoleId);
   }
 }

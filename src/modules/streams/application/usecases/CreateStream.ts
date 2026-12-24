@@ -28,11 +28,6 @@ export class CreateStream {
       throw new StreamError('stream.channel.not_found');
     }
 
-    const activeStream = await this.streamRepository.findActiveByChannelId(channelId);
-    if (activeStream) {
-      throw new StreamError('stream.already_active');
-    }
-
     const stream = new Stream(
       new StreamId(),
       channelId,

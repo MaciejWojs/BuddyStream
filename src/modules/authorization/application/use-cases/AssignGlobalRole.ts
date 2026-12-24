@@ -25,10 +25,9 @@ export class AssignGlobalRole {
       throw new AuthorizationError('role.global.not_found');
     }
 
-    const alreadyAssigned = await this.globalUserRoleRepository.find(userId, globalRoleId);
-    if (alreadyAssigned) {
+    const granted = await this.globalUserRoleRepository.grant(userId, globalRoleId);
+    if (!granted) {
       throw new AuthorizationError('role.assignment.already_exists');
     }
-    await this.globalUserRoleRepository.grant(userId, globalRoleId);
   }
 }

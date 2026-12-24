@@ -3,6 +3,6 @@ import { GlobalRoleId } from '../value-objects/roles/GlobalRoleId';
 
 export interface IGlobalRolePermissionRepository {
   find(globalRoleId: GlobalRoleId, permissionId: PermissionId): Promise<boolean>;
-  grant(globalRoleId: GlobalRoleId, permissionId: PermissionId): Promise<void>;
+  grant(globalRoleId: GlobalRoleId, permissionId: PermissionId): Promise<boolean>;
   revoke(globalRoleId: GlobalRoleId, permissionId: PermissionId): Promise<boolean>;
 }

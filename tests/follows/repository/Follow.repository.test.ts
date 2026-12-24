@@ -65,7 +65,9 @@ describe('FollowRepository', () => {
     const followeeId = new UserId();
     await follows.save(follow(followerId, followeeId));
 
-    await expect(follows.save(follow(followerId, followeeId))).rejects.toThrow('Failed to save follow');
+    await expect(follows.save(follow(followerId, followeeId))).rejects.toEqual(
+      expect.objectContaining({ code: 'follow.already_exists' })
+    );
   });
 
   it('deletes a follow', async () => {

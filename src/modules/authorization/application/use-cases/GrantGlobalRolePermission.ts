@@ -24,10 +24,9 @@ export class GrantGlobalRolePermission {
       throw new AuthorizationError('permission.not_found');
     }
 
-    const alreadyGranted = await this.globalRolePermissionRepository.find(globalRoleId, permissionId);
-    if (alreadyGranted) {
+    const granted = await this.globalRolePermissionRepository.grant(globalRoleId, permissionId);
+    if (!granted) {
       throw new AuthorizationError('role.permission.already_granted');
     }
-    await this.globalRolePermissionRepository.grant(globalRoleId, permissionId);
   }
 }

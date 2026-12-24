@@ -10,9 +10,10 @@ export class GlobalRolePermissionDaoTest implements IGlobalRolePermissionDao {
   async grant(globalRoleId: string, permissionId: string) {
     const key = this.pairKey(globalRoleId, permissionId);
     if (this.pairs.has(key)) {
-      throw new Error('Failed to grant global role permission');
+      return false;
     }
     this.pairs.add(key);
+    return true;
   }
 
   private pairKey(globalRoleId: string, permissionId: string) {

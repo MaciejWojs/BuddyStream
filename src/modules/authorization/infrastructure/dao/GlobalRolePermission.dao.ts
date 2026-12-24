@@ -24,10 +24,15 @@ export class GlobalRolePermissionDao implements IGlobalRolePermissionDao {
   }
 
   async grant(globalRoleId: string, permissionId: string) {
-    await this.db.insert(globalRolePermissions).values({
-      global_role_id: globalRoleId,
-      permission_id: permissionId
-    });
+    const granted = await this.db
+      .insert(globalRolePermissions)
+      .values({
+        global_role_id: globalRoleId,
+        permission_id: permissionId
+      })
+      .onConflictDoNothing()
+      .returning({ id: globalRolePermissions.id });
+    return granted.length > 0;
   }
 
   async revoke(globalRoleId: string, permissionId: string) {
