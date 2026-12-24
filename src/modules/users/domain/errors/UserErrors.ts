@@ -45,10 +45,6 @@ const userErrorCatalog = {
   'user.username.taken': {
     kind: 'conflict',
     message: 'Username already taken'
-  },
-  'user.username.whitespace': {
-    kind: 'validation',
-    message: 'Username cannot contain whitespace'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 
