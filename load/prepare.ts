@@ -7,7 +7,7 @@ import { StreamDescription } from '@/modules/streams/domain/value-objects/Stream
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { type User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 
 import { loadUseCases, repositories } from './useCases';

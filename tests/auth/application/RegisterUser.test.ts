@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { AuthorizationSeed } from '@/modules/authorization/application/seed/AuthorizationSeed';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 
 import { appTest } from '../../appTestContext';

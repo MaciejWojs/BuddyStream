@@ -3,7 +3,7 @@ import { PLATFORM_USER_ROLE_NAME } from '@/modules/authorization/application/see
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 

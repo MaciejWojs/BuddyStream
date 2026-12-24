@@ -1,6 +1,6 @@
 import { User } from '../../domain/entities/User';
 import { Email } from '../../domain/value-objects/Email';
-import { Password } from '../../domain/value-objects/Passord';
+import { Password } from '../../domain/value-objects/Password';
 import { UserId } from '../../domain/value-objects/UserId';
 import { Username } from '../../domain/value-objects/Username';
 import { UserSelect } from '../dao/IUser.dao';
