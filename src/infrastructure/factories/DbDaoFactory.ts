@@ -11,6 +11,7 @@ import { ChannelDao } from '@/modules/channels/infrastructure/dao/Channel.dao';
 import { ChatBlockDao } from '@/modules/chat/infrastructure/dao/ChatBlock.dao';
 import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
 import { FollowDao } from '@/modules/follows/infrastructure/dao/Follow.dao';
+import { StatisticsDao } from '@/modules/statistics/infrastructure/dao/Statistics.dao';
 import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
 import { UserDao } from '@/modules/users/infrastructure/dao/User.dao';
 
@@ -53,6 +54,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   refreshTokenDao() {
     return new RefreshTokenDao(this.db);
+  }
+
+  statisticsDao() {
+    return new StatisticsDao(this.db);
   }
 
   streamDao() {

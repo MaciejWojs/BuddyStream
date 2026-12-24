@@ -1,3 +1,4 @@
+import { type HashStore, memoryHashStore } from '@/infrastructure/key-value/HashStore';
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
 import { GlobalRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/GlobalRolePermission.repository';
@@ -13,12 +14,10 @@ import {
 } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
-import {
-  ChatReactionRepository,
-  type ChatReactionStore,
-  memoryReactionStore
-} from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
+import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
+import { StatisticsRepository } from '@/modules/statistics/infrastructure/repository/Statistics.repository';
+import { ViewerCountRepository } from '@/modules/statistics/infrastructure/repository/ViewerCount.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
@@ -28,15 +27,15 @@ import { type IDbDaoFactory } from './IDbDaoFactory';
 import { type IRepositoryFactory } from './IRepositoryFactory';
 
 export class RepositoryFactory implements IRepositoryFactory {
-  private readonly reactions: ChatReactionStore;
+  private readonly hashes: HashStore;
 
   constructor(
     private readonly dao: IDbDaoFactory,
     private readonly media: IMediaStorage,
-    private readonly cache?: ChatBlockCache & ChatReactionStore,
+    private readonly cache?: ChatBlockCache & HashStore,
     private readonly live?: Broadcasting
   ) {
-    this.reactions = cache ?? memoryReactionStore();
+    this.hashes = cache ?? memoryHashStore();
   }
 
   broadcasting() {
@@ -57,7 +56,7 @@ export class RepositoryFactory implements IRepositoryFactory {
   }
 
   chatReactionRepository() {
-    return new ChatReactionRepository(this.reactions);
+    return new ChatReactionRepository(this.hashes);
   }
 
   followRepository() {
@@ -88,6 +87,10 @@ export class RepositoryFactory implements IRepositoryFactory {
     return new RefreshTokenRepository(this.dao.refreshTokenDao());
   }
 
+  statisticsRepository() {
+    return new StatisticsRepository(this.dao.statisticsDao());
+  }
+
   streamerRolePermissionRepository() {
     return new StreamerRolePermissionRepository(this.dao.streamerRolePermissionDao());
   }
@@ -110,5 +113,9 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   userRepository() {
     return new UserRepository(this.dao.userDao());
+  }
+
+  viewerCountRepository() {
+    return new ViewerCountRepository(this.hashes);
   }
 }

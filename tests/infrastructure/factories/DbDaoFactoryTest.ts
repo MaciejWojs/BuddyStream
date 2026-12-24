@@ -12,6 +12,7 @@ import { ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
 import { ChatBlockDaoTest } from '../../chat/dao/ChatBlock.dao.test';
 import { ChatMessageDaoTest } from '../../chat/dao/ChatMessage.dao.test';
 import { FollowDaoTest } from '../../follows/dao/Follow.dao.test';
+import { StatisticsDaoTest } from '../../statistics/dao/Statistics.dao.test';
 import { StreamDaoTest } from '../../streams/dao/Stream.dao.test';
 import { UserDaoTest } from '../../users/dao/User.dao.test';
 
@@ -87,6 +88,10 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   refreshTokenDao() {
     this.refreshTokens ??= new RefreshTokenDaoTest();
     return this.refreshTokens;
+  }
+
+  statisticsDao() {
+    return new StatisticsDaoTest(this.chatMessageDao(), this.streamDao(), this.userDao());
   }
 
   streamDao() {

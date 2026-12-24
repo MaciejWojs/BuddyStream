@@ -13,6 +13,7 @@ import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
 import { createChatBlocksRouter } from '@/modules/chat/api/chatBlocks.routes';
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
+import { createStatisticsRouter } from '@/modules/statistics/api/statistics.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createSystemRouter } from '@/modules/system/api/system.routes';
 import { SystemHealth } from '@/modules/system/application/SystemHealth';
@@ -89,6 +90,7 @@ export function createHttpApp(repositories: IRepositoryFactory, events: IDomainE
     .route('/channels', createChannelStreamsRouter(useCases))
     .route('/channels', createChatBlocksRouter(useCases))
     .route('/streams', createStreamsRouter(useCases))
+    .route('/statistics', createStatisticsRouter(useCases))
     .route('/events', createEventsRouter())
     .route('/system', createSystemRouter(system));
 

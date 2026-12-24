@@ -18,6 +18,8 @@ import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
 import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 
+import { startViewerReports } from './startViewerReports';
+
 const socketEvents = {
   ack: { ...authAckEvents, ...chatAckEvents },
   incoming: { ...authIncomingEvents, ...chatIncomingEvents },
@@ -59,6 +61,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     registerChatSocket(socket, socketServer, chatDeps);
   }, env.get('CLIENT_ORIGIN'));
   const sockets = socketServer.engine.handler();
+  const viewerReports = startViewerReports(socketServer, useCases.statistics.reportViewers());
 
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     socketServer.disconnectSession(sessionId.value);
@@ -74,6 +77,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     joined,
     /** Closes the chat and SSE connections. The clients reconnect to another instance. */
     stop() {
+      viewerReports.stop();
       socketServer.close();
       userEvents.close();
     },

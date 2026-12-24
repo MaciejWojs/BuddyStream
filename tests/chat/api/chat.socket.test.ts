@@ -2,6 +2,7 @@ import { describe, expect, spyOn, test } from 'bun:test';
 
 import type { Socket } from 'socket.io';
 
+import { memoryHashStore } from '@/infrastructure/key-value/HashStore';
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { chatIncomingEvents, chatOutgoingEvents } from '@/modules/chat/api/chat.events';
@@ -13,10 +14,7 @@ import { GetStreamChannel } from '@/modules/chat/application/usecases/GetStreamC
 import { JoinChat } from '@/modules/chat/application/usecases/JoinChat';
 import { type ListRecentChatMessages } from '@/modules/chat/application/usecases/ListRecentChatMessages';
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
-import {
-  ChatReactionRepository,
-  memoryReactionStore
-} from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
+import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 
@@ -86,7 +84,7 @@ function attach(
         execute: async () => ({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false })
       } as unknown as GetChatAccess,
       { execute } as unknown as ListRecentChatMessages,
-      new ChatReactionRepository(memoryReactionStore())
+      new ChatReactionRepository(memoryHashStore())
     )
   } as unknown as ChatSocketDeps;
   const server = {

@@ -4,6 +4,7 @@ import { AuthorizationUseCases } from '@/modules/authorization/application/Autho
 import { ChannelUseCases } from '@/modules/channels/application/ChannelUseCases';
 import { ChatUseCases } from '@/modules/chat/application/ChatUseCases';
 import { FollowUseCases } from '@/modules/follows/application/FollowUseCases';
+import { StatisticsUseCases } from '@/modules/statistics/application/StatisticsUseCases';
 import { StreamUseCases } from '@/modules/streams/application/StreamUseCases';
 import { UserUseCases } from '@/modules/users/application/UserUseCases';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
@@ -18,6 +19,8 @@ export class UseCaseFactory {
   readonly chat: ChatUseCases;
 
   readonly follows: FollowUseCases;
+
+  readonly statistics: StatisticsUseCases;
 
   readonly streams: StreamUseCases;
 
@@ -34,6 +37,7 @@ export class UseCaseFactory {
       this.authorization.getStreamerUserPermission()
     );
     this.follows = new FollowUseCases(repositories);
+    this.statistics = new StatisticsUseCases(repositories);
     this.streams = new StreamUseCases(repositories, events);
     this.users = new UserUseCases(repositories);
   }

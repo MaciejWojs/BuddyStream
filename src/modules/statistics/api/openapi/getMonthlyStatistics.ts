@@ -1,0 +1,37 @@
+import { createRoute } from '@hono/zod-openapi';
+
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.requests.schema';
+import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
+import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
+
+import { monthlyStatisticsPayloadSchema } from '../schemas/statistics.responses.schema';
+
+const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
+
+export const getMonthlyStatisticsRoute = createRoute({
+  method: 'get',
+  path: '/months',
+  tags: ['Statistics'],
+  summary: 'Get the average length of your streams in the last 12 months with streams',
+  security: [
+    {
+      [accessTokenCookieScheme]: []
+    }
+  ],
+  request: {
+    cookies: accessTokenCookieSchema
+  },
+  responses: {
+    200: {
+      description: 'Months with streams, from the latest',
+      content: {
+        'application/json': {
+          schema: monthlyStatisticsPayloadSchema
+        }
+      }
+    },
+    ...unauthorizedResponse,
+    ...internalServerErrorResponse
+  }
+});
