@@ -14,6 +14,7 @@ import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { cancelStreamRoute } from './openapi/cancelStream';
+import { changeStreamDetailsRoute } from './openapi/changeStreamDetails';
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
 import { getStreamRoute } from './openapi/getStream';
@@ -88,6 +89,20 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       const command = useCases.streams.cancelStream();
       await command.execute(new UserId(session.sub), new StreamId(streamId));
       return c.body(null, 204);
+    })
+    .openapi(changeStreamDetailsRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { streamId } = c.req.valid('param');
+      const { title, description } = c.req.valid('json');
+      const command = useCases.streams.changeStreamDetails();
+      const stream = await command.execute(
+        new UserId(session.sub),
+        new StreamId(streamId),
+        new StreamTitle(title),
+        new StreamDescription(description)
+      );
+      return c.json(toStream(stream), 200);
     })
     .openapi(changeStreamThumbnailRoute, async (c) => {
       const session = requireSession(c);

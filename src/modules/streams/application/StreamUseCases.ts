@@ -3,6 +3,7 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AnnounceStream } from './usecases/AnnounceStream';
 import { CancelStream } from './usecases/CancelStream';
+import { ChangeStreamDetails } from './usecases/ChangeStreamDetails';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
 import { GetStream } from './usecases/GetStream';
@@ -21,11 +22,20 @@ export class StreamUseCases {
     return new CancelStream(this.repositories.streamRepository(), this.repositories.channelRepository());
   }
 
+  changeStreamDetails() {
+    return new ChangeStreamDetails(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.events
+    );
+  }
+
   changeStreamThumbnail() {
     return new ChangeStreamThumbnail(
       this.repositories.streamRepository(),
       this.repositories.channelRepository(),
-      this.repositories.mediaStorage()
+      this.repositories.mediaStorage(),
+      this.events
     );
   }
 

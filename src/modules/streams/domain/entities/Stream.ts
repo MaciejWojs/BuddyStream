@@ -39,6 +39,20 @@ export class Stream {
     return this.copy({ durationMs, recordingKey, recordingStatus: RecordingStatus.READY });
   }
 
+  /** What the owner can change at any time. */
+  appearance() {
+    return {
+      description: this.description,
+      thumbnailKey: this.thumbnailKey,
+      thumbnailPlaceholder: this.thumbnailPlaceholder,
+      title: this.title
+    };
+  }
+
+  changeDetails(title: StreamTitle, description: StreamDescription) {
+    return this.copy({ description, title });
+  }
+
   changeThumbnail(thumbnailKey: ThumbnailKey, thumbnailPlaceholder: string) {
     return this.copy({ thumbnailKey, thumbnailPlaceholder });
   }
