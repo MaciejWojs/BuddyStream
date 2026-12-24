@@ -9,7 +9,7 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
-import { createChannelsRouter } from '@/modules/channels/api/channels.routes';
+import { createChannelsRouter, createOwnChannelRouter } from '@/modules/channels/api/channels.routes';
 import { createChatBlocksRouter } from '@/modules/chat/api/chatBlocks.routes';
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
@@ -86,6 +86,7 @@ export function createHttpApp(repositories: IRepositoryFactory, events: IDomainE
     .route('/auth', createAuthRouter(useCases))
     .route('/users', createUsersRouter(useCases))
     .route('/users', createFollowsRouter(useCases))
+    .route('/users', createOwnChannelRouter(useCases))
     .route('/channels', createChannelsRouter(useCases))
     .route('/channels', createChannelStreamsRouter(useCases))
     .route('/channels', createChatBlocksRouter(useCases))
