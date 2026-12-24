@@ -9,6 +9,7 @@ import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
 import { SyncLiveStreams } from './usecases/SyncLiveStreams';
+import { SyncRecordings } from './usecases/SyncRecordings';
 
 export class StreamUseCases {
   constructor(
@@ -61,9 +62,17 @@ export class StreamUseCases {
           this.repositories.streamRepository(),
           this.repositories.channelRepository(),
           this.markStreamLive(),
-          new MarkStreamEnded(this.repositories.streamRepository(), this.events),
+          new MarkStreamEnded(this.repositories.streamRepository(), this.events, !!broadcasting.recordings),
           broadcasting.video
         )
       : undefined;
+  }
+
+  syncRecordings() {
+    const recordings = this.repositories.broadcasting()?.recordings;
+    return (
+      recordings &&
+      new SyncRecordings(this.repositories.streamRepository(), this.repositories.channelRepository(), recordings)
+    );
   }
 }

@@ -34,6 +34,11 @@ export class Stream {
     readonly updatedAt: Date | null
   ) {}
 
+  addRecording(recordingKey: RecordingKey, durationMs: DurationMs) {
+    this.requireProcessing();
+    return this.copy({ durationMs, recordingKey, recordingStatus: RecordingStatus.READY });
+  }
+
   changeThumbnail(thumbnailKey: ThumbnailKey, thumbnailPlaceholder: string) {
     return this.copy({ thumbnailKey, thumbnailPlaceholder });
   }
@@ -59,7 +64,13 @@ export class Stream {
     );
   }
 
-  markEnded(endedAt: Date) {
+  failRecording() {
+    this.requireProcessing();
+    return this.copy({ recordingStatus: RecordingStatus.FAILED });
+  }
+
+  /** `recorded` says that a recording will appear later. */
+  markEnded(endedAt: Date, recorded = false) {
     const { startedAt } = this.period;
     if (this.status !== StreamStatus.LIVE || !startedAt) {
       throw new StreamError('stream.status.not_live');
@@ -67,6 +78,7 @@ export class Stream {
 
     return this.copy({
       status: StreamStatus.ENDED,
+      recordingStatus: recorded ? RecordingStatus.PROCESSING : this.recordingStatus,
       // IVS and this server have different clocks.
       period: StreamPeriod.create(startedAt, endedAt < startedAt ? startedAt : endedAt)
     });
@@ -82,5 +94,11 @@ export class Stream {
       ivsStreamId,
       period: StreamPeriod.create(startedAt, null)
     });
+  }
+
+  private requireProcessing() {
+    if (this.recordingStatus !== RecordingStatus.PROCESSING) {
+      throw new StreamError('stream.recording.not_processing');
+    }
   }
 }

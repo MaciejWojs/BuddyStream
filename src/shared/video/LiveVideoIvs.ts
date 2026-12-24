@@ -15,11 +15,21 @@ import { type ILiveVideo, type VideoSession } from './ILiveVideo';
 const MAX_PAGE_SIZE = 100;
 
 export class LiveVideoIvs implements ILiveVideo {
-  constructor(private readonly client: IvsClient) {}
+  constructor(
+    private readonly client: IvsClient,
+    /** Without it IVS does not record. */
+    private readonly recordingConfigurationArn?: string
+  ) {}
 
   async createChannel(name: string) {
     const { channel, streamKey } = await this.client.send(
-      new CreateChannelCommand({ latencyMode: 'LOW', name, tags: { app: 'buddystream' }, type: 'BASIC' })
+      new CreateChannelCommand({
+        latencyMode: 'LOW',
+        name,
+        recordingConfigurationArn: this.recordingConfigurationArn,
+        tags: { app: 'buddystream' },
+        type: 'BASIC'
+      })
     );
     if (!channel?.arn || !channel.ingestEndpoint || !channel.playbackUrl || !streamKey?.value) {
       throw new Error('IVS returned an incomplete channel');

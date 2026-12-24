@@ -11,5 +11,6 @@ export interface IStreamDao {
   findActive(): Promise<StreamSelect[]>;
   findActiveByChannelId(channelId: string): Promise<StreamSelect | null>;
   findById(id: string): Promise<StreamSelect | null>;
+  findWithoutRecording(): Promise<StreamSelect[]>;
   update(stream: StreamSelect): Promise<StreamSelect>;
 }

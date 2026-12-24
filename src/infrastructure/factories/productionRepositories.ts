@@ -5,6 +5,7 @@ import { type HashStore } from '@/infrastructure/key-value/HashStore';
 import { type ChatBlockCache } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 import { LiveVideoIvs } from '@/shared/video/LiveVideoIvs';
+import { RecordingsS3 } from '@/shared/video/RecordingsS3';
 import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 
 import { DbDaoFactory } from './DbDaoFactory';
@@ -29,7 +30,29 @@ function broadcasting() {
     // Without the second option a late answer is only logged.
     requestHandler: { requestTimeout: IVS_TIMEOUT_MS, throwOnRequestTimeout: true }
   });
-  return { keys: new StreamKeyCipher(secret), video: new LiveVideoIvs(client) };
+  return {
+    keys: new StreamKeyCipher(secret),
+    recordings: recordings(client, region),
+    video: new LiveVideoIvs(client, env.get('IVS_RECORDING_CONFIGURATION_ARN'))
+  };
+}
+
+function recordings(client: IvsClient, region: string) {
+  const env = EnvProvider.getInstance();
+  const bucket = env.get('RECORDINGS_BUCKET');
+  const url = env.get('RECORDINGS_URL');
+  if (!bucket || !url) {
+    return undefined;
+  }
+  return new RecordingsS3({
+    // The same credentials as for IVS. The ones for the images may belong to a local S3.
+    options: async () => {
+      const { accessKeyId, secretAccessKey, sessionToken } = await client.config.credentials();
+      return { accessKeyId, bucket, region, secretAccessKey, sessionToken };
+    },
+    retentionDays: env.get('RECORDINGS_RETENTION_DAYS'),
+    url: url.replace(/\/$/, '')
+  });
 }
 
 function s3Config() {

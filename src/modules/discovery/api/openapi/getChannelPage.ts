@@ -16,7 +16,7 @@ export const getChannelPageRoute = createRoute({
   },
   responses: {
     200: {
-      description: 'User with the live stream',
+      description: 'User with the live stream and the newest recordings',
       content: {
         'application/json': {
           schema: channelPagePayloadSchema

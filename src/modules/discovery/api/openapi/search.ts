@@ -10,13 +10,13 @@ export const searchRoute = createRoute({
   method: 'get',
   path: '/search',
   tags: ['Discovery'],
-  summary: 'Search for channels and live streams',
+  summary: 'Search for channels, live streams and recordings',
   request: {
     query: searchQuerySchema
   },
   responses: {
     200: {
-      description: 'Up to 20 channels with the most followers, and live streams',
+      description: 'Up to 20 channels with the most followers, live streams and recordings',
       content: {
         'application/json': {
           schema: searchPayloadSchema

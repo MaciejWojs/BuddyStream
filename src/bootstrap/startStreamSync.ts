@@ -6,9 +6,14 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 const INTERVAL_MS = 5_000;
 
-/** Asks IVS again and again which channels are live. Every instance does it and the row lock picks the one that acts. */
+/**
+ * Asks IVS again and again which channels are live, and S3 for the finished recordings. Every instance does it and the
+ * row lock picks the one that acts.
+ */
 export function startStreamSync(repositories: IRepositoryFactory, events: IDomainEvents, intervalMs = INTERVAL_MS) {
-  const sync = new UseCaseFactory(repositories, events).streams.syncLiveStreams();
+  const { streams } = new UseCaseFactory(repositories, events);
+  const sync = streams.syncLiveStreams();
+  const syncRecordings = streams.syncRecordings();
   const stopped = new AbortController();
 
   async function run() {
@@ -17,6 +22,11 @@ export function startStreamSync(repositories: IRepositoryFactory, events: IDomai
         await sync.execute();
       } catch (error) {
         console.error('stream sync failed', error);
+      }
+      try {
+        await syncRecordings?.execute();
+      } catch (error) {
+        console.error('recording sync failed', error);
       }
       await pause(intervalMs, stopped.signal);
     }

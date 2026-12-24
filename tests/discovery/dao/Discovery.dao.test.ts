@@ -1,4 +1,5 @@
 import { type IDiscoveryDao } from '@/modules/discovery/infrastructure/dao/IDiscovery.dao';
+import { type StreamSelect } from '@/modules/streams/infrastructure/dao/IStream.dao';
 import { type UserSelect } from '@/modules/users/infrastructure/dao/IUser.dao';
 
 import { type ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
@@ -14,6 +15,19 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
     private readonly users: UserDaoTest
   ) {}
 
+  private describe(row: StreamSelect) {
+    const channel = this.channels.rows.find(({ id }) => id === row.channel_id)!;
+    return {
+      ...this.summarize(this.users.rows.find(({ id }) => id === channel.owner_id)!),
+      description: row.description,
+      id: row.id,
+      startedAt: row.started_at,
+      thumbnailKey: row.thumbnail_key,
+      thumbnailPlaceholder: row.thumbnail_placeholder,
+      title: row.title
+    };
+  }
+
   async findChannel(username: string) {
     const user = this.users.rows.find((row) => row.username === username);
     return user ? this.summarize(user) : null;
@@ -28,25 +42,23 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
   }
 
   async findLive() {
-    return this.streams.rows
-      .filter((row) => row.status === 'live')
-      .map((row) => {
-        const channel = this.channels.rows.find(({ id }) => id === row.channel_id)!;
-        return {
-          ...this.summarize(this.users.rows.find(({ id }) => id === channel.owner_id)!),
-          description: row.description,
-          id: row.id,
-          startedAt: row.started_at,
-          thumbnailKey: row.thumbnail_key,
-          thumbnailPlaceholder: row.thumbnail_placeholder,
-          title: row.title
-        };
-      });
+    return this.streams.rows.filter((row) => row.status === 'live').map((row) => this.describe(row));
   }
 
   async findLiveByOwner(ownerId: string) {
     const live = await this.findLive();
     return live.find(({ owner }) => owner.id === ownerId) ?? null;
+  }
+
+  async findRecording(id: string, since: Date) {
+    return this.selectRecordings(since).find((recording) => recording.id === id) ?? null;
+  }
+
+  async findRecordings({ limit, ownerId, query = '', since }: Parameters<IDiscoveryDao['findRecordings']>[0]) {
+    return this.selectRecordings(since)
+      .filter(({ owner, title }) => contains(title, query) || contains(owner.username, query))
+      .filter(({ owner }) => !ownerId || owner.id === ownerId)
+      .slice(0, limit);
   }
 
   async searchChannels(query: string, limit: number) {
@@ -62,6 +74,13 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
   async searchLive(query: string) {
     const live = await this.findLive();
     return live.filter(({ owner, title }) => contains(title, query) || contains(owner.username, query));
+  }
+
+  private selectRecordings(since: Date) {
+    return this.streams.rows
+      .filter((row) => row.recording_status === 'ready' && row.started_at! > since)
+      .sort((left, right) => right.started_at!.getTime() - left.started_at!.getTime())
+      .map((row) => ({ ...this.describe(row), durationMs: row.duration_ms, key: row.recording_key }));
   }
 
   private summarize(user: UserSelect) {

@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { isActiveStatus, streams } from '@/infrastructure/db/schema/streaming/core/streams';
 
+import { RecordingStatus } from '../../domain/value-objects/RecordingStatus';
 import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 import { IStreamDao, StreamInsert, StreamSelect } from './IStream.dao';
 
@@ -52,6 +53,10 @@ export class StreamDao implements IStreamDao {
   async findById(id: string) {
     const [stream] = await this.db.select().from(streams).where(eq(streams.id, id));
     return stream ?? null;
+  }
+
+  async findWithoutRecording() {
+    return this.db.select().from(streams).where(eq(streams.recording_status, RecordingStatus.PROCESSING.value));
   }
 
   async update(stream: StreamSelect) {

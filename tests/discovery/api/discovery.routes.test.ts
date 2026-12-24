@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, setSystemTime } from 'bun:test';
 
+import { DurationMs } from '@/modules/streams/domain/value-objects/DurationMs';
+import { RecordingKey } from '@/modules/streams/domain/value-objects/RecordingKey';
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { openStreaming, statusCode } from '../../api/streamingClient';
@@ -75,13 +78,66 @@ describe('GET /search', () => {
     const search = async (q: string) => (await api.search.$get({ query: { q } })).json();
     const channel = { followers: 1, owner: { username: 'ada' } };
 
-    expect(await search(' wiecz ')).toMatchObject({ channels: [], streams: [live] });
+    expect(await search(' wiecz ')).toMatchObject({ channels: [], recordings: [], streams: [live] });
     expect(await search('AD')).toMatchObject({ channels: [channel], streams: [live] });
-    expect(await search('bob')).toEqual({ channels: [], streams: [] });
+    expect(await search('bob')).toEqual({ channels: [], recordings: [], streams: [] });
   });
 
   it('refuses an empty query', async () => {
     const { api } = await setup();
     expect(statusCode(await api.search.$get({ query: { q: ' ' } }))).toBe(422);
+  });
+});
+
+describe('GET /recordings', () => {
+  const endedAt = new Date('2026-01-01T01:00:00.000Z');
+
+  afterEach(() => {
+    setSystemTime();
+  });
+
+  async function recorded() {
+    const context = await setup();
+    const { api, stream, streams } = context;
+    setSystemTime(endedAt);
+    await streams.change(stream.id, (current) => current.markEnded(endedAt, true));
+    const add = () =>
+      streams.change(stream.id, (current) =>
+        current.addRecording(new RecordingKey('path/master.m3u8'), new DurationMs(3_600_000))
+      );
+    const list = async () => (await api.recordings.$get()).json();
+    const get = (id: StreamId) => api.recordings[':streamId'].$get({ param: { streamId: id.value } });
+    return { ...context, add, get, list };
+  }
+
+  it('shows a recording everywhere once it is ready', async () => {
+    const { add, api, get, list, stream } = await recorded();
+    expect(await list()).toEqual([]);
+    expect(statusCode(await get(stream.id))).toBe(404);
+
+    await add();
+    const recording = { durationMs: 3_600_000, followers: 1, id: stream.id.value, owner: { username: 'ada' } };
+    expect(await list()).toMatchObject([recording]);
+    expect(await (await get(stream.id)).json()).toMatchObject({
+      ...recording,
+      playbackUrl: 'https://recordings.example/path/master.m3u8'
+    });
+    expect(await (await api.channels[':username'].$get({ param: { username: 'ada' } })).json()).toMatchObject({
+      recordings: [recording],
+      stream: null
+    });
+    expect(await (await api.search.$get({ query: { q: 'wiecz' } })).json()).toMatchObject({ recordings: [recording] });
+    expect(await (await api.channels[':username'].$get({ param: { username: 'bob' } })).json()).toMatchObject({
+      recordings: []
+    });
+  });
+
+  it('hides a recording before the storage deletes it', async () => {
+    const { add, get, list, stream } = await recorded();
+    await add();
+
+    setSystemTime(new Date('2026-01-30T01:00:00.000Z'));
+    expect(await list()).toEqual([]);
+    expect(statusCode(await get(stream.id))).toBe(404);
   });
 });

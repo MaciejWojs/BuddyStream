@@ -63,6 +63,10 @@ export class StreamDaoTest implements IStreamDao {
     return this.copy(this.byId.get(id));
   }
 
+  async findWithoutRecording() {
+    return this.rows.filter((row) => row.recording_status === 'processing').map((row) => ({ ...row }));
+  }
+
   private materialize(data: StreamInsert): StreamSelect {
     return {
       id: data.id ?? randomUUIDv7(),

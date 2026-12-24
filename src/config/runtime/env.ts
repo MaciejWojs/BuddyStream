@@ -5,7 +5,11 @@ export const envSchema = z.compile(
     .object({
       ACCESS_TOKEN_SECRET: z.string().min(15).max(64),
       CLIENT_ORIGIN: z.url(),
+      IVS_RECORDING_CONFIGURATION_ARN: z.string().min(1).optional(),
       IVS_REGION: z.string().min(1).optional(),
+      RECORDINGS_BUCKET: z.string().min(1).optional(),
+      RECORDINGS_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
+      RECORDINGS_URL: z.url().optional(),
       S3_ACCESS_KEY_ID: z.string().min(1),
       S3_BUCKET: z.string().min(1),
       S3_ENDPOINT: z.url().optional(),
@@ -19,6 +23,15 @@ export const envSchema = z.compile(
     .refine((env) => !env.IVS_REGION === !env.STREAM_KEY_SECRET, {
       error: 'IVS_REGION and STREAM_KEY_SECRET go together'
     })
+    .refine(
+      (env) => {
+        const recordings = [env.IVS_RECORDING_CONFIGURATION_ARN, env.RECORDINGS_BUCKET, env.RECORDINGS_URL];
+        return recordings.every((value) => !value) || (!!env.IVS_REGION && recordings.every(Boolean));
+      },
+      {
+        error: 'IVS_RECORDING_CONFIGURATION_ARN, RECORDINGS_BUCKET and RECORDINGS_URL go together and need IVS_REGION'
+      }
+    )
 );
 
 export type APPLICATION_ENV = z.infer<typeof envSchema>;
