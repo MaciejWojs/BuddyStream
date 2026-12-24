@@ -11,6 +11,8 @@
     "db-diff": "mise exec -- atlas migrate diff --env local",
     "db-apply": "set -a && . ./.env && set +a && mise exec -- atlas migrate apply --env local --url \"${DATABASE_URL}?sslmode=disable\"",
     "db-seed": "bun run src/index.ts seed",
+    "load:notifications": "BUN_CONFIG_MAX_HTTP_REQUESTS=10000 bun run load/notifications.ts",
+    "load:prepare": "bun run load/prepare.ts",
     "lint": "bun lint --max-warnings=0",
     "lint:fix": "bun lint --fix --fix-suggestions"
   },
@@ -34,6 +36,7 @@
     "@commitlint/types": "^21.3.0",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "^1.4.5",
+    "@types/k6": "2.4.1",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
     "husky": "^9.1.7"

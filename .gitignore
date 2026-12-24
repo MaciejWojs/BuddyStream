@@ -207,3 +207,6 @@ $RECYCLE.BIN/
 # Custom rules (everything added below won't be overriden by 'Generate .gitignore File' if you use 'Update' option)
 
 infra-local-emulator/data/*
+# Load tests: the accounts with their tokens, and the results
+load/data.json
+load/results/
