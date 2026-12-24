@@ -251,4 +251,20 @@ export class SocketServer<
     sockets.add(socket);
     this.socketsBySession.set(socket.data.sessionId, sockets);
   }
+
+  /** The users on this instance in the rooms with the given prefix, by the rest of the name of the room. */
+  usersByRoom(prefix: string): Map<string, Set<string>> {
+    const users = new Map<string, Set<string>>();
+    if (!this.io) {
+      return users;
+    }
+    const { adapter, sockets } = this.io.sockets;
+    for (const [room, socketIds] of adapter.rooms) {
+      if (room.startsWith(prefix)) {
+        const userIds = [...socketIds].flatMap((id) => sockets.get(id)?.data.userId ?? []);
+        users.set(room.slice(prefix.length), new Set(userIds));
+      }
+    }
+    return users;
+  }
 }

@@ -15,6 +15,14 @@ export class UserEvents {
     }
   }
 
+  /** Runs when the server ends the connections. Returns the function that forgets it. */
+  onClose(closeConnection: () => void): () => void {
+    this.closers.add(closeConnection);
+    return () => {
+      this.closers.delete(closeConnection);
+    };
+  }
+
   send(userIds: string[], event: UserEvent) {
     for (const userId of userIds) {
       for (const listener of this.listeners.get(userId) ?? []) {
@@ -28,9 +36,9 @@ export class UserEvents {
     const listeners = this.listeners.get(userId) ?? new Set();
     listeners.add(listener);
     this.listeners.set(userId, listeners);
-    this.closers.add(onClose);
+    const forget = this.onClose(onClose);
     return () => {
-      this.closers.delete(onClose);
+      forget();
       listeners.delete(listener);
       if (listeners.size === 0 && this.listeners.get(userId) === listeners) {
         this.listeners.delete(userId);

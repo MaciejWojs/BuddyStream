@@ -11,6 +11,8 @@ import { type IChatBlockRepository } from '@/modules/chat/domain/repositories/IC
 import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/IChatMessage.repository';
 import { type IChatReactionRepository } from '@/modules/chat/domain/repositories/IChatReaction.repository';
 import { type IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
+import { type IStatisticsRepository } from '@/modules/statistics/domain/repositories/IStatistics.repository';
+import { type IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { type IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
@@ -30,6 +32,7 @@ export interface IRepositoryFactory {
   mediaStorage(): IMediaStorage;
   permissionRepository(): IPermissionRepository;
   refreshTokenRepository(): IRefreshTokenRepository;
+  statisticsRepository(): IStatisticsRepository;
   streamerRolePermissionRepository(): IStreamerRolePermissionRepository;
   streamerRoleRepository(): IStreamerRoleRepository;
   streamerUserRoleRepository(): IStreamerUserRoleRepository;
@@ -37,4 +40,5 @@ export interface IRepositoryFactory {
   /** Everything `work` does through the given repositories is saved together or not at all. */
   transaction<T>(work: (repositories: IRepositoryFactory) => Promise<T>): Promise<T>;
   userRepository(): IUserRepository;
+  viewerCountRepository(): IViewerCountRepository;
 }

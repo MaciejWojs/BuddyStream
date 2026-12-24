@@ -8,7 +8,7 @@ export class StreamDaoTest implements IStreamDao {
 
   private readonly byId = new Map<string, StreamSelect>();
 
-  private readonly rows: StreamSelect[] = [];
+  readonly rows: StreamSelect[] = [];
 
   private activeTaken(row: StreamSelect) {
     if (!StreamStatus.from(row.status).isActive) {
