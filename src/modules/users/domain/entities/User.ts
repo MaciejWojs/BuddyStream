@@ -1,5 +1,5 @@
 import { Email } from '../value-objects/Email';
-import { Password } from '../value-objects/Passord';
+import { Password } from '../value-objects/Password';
 import { UserId } from '../value-objects/UserId';
 import { Username } from '../value-objects/Username';
 

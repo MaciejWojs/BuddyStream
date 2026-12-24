@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import crypto from 'node:crypto';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 
 const strongRawPassword = 'Ww`^5oc`CX=6#0I8#v39#x%_8Yt)1r';
 

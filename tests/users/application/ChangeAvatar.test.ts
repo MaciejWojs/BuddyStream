@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { imageObjectKey } from '@/shared/media/encodeImage';

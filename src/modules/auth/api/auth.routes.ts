@@ -4,7 +4,7 @@ import { deleteCookie, setCookie } from 'hono/cookie';
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';

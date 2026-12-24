@@ -11,7 +11,7 @@ import { RoleName } from '@/modules/authorization/domain/value-objects/roles/sha
 import { StreamerRoleId } from '@/modules/authorization/domain/value-objects/roles/StreamerRoleId';
 import { User } from '@/modules/users/domain/entities/User';
 import { Email } from '@/modules/users/domain/value-objects/Email';
-import { Password } from '@/modules/users/domain/value-objects/Passord';
+import { Password } from '@/modules/users/domain/value-objects/Password';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 
