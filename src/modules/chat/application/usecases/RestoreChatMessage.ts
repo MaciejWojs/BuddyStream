@@ -1,4 +1,5 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
@@ -15,6 +16,7 @@ export class RestoreChatMessage {
   constructor(
     private readonly access: ChatAccessPolicy,
     private readonly chatMessageRepository: IChatMessageRepository,
+    private readonly userRepository: IUserRepository,
     private readonly events: IDomainEvents
   ) {}
 
@@ -22,6 +24,12 @@ export class RestoreChatMessage {
     const message = await findChatMessage(this.chatMessageRepository, messageId, streamId);
     const { ownerId } = await this.access.moderatedStream(message.streamId);
     await this.access.authorize(actorId, ownerId, 'chat.restore');
+
+    // Read before the change is stored, so that a failure here leaves nothing half done.
+    const author = await this.userRepository.findById(message.authorId);
+    if (!author) {
+      throw new ChatError('chat.user.not_found');
+    }
 
     const restored = await this.chatMessageRepository.change(message.id, (current, deletedBy) => {
       if (current.deletedAt === null) {
@@ -35,10 +43,11 @@ export class RestoreChatMessage {
         message: current.restore()
       };
     });
+    const summary = author.summarize();
     const changed = restored.event !== undefined;
     if (changed) {
-      await this.events.publish('chat.message.restored', { message: restored.message });
+      await this.events.publish('chat.message.restored', { author: summary, message: restored.message });
     }
-    return { changed, message: restored.message };
+    return { author: summary, changed, message: restored.message };
   }
 }

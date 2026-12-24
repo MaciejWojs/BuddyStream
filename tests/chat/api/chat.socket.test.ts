@@ -542,6 +542,8 @@ describe('chat:restore', () => {
     streamId: { value: streamId }
   };
 
+  const author = { avatarKey: null, avatarPlaceholder: null, id: { value: authorId }, username: { value: 'bob' } };
+
   async function restore(execute: () => Promise<unknown>, joined = true) {
     const opened = openSocket();
     opened.socket.data.userId = userId;
@@ -575,10 +577,11 @@ describe('chat:restore', () => {
   }
 
   test('answers with the whole message', async () => {
-    const { calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }));
+    const { calls, reply } = await restore(async () => ({ author, changed: true, message: restoredMessage }));
 
     expect(calls).toEqual([[messageId, userId, streamId]]);
     expect(reply).toEqual({
+      author: { avatar_key: null, avatar_placeholder: null, id: authorId, username: 'bob' },
       authorId,
       body: 'Pierwsza',
       createdAt: '2026-12-12T12:00:00.000Z',
@@ -596,7 +599,7 @@ describe('chat:restore', () => {
   });
 
   test('refuses a socket that has not joined the stream', async () => {
-    const { calls, reply } = await restore(async () => ({ changed: true, message: restoredMessage }), false);
+    const { calls, reply } = await restore(async () => ({ author, changed: true, message: restoredMessage }), false);
 
     expect(reply).toEqual({ code: 'chat.room.not_joined', message: 'Join the stream before sending' });
     expect(calls).toEqual([]);

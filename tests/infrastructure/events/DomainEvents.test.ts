@@ -97,6 +97,12 @@ describe('DomainEvents between instances', () => {
     at,
     at
   );
+  const author = {
+    avatarKey: 'avatars/bob.webp',
+    avatarPlaceholder: 'aGFzaA==',
+    id: message.authorId,
+    username: new Username('bob')
+  };
   const deleted = new ChatMessage(message.id, message.streamId, message.authorId, message.body, at, at, at);
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
     'auth.session.ended': event,
@@ -107,8 +113,8 @@ describe('DomainEvents between instances', () => {
     },
     'chat.message.deleted': { message: deleted },
     'chat.message.edited': { message },
-    'chat.message.restored': { message },
-    'chat.message.sent': { message },
+    'chat.message.restored': { author, message },
+    'chat.message.sent': { author, message },
     'chat.reactions.changed': { dislikes: 1, likes: 2, streamId: new StreamId() },
     'stream.ended': { endedAt: at, streamId: new StreamId() },
     'stream.started': {

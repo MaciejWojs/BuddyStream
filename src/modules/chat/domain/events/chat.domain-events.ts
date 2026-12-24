@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { userSummaryCodec } from '@/modules/users/domain/userSummary';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { dateCodec, idCodec } from '@/shared/domain/events/codecs';
 
@@ -50,6 +51,9 @@ const blockCodec = z.codec(
 
 const messageEvent = z.compile(z.object({ message: messageCodec }));
 
+// The author travels with the event, so that only one instance has to read it.
+const authoredMessageEvent = z.compile(z.object({ author: userSummaryCodec, message: messageCodec }));
+
 export const chatDomainEvents = {
   // Blocks change also when the channel is not live, but then there is no chat to tell and nothing is published.
   'chat.block.lifted': z.compile(
@@ -58,8 +62,8 @@ export const chatDomainEvents = {
   'chat.block.placed': z.compile(z.object({ block: blockCodec, streamId: idCodec(StreamId) })),
   'chat.message.deleted': messageEvent,
   'chat.message.edited': messageEvent,
-  'chat.message.restored': messageEvent,
-  'chat.message.sent': messageEvent,
+  'chat.message.restored': authoredMessageEvent,
+  'chat.message.sent': authoredMessageEvent,
   'chat.reactions.changed': z.compile(
     z.object({ dislikes: z.int().nonnegative(), likes: z.int().nonnegative(), streamId: idCodec(StreamId) })
   )

@@ -52,6 +52,20 @@ describe('UserRepository', () => {
     expect(byId?.password.value).toBe('stored-hash');
   });
 
+  it('finds many users by id and leaves out the missing ones', async () => {
+    const users = repository();
+    const ada = user();
+    const bob = user('bob', 'bob@example.com');
+    await users.save(ada);
+    await users.save(bob);
+    await users.save(user('cleo', 'cleo@example.com'));
+
+    const found = await users.findByIds([ada.userId, bob.userId, new UserId()]);
+
+    expect(found.map(({ username }) => username.value).toSorted()).toEqual(['ada', 'bob']);
+    expect(await users.findByIds([])).toEqual([]);
+  });
+
   it('updates an existing user on the next save', async () => {
     const users = repository();
     const created = user();

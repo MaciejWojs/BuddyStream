@@ -8,6 +8,7 @@ import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle'
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../../appTestContext';
+import { account } from '../../authorization/application/fixtures';
 
 async function liveStream() {
   const context = appTest();
@@ -29,8 +30,10 @@ async function liveStream() {
 
 describe('SendChatMessage', () => {
   it('saves a message while the stream is live', async () => {
-    const { messages, sendChatMessage, stream } = await liveStream();
-    const authorId = new UserId();
+    const { messages, sendChatMessage, stream, users } = await liveStream();
+    const author = account('bob', 'bob@example.com');
+    await users.save(author);
+    const authorId = author.userId;
 
     const sent = await sendChatMessage.execute(authorId, stream.id, new ChatMessageBody('  Cześć  '));
 
@@ -41,6 +44,14 @@ describe('SendChatMessage', () => {
     const stored = await messages.findById(sent.id);
     expect(stored?.body.value).toBe('Cześć');
     expect(stored?.updatedAt).toBeNull();
+  });
+
+  it('rejects an author who no longer exists', async () => {
+    const { sendChatMessage, stream } = await liveStream();
+
+    await expect(sendChatMessage.execute(new UserId(), stream.id, new ChatMessageBody('Cześć'))).rejects.toEqual(
+      expect.objectContaining({ code: 'chat.user.not_found' })
+    );
   });
 
   it('rejects a missing stream', async () => {

@@ -1,7 +1,11 @@
+import { wireUserSummary } from '@/modules/users/api/wireUserSummary';
+import { type UserSummary } from '@/modules/users/domain/userSummary';
+
 import { type ChatMessage } from '../domain/entities/ChatMessage';
 
-export function wireMessage(message: ChatMessage) {
+export function wireMessage(message: ChatMessage, author: UserSummary) {
   return {
+    author: wireUserSummary(author),
     authorId: message.authorId.value,
     body: message.body.value,
     createdAt: message.createdAt.toISOString(),

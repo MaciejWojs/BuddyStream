@@ -6,6 +6,7 @@ export type UserInsert = typeof users.$inferInsert;
 export interface IUserDao {
   change(id: string, decide: (user: UserSelect) => UserSelect): Promise<UserSelect | null>;
   findById(id: string): Promise<UserSelect | null>;
+  findByIds(ids: string[]): Promise<UserSelect[]>;
   findByUsername(username: string): Promise<UserSelect | null>;
   findByEmail(email: string): Promise<UserSelect | null>;
   create(user: UserInsert): Promise<UserSelect | null>;

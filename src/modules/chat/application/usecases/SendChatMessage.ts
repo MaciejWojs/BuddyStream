@@ -1,4 +1,5 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
@@ -15,18 +16,26 @@ export class SendChatMessage {
     private readonly access: ChatAccessPolicy,
     private readonly chatMessageRepository: IChatMessageRepository,
     private readonly chatBlockRepository: IChatBlockRepository,
+    private readonly userRepository: IUserRepository,
     private readonly events: IDomainEvents
   ) {}
 
   async execute(authorId: UserId, streamId: StreamId, body: ChatMessageBody): Promise<ChatMessage> {
     const stream = await this.access.liveStream(streamId);
-    if (await this.chatBlockRepository.find(stream.channelId, authorId)) {
+    const [block, author] = await Promise.all([
+      this.chatBlockRepository.find(stream.channelId, authorId),
+      this.userRepository.findById(authorId)
+    ]);
+    if (block) {
       throw new ChatError('chat.user.blocked');
+    }
+    if (!author) {
+      throw new ChatError('chat.user.not_found');
     }
 
     const message = new ChatMessage(new ChatMessageId(), streamId, authorId, body, null, new Date(), null);
     await this.chatMessageRepository.add(message);
-    await this.events.publish('chat.message.sent', { message });
+    await this.events.publish('chat.message.sent', { author: author.summarize(), message });
     return message;
   }
 }

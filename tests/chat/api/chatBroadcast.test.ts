@@ -40,14 +40,15 @@ describe('broadcastChat', () => {
     await removeChatMessage.execute(id, owner.userId);
     await restoreChatMessage.execute(id, owner.userId);
 
+    const name = { author: expect.objectContaining({ id: author.userId.value, username: 'bob' }) };
     expect(heard).toEqual([
-      [room, 'chat.message.sent', expect.objectContaining({ body: 'Pierwsza', id: id.value })],
+      [room, 'chat.message.sent', expect.objectContaining({ ...name, body: 'Pierwsza', id: id.value })],
       [room, 'chat.message.edited', expect.objectContaining({ body: 'Druga', id: id.value })],
       [room, 'chat.message.deleted', expect.objectContaining({ id: id.value })],
       [
         room,
         'chat.message.restored',
-        expect.objectContaining({ authorId: author.userId.value, body: 'Druga', id: id.value })
+        expect.objectContaining({ ...name, authorId: author.userId.value, body: 'Druga', id: id.value })
       ]
     ]);
   });

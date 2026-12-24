@@ -18,7 +18,10 @@ describe('JoinChat', () => {
       late = await sendChatMessage.execute(author.userId, stream.id, new ChatMessageBody('W trakcie'));
     });
 
-    expect(joined.messages.map(({ id }) => id.value)).toEqual([sent.id.value, late!.id.value]);
+    expect(joined.messages.map(({ author: { username }, message }) => [username.value, message.id.value])).toEqual([
+      ['bob', sent.id.value],
+      ['bob', late!.id.value]
+    ]);
     expect(joined).toMatchObject({ blockedUntil: null, canBlock: false, canDelete: false, canRestore: false });
   });
 

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { getBrokenConstraint } from '@/infrastructure/db/getBrokenConstraint';
@@ -51,6 +51,10 @@ export class UserDao implements IUserDao {
   async findById(id: string) {
     const [user] = await this.db.select().from(users).where(eq(users.id, id));
     return user ?? null;
+  }
+
+  async findByIds(ids: string[]) {
+    return this.db.select().from(users).where(inArray(users.id, ids));
   }
 
   async findByUsername(username: string) {
