@@ -9,6 +9,7 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { cancelStreamRoute } from './openapi/cancelStream';
@@ -57,16 +58,13 @@ function toThumbnail(stream: Stream): StreamThumbnailPayload {
 
 export function createChannelStreamsRouter(useCases: UseCaseFactory) {
   const channelStreamsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(createStreamRoute, async (c) => {
-    const jwtPayload = c.get('jwt-payload');
-    if (!jwtPayload) {
-      return c.json({ message: 'Unauthorized' }, 401);
-    }
+    const session = requireSession(c);
 
     const { channelId } = c.req.valid('param');
     const { title, description } = c.req.valid('json');
     const command = useCases.streams.createStream();
     const stream = await command.execute(
-      new UserId(jwtPayload.sub),
+      new UserId(session.sub),
       new ChannelId(channelId),
       new StreamTitle(title),
       new StreamDescription(description)
@@ -80,26 +78,20 @@ export function createChannelStreamsRouter(useCases: UseCaseFactory) {
 export function createStreamsRouter(useCases: UseCaseFactory) {
   const streamsRouter = new OpenAPIHono<ENV>({ defaultHook })
     .openapi(cancelStreamRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' }, 401);
-      }
+      const session = requireSession(c);
 
       const { streamId } = c.req.valid('param');
       const command = useCases.streams.cancelStream();
-      await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId));
+      await command.execute(new UserId(session.sub), new StreamId(streamId));
       return c.body(null, 204);
     })
     .openapi(changeStreamThumbnailRoute, async (c) => {
-      const jwtPayload = c.get('jwt-payload');
-      if (!jwtPayload) {
-        return c.json({ message: 'Unauthorized' }, 401);
-      }
+      const session = requireSession(c);
 
       const { streamId } = c.req.valid('param');
       const { image } = c.req.valid('form');
       const command = useCases.streams.changeStreamThumbnail();
-      const stream = await command.execute(new UserId(jwtPayload.sub), new StreamId(streamId), image);
+      const stream = await command.execute(new UserId(session.sub), new StreamId(streamId), image);
       return c.json(toThumbnail(stream), 200);
     })
     .openapi(getStreamRoute, async (c) => {

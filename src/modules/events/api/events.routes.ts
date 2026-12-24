@@ -3,6 +3,7 @@ import { streamSSE } from 'hono/streaming';
 
 import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { eventsRoute } from './openapi/events';
@@ -12,15 +13,12 @@ const HEARTBEAT_MS = 15_000;
 
 export function createEventsRouter() {
   return new OpenAPIHono<ENV>({ defaultHook }).openapi(eventsRoute, (c) => {
-    const jwtPayload = c.get('jwt-payload');
-    if (!jwtPayload) {
-      return c.json({ message: 'Unauthorized' as const }, 401);
-    }
+    const session = requireSession(c);
 
-    const expiresAt = jwtPayload.exp * 1000;
+    const expiresAt = session.exp * 1000;
     return streamSSE(c, async (stream) => {
       const unsubscribe = userEvents.subscribe(
-        jwtPayload.sub,
+        session.sub,
         ({ data, id, type }) => {
           void stream.writeSSE({ data: JSON.stringify(data), event: type, id });
         },
