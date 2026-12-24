@@ -47,6 +47,11 @@ export class StreamRepository implements IStreamRepository {
     return StreamMapper.toDomain(streamPersistence);
   }
 
+  async findWithoutRecording() {
+    const rows = await this.streamDao.findWithoutRecording();
+    return rows.map((row) => StreamMapper.toDomain(row));
+  }
+
   async save(stream: Stream) {
     const persistence = StreamMapper.toPersistence(stream);
     const existing = await this.streamDao.findById(stream.id.value);

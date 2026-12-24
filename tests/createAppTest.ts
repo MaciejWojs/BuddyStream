@@ -6,13 +6,16 @@ import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 import { DbDaoFactoryTest } from './infrastructure/factories/DbDaoFactoryTest';
 import { MediaStorageTest } from './shared/media/MediaStorageTest';
 import { LiveVideoTest } from './shared/video/LiveVideoTest';
+import { RecordingsTest } from './shared/video/RecordingsTest';
 
 export function createAppTest() {
   const media = new MediaStorageTest();
+  const recordings = new RecordingsTest();
   const video = new LiveVideoTest();
   const dao = new DbDaoFactoryTest();
   const repositories = new RepositoryFactory(dao, media, undefined, {
     keys: new StreamKeyCipher('ab'.repeat(32)),
+    recordings,
     video
   });
   const events = new DomainEvents();
@@ -60,6 +63,7 @@ export function createAppTest() {
     revokeStreamerRole: useCases.authorization.revokeStreamerRole(),
     revokeStreamerRolePermission: useCases.authorization.revokeStreamerRolePermission(),
     replaceStreamKey: useCases.channels.replaceStreamKey(),
+    recordings,
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),
     streams: repositories.streamRepository(),

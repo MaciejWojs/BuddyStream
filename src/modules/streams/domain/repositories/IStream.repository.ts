@@ -11,5 +11,7 @@ export interface IStreamRepository {
   findActive(): Promise<Stream[]>;
   findActiveByChannelId(channelId: ChannelId): Promise<Stream | null>;
   findById(id: StreamId): Promise<Stream | null>;
+  /** Those that have ended and whose recording is not ready yet. */
+  findWithoutRecording(): Promise<Stream[]>;
   save(stream: Stream): Promise<void>;
 }

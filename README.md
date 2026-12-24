@@ -24,24 +24,28 @@ One Bun process serves HTTP and Socket.IO. Hono handles HTTP under `/api/v1`. So
 
 Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `bun run dev` loads it.
 
-| Variable               | Required | Role                                                                         |
-| ---------------------- | -------- | ---------------------------------------------------------------------------- |
-| `DATABASE_URL`         | yes      | PostgreSQL URL for the SQL client and Drizzle Kit                            |
-| `ACCESS_TOKEN_SECRET`  | yes      | HMAC secret for access JWTs, 15–64 characters                                |
-| `CLIENT_ORIGIN`        | yes      | Frontend origin allowed by HTTP and Socket.IO CORS (`credentials: true`)     |
-| `S3_ACCESS_KEY_ID`     | yes      | Object storage credentials                                                   |
-| `S3_SECRET_ACCESS_KEY` | yes      | Object storage credentials                                                   |
-| `S3_BUCKET`            | yes      | Bucket for avatars and thumbnails                                            |
-| `S3_REGION`            | yes      | Bucket region                                                                |
-| `S3_ENDPOINT`          | no       | Custom S3 endpoint                                                           |
-| `S3_SESSION_TOKEN`     | no       | Temporary credentials                                                        |
-| `IVS_REGION`           | no       | Region of Amazon IVS. Omitted, channels are created without video            |
-| `SEED_ENABLED`         | no       | `true` or `1` lets `db-seed` write to the database. Defaults to `false`      |
-| `STREAM_KEY_SECRET`    | with IVS | 64 hex characters (`openssl rand -hex 32`) that encrypt the stream keys      |
-| `VALKEY_URL`           | no       | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
-| `PORT`                 | no       | Listen port. Defaults to `3000`                                              |
+| Variable                          | Required        | Role                                                                         |
+| --------------------------------- | --------------- | ---------------------------------------------------------------------------- |
+| `DATABASE_URL`                    | yes             | PostgreSQL URL for the SQL client and Drizzle Kit                            |
+| `ACCESS_TOKEN_SECRET`             | yes             | HMAC secret for access JWTs, 15–64 characters                                |
+| `CLIENT_ORIGIN`                   | yes             | Frontend origin allowed by HTTP and Socket.IO CORS (`credentials: true`)     |
+| `RECORDINGS_BUCKET`               | with recordings | Bucket that IVS writes to                                                    |
+| `RECORDINGS_URL`                  | with recordings | Address of CloudFront in front of that bucket                                |
+| `RECORDINGS_RETENTION_DAYS`       | no              | Has to match the lifecycle of the bucket. Defaults to `30`                   |
+| `S3_ACCESS_KEY_ID`                | yes             | Object storage credentials                                                   |
+| `S3_SECRET_ACCESS_KEY`            | yes             | Object storage credentials                                                   |
+| `S3_BUCKET`                       | yes             | Bucket for avatars and thumbnails                                            |
+| `S3_REGION`                       | yes             | Bucket region                                                                |
+| `S3_ENDPOINT`                     | no              | Custom S3 endpoint                                                           |
+| `S3_SESSION_TOKEN`                | no              | Temporary credentials                                                        |
+| `IVS_RECORDING_CONFIGURATION_ARN` | no              | Lets IVS record the new channels. Needs the bucket and the address below     |
+| `IVS_REGION`                      | no              | Region of Amazon IVS. Omitted, channels are created without video            |
+| `SEED_ENABLED`                    | no              | `true` or `1` lets `db-seed` write to the database. Defaults to `false`      |
+| `STREAM_KEY_SECRET`               | with IVS        | 64 hex characters (`openssl rand -hex 32`) that encrypt the stream keys      |
+| `VALKEY_URL`                      | no              | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
+| `PORT`                            | no              | Listen port. Defaults to `3000`                                              |
 
-IVS uses the standard AWS credentials, locally for example `AWS_PROFILE`. Changing `STREAM_KEY_SECRET` makes the stored stream keys unreadable.
+IVS and the search for recordings use the standard AWS credentials, locally for example `AWS_PROFILE`. Changing `STREAM_KEY_SECRET` makes the stored stream keys unreadable.
 
 ## Run locally
 

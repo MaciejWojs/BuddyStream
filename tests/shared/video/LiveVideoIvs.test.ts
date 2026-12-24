@@ -12,7 +12,7 @@ function ivs(...answers: object[]) {
   for (const answer of answers) {
     send.mockImplementationOnce(async () => answer);
   }
-  return { send, video: new LiveVideoIvs(client) };
+  return { send, video: new LiveVideoIvs(client, 'recording-arn') };
 }
 
 describe('LiveVideoIvs', () => {
@@ -21,7 +21,12 @@ describe('LiveVideoIvs', () => {
     const { send, video } = ivs({ channel: created, streamKey: { value: 'sk_1' } });
 
     expect(await video.createChannel('name')).toEqual({ ...created, streamKey: 'sk_1' });
-    expect(send.mock.calls[0]?.[0].input).toMatchObject({ latencyMode: 'LOW', name: 'name', type: 'BASIC' });
+    expect(send.mock.calls[0]?.[0].input).toMatchObject({
+      latencyMode: 'LOW',
+      name: 'name',
+      recordingConfigurationArn: 'recording-arn',
+      type: 'BASIC'
+    });
   });
 
   it('rejects a channel without a key', async () => {

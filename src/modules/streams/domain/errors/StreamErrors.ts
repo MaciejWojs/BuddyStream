@@ -49,6 +49,10 @@ const streamErrorCatalog = {
     kind: 'validation',
     message: 'Invalid stream time'
   },
+  'stream.recording.not_processing': {
+    kind: 'invariant',
+    message: 'Stream is not waiting for a recording'
+  },
   'stream.recording_key.invalid': {
     kind: 'validation',
     message: 'Invalid recording key'
