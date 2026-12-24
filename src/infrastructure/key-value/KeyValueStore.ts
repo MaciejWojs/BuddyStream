@@ -21,12 +21,20 @@ export class KeyValueStore implements IKeyValueStore {
     await this.commands.del(key);
   }
 
+  async deleteField(key: string, field: string) {
+    await this.commands.hdel(key, field);
+  }
+
   async expire(key: string, ttlSeconds: number) {
     await this.commands.expire(key, wholeSeconds(ttlSeconds));
   }
 
   get(key: string) {
     return this.commands.get(key);
+  }
+
+  getFields(key: string) {
+    return this.commands.hgetall(key);
   }
 
   increment(key: string) {
@@ -43,6 +51,10 @@ export class KeyValueStore implements IKeyValueStore {
       return;
     }
     await this.commands.set(key, value, 'EX', seconds(ttlSeconds));
+  }
+
+  async setField(key: string, field: string, value: string) {
+    await this.commands.hset(key, field, value);
   }
 
   async setIfAbsent(key: string, value: string, ttlSeconds: number) {

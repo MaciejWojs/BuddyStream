@@ -101,6 +101,29 @@ export class KeyValueClientTest implements IKeyValueClient {
     return this.entry(key)?.value ?? null;
   }
 
+  async hdel(key: string, field: string) {
+    const current = this.entry(key);
+    const { [field]: removed, ...rest } = fields(current);
+    if (current) {
+      current.value = JSON.stringify(rest);
+    }
+    return removed === undefined ? 0 : 1;
+  }
+
+  async hgetall(key: string) {
+    return fields(this.entry(key));
+  }
+
+  async hset(key: string, field: string, value: string) {
+    const current = this.entry(key);
+    const before = fields(current);
+    this.state.keys.set(key, {
+      expiresAt: current?.expiresAt ?? null,
+      value: JSON.stringify({ ...before, [field]: value })
+    });
+    return field in before ? 0 : 1;
+  }
+
   async incr(key: string) {
     return this.add(key, 1);
   }
@@ -141,6 +164,11 @@ export class KeyValueClientTest implements IKeyValueClient {
     this.detach();
     this.attach();
   }
+}
+
+/** A hash is kept as JSON. */
+function fields(entry: Entry | null): Record<string, string> {
+  return entry ? JSON.parse(entry.value) : {};
 }
 
 function integer(value: string | null) {

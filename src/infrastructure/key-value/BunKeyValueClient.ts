@@ -73,6 +73,18 @@ export class BunKeyValueClient implements IKeyValueClient {
     return this.command(() => this.client.get(key));
   }
 
+  hdel(key: string, field: string) {
+    return this.command(() => this.client.hdel(key, field));
+  }
+
+  hgetall(key: string) {
+    return this.command(() => this.client.hgetall(key));
+  }
+
+  hset(key: string, field: string, value: string) {
+    return this.command(() => this.client.hset(key, field, value));
+  }
+
   incr(key: string) {
     return this.command(() => this.client.incr(key));
   }
