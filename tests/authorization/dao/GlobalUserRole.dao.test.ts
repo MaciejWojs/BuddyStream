@@ -3,16 +3,13 @@ import { IGlobalUserRoleDao } from '@/modules/authorization/infrastructure/dao/I
 export class GlobalUserRoleDaoTest implements IGlobalUserRoleDao {
   private readonly pairs = new Set<string>();
 
-  async find(userId: string, globalRoleId: string) {
-    return this.pairs.has(this.pairKey(userId, globalRoleId));
-  }
-
   async grant(userId: string, globalRoleId: string) {
     const key = this.pairKey(userId, globalRoleId);
     if (this.pairs.has(key)) {
-      throw new Error('Failed to assign global role');
+      return false;
     }
     this.pairs.add(key);
+    return true;
   }
 
   async listRoleIds(userId: string) {

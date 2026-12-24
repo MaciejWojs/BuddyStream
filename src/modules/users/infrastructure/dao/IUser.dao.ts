@@ -8,7 +8,7 @@ export interface IUserDao {
   findById(id: string): Promise<UserSelect | null>;
   findByUsername(username: string): Promise<UserSelect | null>;
   findByEmail(email: string): Promise<UserSelect | null>;
-  create(user: UserInsert): Promise<UserSelect>;
+  create(user: UserInsert): Promise<UserSelect | null>;
   update(user: UserSelect): Promise<UserSelect>;
   delete(id: string): Promise<void>;
 }

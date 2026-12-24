@@ -53,7 +53,7 @@ export class ChannelDaoTest implements IChannelDao {
     const row = this.materialize(channel);
     const arnTaken = row.ivs_arn !== null && this.byArn.has(row.ivs_arn);
     if (this.byId.has(row.id) || this.byOwner.has(row.owner_id) || arnTaken) {
-      throw new Error('Failed to save channel');
+      return null;
     }
 
     this.rows.push(row);

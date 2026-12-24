@@ -27,11 +27,6 @@ export class FollowUser {
       throw new FollowError('follow.followee_not_found');
     }
 
-    const existingFollow = await this.followRepository.findByFollowerIdAndFolloweeId(followerId, followeeId);
-    if (existingFollow) {
-      throw new FollowError('follow.already_exists');
-    }
-
     await this.followRepository.save(follow);
   }
 }

@@ -36,10 +36,7 @@ export class FollowDao implements IFollowDao {
   }
 
   async save(follow: FollowInsert) {
-    const [followPersistence] = await this.db.insert(followers).values(follow).returning();
-    if (!followPersistence) {
-      throw new Error('Failed to save follow');
-    }
-    return followPersistence;
+    const [row] = await this.db.insert(followers).values(follow).onConflictDoNothing().returning();
+    return row ?? null;
   }
 }

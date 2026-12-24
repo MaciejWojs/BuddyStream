@@ -30,7 +30,7 @@ export class StreamDaoTest implements IStreamDao {
   async create(stream: StreamInsert) {
     const row = this.materialize(stream);
     if (this.byId.has(row.id) || this.activeTaken(row)) {
-      throw new Error('Failed to save stream');
+      return null;
     }
 
     this.rows.push(row);

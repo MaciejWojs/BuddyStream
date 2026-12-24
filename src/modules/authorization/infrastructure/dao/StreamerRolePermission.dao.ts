@@ -24,10 +24,15 @@ export class StreamerRolePermissionDao implements IStreamerRolePermissionDao {
   }
 
   async grant(streamerRoleId: string, permissionId: string) {
-    await this.db.insert(streamerRolePermissions).values({
-      permission_id: permissionId,
-      streamer_role_id: streamerRoleId
-    });
+    const granted = await this.db
+      .insert(streamerRolePermissions)
+      .values({
+        permission_id: permissionId,
+        streamer_role_id: streamerRoleId
+      })
+      .onConflictDoNothing()
+      .returning({ id: streamerRolePermissions.id });
+    return granted.length > 0;
   }
 
   async revoke(streamerRoleId: string, permissionId: string) {

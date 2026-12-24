@@ -54,7 +54,9 @@ describe('ChannelRepository', () => {
     const ownerId = new UserId();
     await channels.save(channel(ownerId));
 
-    await expect(channels.save(channel(ownerId))).rejects.toThrow('Failed to save channel');
+    await expect(channels.save(channel(ownerId))).rejects.toEqual(
+      expect.objectContaining({ code: 'channel.already_exists' })
+    );
   });
 
   it('rejects a second channel with the same IVS ARN', async () => {
@@ -62,6 +64,8 @@ describe('ChannelRepository', () => {
     const ivs = binding('arn:aws:ivs:eu-central-1:123456789012:channel/Abcd1234');
     await channels.save(channel(new UserId(), ivs));
 
-    await expect(channels.save(channel(new UserId(), ivs))).rejects.toThrow('Failed to save channel');
+    await expect(channels.save(channel(new UserId(), ivs))).rejects.toEqual(
+      expect.objectContaining({ code: 'channel.already_exists' })
+    );
   });
 });

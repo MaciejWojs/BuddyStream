@@ -10,26 +10,17 @@ export class StreamerUserRoleDao implements IStreamerUserRoleDao {
     this.db = db;
   }
 
-  async find(streamerId: string, userId: string, streamerRoleId: string) {
-    const [row] = await this.db
-      .select({ id: streamerUserRoles.id })
-      .from(streamerUserRoles)
-      .where(
-        and(
-          eq(streamerUserRoles.streamer_id, streamerId),
-          eq(streamerUserRoles.user_id, userId),
-          eq(streamerUserRoles.streamer_role_id, streamerRoleId)
-        )
-      );
-    return row !== undefined;
-  }
-
   async grant(streamerId: string, userId: string, streamerRoleId: string) {
-    await this.db.insert(streamerUserRoles).values({
-      streamer_id: streamerId,
-      streamer_role_id: streamerRoleId,
-      user_id: userId
-    });
+    const granted = await this.db
+      .insert(streamerUserRoles)
+      .values({
+        streamer_id: streamerId,
+        streamer_role_id: streamerRoleId,
+        user_id: userId
+      })
+      .onConflictDoNothing()
+      .returning({ id: streamerUserRoles.id });
+    return granted.length > 0;
   }
 
   async listRoleIds(streamerId: string, userId: string) {

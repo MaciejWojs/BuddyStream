@@ -6,7 +6,7 @@ export type StreamInsert = typeof streams.$inferInsert;
 
 export interface IStreamDao {
   change(id: string, decide: (stream: StreamSelect) => StreamSelect): Promise<StreamSelect | null>;
-  create(stream: StreamInsert): Promise<StreamSelect>;
+  create(stream: StreamInsert): Promise<StreamSelect | null>;
   deleteReady(id: string): Promise<boolean>;
   findActive(): Promise<StreamSelect[]>;
   findActiveByChannelId(channelId: string): Promise<StreamSelect | null>;

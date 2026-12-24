@@ -54,6 +54,9 @@ export class StreamRepository implements IStreamRepository {
       await this.streamDao.update(persistence);
       return;
     }
-    await this.streamDao.create(persistence);
+    const created = await this.streamDao.create(persistence);
+    if (!created) {
+      throw new StreamError('stream.already_active');
+    }
   }
 }

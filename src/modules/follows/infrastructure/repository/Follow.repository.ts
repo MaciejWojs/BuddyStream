@@ -1,6 +1,7 @@
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { Follow } from '../../domain/entities/Follow';
+import { FollowError } from '../../domain/errors/FollowErrors';
 import { IFollowRepository } from '../../domain/repositories/IFollow.repository';
 import { FollowId } from '../../domain/value-objects/FollowId';
 import { IFollowDao } from '../dao/IFollow.dao';
@@ -37,6 +38,9 @@ export class FollowRepository implements IFollowRepository {
   }
 
   async save(follow: Follow) {
-    await this.followDao.save(FollowMapper.toPersistence(follow));
+    const saved = await this.followDao.save(FollowMapper.toPersistence(follow));
+    if (!saved) {
+      throw new FollowError('follow.already_exists');
+    }
   }
 }

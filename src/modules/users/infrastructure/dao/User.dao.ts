@@ -22,11 +22,8 @@ export class UserDao implements IUserDao {
   }
 
   async create(data: UserInsert) {
-    const [user] = await this.db.insert(users).values(data).returning();
-    if (!user) {
-      throw new Error('Failed to create user');
-    }
-    return user;
+    const [row] = await this.db.insert(users).values(data).onConflictDoNothing().returning();
+    return row ?? null;
   }
 
   async delete(id: string) {

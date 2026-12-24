@@ -11,7 +11,7 @@ export class StreamerRolePermissionRepository implements IStreamerRolePermission
   }
 
   async grant(streamerRoleId: StreamerRoleId, permissionId: PermissionId) {
-    await this.streamerRolePermissionDao.grant(streamerRoleId.value, permissionId.value);
+    return this.streamerRolePermissionDao.grant(streamerRoleId.value, permissionId.value);
   }
 
   async revoke(streamerRoleId: StreamerRoleId, permissionId: PermissionId) {

@@ -3,7 +3,6 @@ import { AssignGlobalRole } from '@/modules/authorization/application/use-cases/
 import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { IGlobalRoleRepository } from '@/modules/authorization/domain/repositories/IGlobalRole.repository';
 import { User } from '@/modules/users/domain/entities/User';
-import { UserError } from '@/modules/users/domain/errors/UserErrors';
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { Email } from '@/modules/users/domain/value-objects/Email';
 import { Password } from '@/modules/users/domain/value-objects/Passord';
@@ -18,11 +17,6 @@ export class RegisterUser {
   ) {}
 
   async execute(email: Email, password: Password, username: Username): Promise<User> {
-    const existingUser = await this.userRepository.findByEmail(email);
-    if (existingUser) {
-      throw new UserError('user.already_exists');
-    }
-
     const role = await this.globalRoleRepository.findByName(PLATFORM_USER_ROLE_NAME);
     if (!role) {
       throw new AuthorizationError('role.global.not_found');

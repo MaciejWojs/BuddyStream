@@ -24,10 +24,9 @@ export class GrantStreamerRolePermission {
       throw new AuthorizationError('permission.not_found');
     }
 
-    const alreadyGranted = await this.streamerRolePermissionRepository.find(streamerRoleId, permissionId);
-    if (alreadyGranted) {
+    const granted = await this.streamerRolePermissionRepository.grant(streamerRoleId, permissionId);
+    if (!granted) {
       throw new AuthorizationError('role.permission.already_granted');
     }
-    await this.streamerRolePermissionRepository.grant(streamerRoleId, permissionId);
   }
 }

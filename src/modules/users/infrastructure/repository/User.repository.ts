@@ -45,8 +45,12 @@ export class UserRepository implements IUserRepository {
     const existingUser = await this.findById(user.userId);
     if (existingUser) {
       await this.userDao.update(UserMapper.toPersistence(user));
-    } else {
-      await this.userDao.create(UserMapper.toPersistence(user));
+      return;
+    }
+    const created = await this.userDao.create(UserMapper.toPersistence(user));
+    if (!created) {
+      const emailTaken = await this.userDao.findByEmail(user.email.value);
+      throw new UserError(emailTaken ? 'user.already_exists' : 'user.username.taken');
     }
   }
 }

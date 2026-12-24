@@ -41,10 +41,7 @@ export class ChannelDao implements IChannelDao {
   }
 
   async save(channel: ChannelInsert) {
-    const [channelPersistence] = await this.db.insert(channels).values(channel).returning();
-    if (!channelPersistence) {
-      throw new Error('Failed to save channel');
-    }
-    return channelPersistence;
+    const [row] = await this.db.insert(channels).values(channel).onConflictDoNothing().returning();
+    return row ?? null;
   }
 }

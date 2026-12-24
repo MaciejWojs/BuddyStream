@@ -25,11 +25,8 @@ export class StreamDao implements IStreamDao {
   }
 
   async create(stream: StreamInsert) {
-    const [streamPersistence] = await this.db.insert(streams).values(stream).returning();
-    if (!streamPersistence) {
-      throw new Error('Failed to save stream');
-    }
-    return streamPersistence;
+    const [row] = await this.db.insert(streams).values(stream).onConflictDoNothing().returning();
+    return row ?? null;
   }
 
   async deleteReady(id: string) {

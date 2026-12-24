@@ -10,19 +10,16 @@ export class GlobalUserRoleDao implements IGlobalUserRoleDao {
     this.db = db;
   }
 
-  async find(userId: string, globalRoleId: string) {
-    const [row] = await this.db
-      .select({ id: globalUserRoles.id })
-      .from(globalUserRoles)
-      .where(and(eq(globalUserRoles.user_id, userId), eq(globalUserRoles.global_role_id, globalRoleId)));
-    return row !== undefined;
-  }
-
   async grant(userId: string, globalRoleId: string) {
-    await this.db.insert(globalUserRoles).values({
-      global_role_id: globalRoleId,
-      user_id: userId
-    });
+    const granted = await this.db
+      .insert(globalUserRoles)
+      .values({
+        global_role_id: globalRoleId,
+        user_id: userId
+      })
+      .onConflictDoNothing()
+      .returning({ id: globalUserRoles.id });
+    return granted.length > 0;
   }
 
   async listRoleIds(userId: string) {

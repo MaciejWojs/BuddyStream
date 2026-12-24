@@ -53,8 +53,11 @@ export class FollowDaoTest implements IFollowDao {
   async save(follow: FollowInsert) {
     const row = this.materialize(follow);
     const pairTaken = this.byPair.has(this.pairKey(row.follower_id, row.followee_id));
-    if (this.byId.has(row.id) || pairTaken || row.follower_id === row.followee_id) {
+    if (row.follower_id === row.followee_id) {
       throw new Error('Failed to save follow');
+    }
+    if (this.byId.has(row.id) || pairTaken) {
+      return null;
     }
 
     this.rows.push(row);

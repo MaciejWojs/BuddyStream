@@ -10,9 +10,10 @@ export class StreamerRolePermissionDaoTest implements IStreamerRolePermissionDao
   async grant(streamerRoleId: string, permissionId: string) {
     const key = this.pairKey(streamerRoleId, permissionId);
     if (this.pairs.has(key)) {
-      throw new Error('Failed to grant streamer role permission');
+      return false;
     }
     this.pairs.add(key);
+    return true;
   }
 
   private pairKey(streamerRoleId: string, permissionId: string) {
