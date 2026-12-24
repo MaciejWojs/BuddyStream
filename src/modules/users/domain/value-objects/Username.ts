@@ -8,9 +8,6 @@ export class Username {
     if (!res) {
       throw new UserError('user.username.invalid');
     }
-    if (/\s/.test(username)) {
-      throw new UserError('user.username.whitespace');
-    }
   }
 
   get value(): string {

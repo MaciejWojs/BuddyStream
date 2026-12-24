@@ -66,6 +66,7 @@ export const APP_CONFIG = defineConfig({
     limits: {
       users: {
         min_username_length: 3,
+        max_username_length: 30,
         min_password_length: 14,
         max_password_length: 64,
         min_password_strength: 3
