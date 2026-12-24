@@ -7,7 +7,7 @@ export class UserDaoTest implements IUserDao {
 
   private readonly emails = new Set<string>();
 
-  private readonly rows: UserSelect[] = [];
+  readonly rows: UserSelect[] = [];
 
   private readonly usernames = new Set<string>();
 

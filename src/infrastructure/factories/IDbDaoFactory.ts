@@ -9,6 +9,7 @@ import { type IStreamerUserRoleDao } from '@/modules/authorization/infrastructur
 import { type IChannelDao } from '@/modules/channels/infrastructure/dao/IChannel.dao';
 import { type IChatBlockDao } from '@/modules/chat/infrastructure/dao/IChatBlock.dao';
 import { type IChatMessageDao } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
+import { type IDiscoveryDao } from '@/modules/discovery/infrastructure/dao/IDiscovery.dao';
 import { type IFollowDao } from '@/modules/follows/infrastructure/dao/IFollow.dao';
 import { type IStatisticsDao } from '@/modules/statistics/infrastructure/dao/IStatistics.dao';
 import { type IStreamDao } from '@/modules/streams/infrastructure/dao/IStream.dao';
@@ -18,6 +19,7 @@ export interface IDbDaoFactory {
   channelDao(): IChannelDao;
   chatBlockDao(): IChatBlockDao;
   chatMessageDao(): IChatMessageDao;
+  discoveryDao(): IDiscoveryDao;
   followDao(): IFollowDao;
   globalRoleDao(): IGlobalRoleDao;
   globalRolePermissionDao(): IGlobalRolePermissionDao;

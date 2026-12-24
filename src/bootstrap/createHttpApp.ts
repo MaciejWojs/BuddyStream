@@ -11,6 +11,7 @@ import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createChannelsRouter, createOwnChannelRouter } from '@/modules/channels/api/channels.routes';
 import { createChatBlocksRouter } from '@/modules/chat/api/chatBlocks.routes';
+import { createDiscoveryRouter } from '@/modules/discovery/api/discovery.routes';
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createStatisticsRouter } from '@/modules/statistics/api/statistics.routes';
@@ -83,6 +84,7 @@ export function createHttpApp(repositories: IRepositoryFactory, events: IDomainE
   );
 
   const mounted = app
+    .route('/', createDiscoveryRouter(useCases))
     .route('/auth', createAuthRouter(useCases))
     .route('/users', createUsersRouter(useCases))
     .route('/users', createFollowsRouter(useCases))

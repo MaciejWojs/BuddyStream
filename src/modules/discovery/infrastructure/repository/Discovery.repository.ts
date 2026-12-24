@@ -1,0 +1,43 @@
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
+import { IDiscoveryRepository } from '../../domain/repositories/IDiscovery.repository';
+import { IDiscoveryDao, type LiveStreamRow } from '../dao/IDiscovery.dao';
+
+export class DiscoveryRepository implements IDiscoveryRepository {
+  constructor(private readonly discoveryDao: IDiscoveryDao) {}
+
+  findChannel(username: string) {
+    return this.discoveryDao.findChannel(username);
+  }
+
+  findFollowed(followerId: UserId) {
+    return this.discoveryDao.findFollowed(followerId.value);
+  }
+
+  async findLive() {
+    const rows = await this.discoveryDao.findLive();
+    return rows.map(toLiveStream);
+  }
+
+  async findLiveByOwner(ownerId: UserId) {
+    const row = await this.discoveryDao.findLiveByOwner(ownerId.value);
+    return row && toLiveStream(row);
+  }
+
+  searchChannels(query: string, limit: number) {
+    return this.discoveryDao.searchChannels(query, limit);
+  }
+
+  async searchLive(query: string) {
+    const rows = await this.discoveryDao.searchLive(query);
+    return rows.map(toLiveStream);
+  }
+}
+
+function toLiveStream(row: LiveStreamRow) {
+  if (!row.startedAt) {
+    throw new Error('Live stream has no start');
+  }
+  return { ...row, id: new StreamId(row.id), startedAt: row.startedAt };
+}
