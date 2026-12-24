@@ -1,8 +1,8 @@
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
-import { IDiscoveryRepository } from '../../domain/repositories/IDiscovery.repository';
-import { IDiscoveryDao, type LiveStreamRow } from '../dao/IDiscovery.dao';
+import { IDiscoveryRepository, type RecordingFilter } from '../../domain/repositories/IDiscovery.repository';
+import { IDiscoveryDao, type LiveStreamRow, type RecordingRow } from '../dao/IDiscovery.dao';
 
 export class DiscoveryRepository implements IDiscoveryRepository {
   constructor(private readonly discoveryDao: IDiscoveryDao) {}
@@ -25,6 +25,16 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     return row && toLiveStream(row);
   }
 
+  async findRecording(id: StreamId, since: Date) {
+    const row = await this.discoveryDao.findRecording(id.value, since);
+    return row && toRecording(row);
+  }
+
+  async findRecordings(filter: RecordingFilter) {
+    const rows = await this.discoveryDao.findRecordings({ ...filter, ownerId: filter.ownerId?.value });
+    return rows.map(toRecording);
+  }
+
   searchChannels(query: string, limit: number) {
     return this.discoveryDao.searchChannels(query, limit);
   }
@@ -40,4 +50,12 @@ function toLiveStream(row: LiveStreamRow) {
     throw new Error('Live stream has no start');
   }
   return { ...row, id: new StreamId(row.id), startedAt: row.startedAt };
+}
+
+function toRecording(row: RecordingRow) {
+  const { durationMs, key } = row;
+  if (durationMs === null || key === null) {
+    throw new Error('Ready recording has no file');
+  }
+  return { ...toLiveStream(row), durationMs, key };
 }

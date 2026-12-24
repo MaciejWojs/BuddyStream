@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
@@ -8,12 +9,14 @@ import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { type WatchedStream } from '../application/withViewers';
-import { type ChannelSummary } from '../domain/repositories/IDiscovery.repository';
+import { type ChannelSummary, type Recording } from '../domain/repositories/IDiscovery.repository';
 import { getChannelPageRoute } from './openapi/getChannelPage';
+import { getRecordingRoute } from './openapi/getRecording';
 import { listFollowedRoute } from './openapi/listFollowed';
 import { listLiveStreamsRoute } from './openapi/listLiveStreams';
+import { listRecordingsRoute } from './openapi/listRecordings';
 import { searchRoute } from './openapi/search';
-import { ChannelSummaryPayload, LiveStreamPayload } from './schemas/discovery.responses.schema';
+import { ChannelSummaryPayload, LiveStreamPayload, RecordingPayload } from './schemas/discovery.responses.schema';
 
 function toChannel({ followers, owner }: ChannelSummary): ChannelSummaryPayload {
   return {
@@ -24,6 +27,19 @@ function toChannel({ followers, owner }: ChannelSummary): ChannelSummaryPayload 
       id: owner.id,
       username: owner.username
     }
+  };
+}
+
+function toRecording(recording: Recording): RecordingPayload {
+  return {
+    ...toChannel(recording),
+    description: recording.description,
+    durationMs: recording.durationMs,
+    id: recording.id.value,
+    startedAt: recording.startedAt,
+    thumbnail_key: recording.thumbnailKey,
+    thumbnail_placeholder: recording.thumbnailPlaceholder,
+    title: recording.title
   };
 }
 
@@ -52,7 +68,25 @@ export function createDiscoveryRouter(useCases: UseCaseFactory) {
       const { username } = c.req.valid('param');
       const query = useCases.discovery.getChannelPage();
       const channel = await query.execute(username);
-      return c.json({ ...toChannel(channel), stream: channel.stream && toStream(channel.stream) }, 200);
+      return c.json(
+        {
+          ...toChannel(channel),
+          recordings: channel.recordings.map(toRecording),
+          stream: channel.stream && toStream(channel.stream)
+        },
+        200
+      );
+    })
+    .openapi(getRecordingRoute, async (c) => {
+      const { streamId } = c.req.valid('param');
+      const query = useCases.discovery.getRecording();
+      const recording = await query.execute(new StreamId(streamId));
+      return c.json({ ...toRecording(recording), playbackUrl: recording.playbackUrl }, 200);
+    })
+    .openapi(listRecordingsRoute, async (c) => {
+      const query = useCases.discovery.listRecordings();
+      const recordings = await query.execute();
+      return c.json(recordings.map(toRecording), 200);
     })
     .openapi(listFollowedRoute, async (c) => {
       const session = requireSession(c);
@@ -64,8 +98,15 @@ export function createDiscoveryRouter(useCases: UseCaseFactory) {
     .openapi(searchRoute, async (c) => {
       const { q } = c.req.valid('query');
       const query = useCases.discovery.search();
-      const { channels, streams } = await query.execute(q);
-      return c.json({ channels: channels.map(toChannel), streams: streams.map(toStream) }, 200);
+      const { channels, recordings, streams } = await query.execute(q);
+      return c.json(
+        {
+          channels: channels.map(toChannel),
+          recordings: recordings.map(toRecording),
+          streams: streams.map(toStream)
+        },
+        200
+      );
     });
 
   return discoveryRouter;

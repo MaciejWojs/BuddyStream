@@ -1,13 +1,14 @@
-import { and, type AnyColumn, asc, desc, eq, or, type SQL, sql } from 'drizzle-orm';
+import { and, type AnyColumn, asc, desc, eq, gt, or, type SQL, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { followers } from '@/infrastructure/db/schema/followers';
 import { channels } from '@/infrastructure/db/schema/streaming/core/channels';
 import { isActiveStatus, streams } from '@/infrastructure/db/schema/streaming/core/streams';
 import { users } from '@/infrastructure/db/schema/users';
+import { RecordingStatus } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 
-import { IDiscoveryDao } from './IDiscovery.dao';
+import { type IDiscoveryDao } from './IDiscovery.dao';
 
 const owner = {
   avatarKey: users.avatar_key,
@@ -58,6 +59,21 @@ export class DiscoveryDao implements IDiscoveryDao {
     return stream ?? null;
   }
 
+  async findRecording(id: string, since: Date) {
+    const [recording] = await this.selectRecordings(since, eq(streams.id, id));
+    return recording ?? null;
+  }
+
+  async findRecordings({ limit, ownerId, query, since }: Parameters<IDiscoveryDao['findRecordings']>[0]) {
+    return this.selectRecordings(
+      since,
+      ownerId === undefined ? undefined : eq(channels.owner_id, ownerId),
+      query === undefined ? undefined : isAbout(query)
+    )
+      .orderBy(desc(streams.started_at))
+      .limit(limit);
+  }
+
   async searchChannels(query: string, limit: number) {
     const count = this.countFollowers();
     return this.db
@@ -70,26 +86,45 @@ export class DiscoveryDao implements IDiscoveryDao {
   }
 
   async searchLive(query: string) {
-    return this.selectLive(or(contains(streams.title, query), contains(users.username, query)));
+    return this.selectLive(isAbout(query));
   }
 
   private selectLive(condition?: SQL) {
     return this.db
-      .select({
-        description: streams.description,
-        followers: this.countFollowers(),
-        id: streams.id,
-        owner,
-        startedAt: streams.started_at,
-        thumbnailKey: streams.thumbnail_key,
-        thumbnailPlaceholder: streams.thumbnail_placeholder,
-        title: streams.title
-      })
+      .select(this.streamFields())
       .from(streams)
       .innerJoin(channels, eq(channels.id, streams.channel_id))
       .innerJoin(users, eq(users.id, channels.owner_id))
       .where(and(isLive, condition));
   }
+
+  private selectRecordings(since: Date, ...conditions: (SQL | undefined)[]) {
+    return this.db
+      .select({ ...this.streamFields(), durationMs: streams.duration_ms, key: streams.recording_key })
+      .from(streams)
+      .innerJoin(channels, eq(channels.id, streams.channel_id))
+      .innerJoin(users, eq(users.id, channels.owner_id))
+      .where(
+        and(eq(streams.recording_status, RecordingStatus.READY.value), gt(streams.started_at, since), ...conditions)
+      );
+  }
+
+  private streamFields() {
+    return {
+      description: streams.description,
+      followers: this.countFollowers(),
+      id: streams.id,
+      owner,
+      startedAt: streams.started_at,
+      thumbnailKey: streams.thumbnail_key,
+      thumbnailPlaceholder: streams.thumbnail_placeholder,
+      title: streams.title
+    };
+  }
+}
+
+function isAbout(query: string) {
+  return or(contains(streams.title, query), contains(users.username, query));
 }
 
 /** Ignores the case. With the locale of the database, `C` in the cluster, that would leave out Polish letters. */
