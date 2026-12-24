@@ -13,7 +13,7 @@ export class ChannelDaoTest implements IChannelDao {
 
   private readonly byOwner = new Map<string, ChannelSelect>();
 
-  private readonly rows: ChannelSelect[] = [];
+  readonly rows: ChannelSelect[] = [];
 
   async change(id: string, decide: (channel: ChannelSelect) => Promise<ChannelSelect>) {
     const row = this.byId.get(id);

@@ -11,6 +11,7 @@ import { StreamerUserRoleDaoTest } from '../../authorization/dao/StreamerUserRol
 import { ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
 import { ChatBlockDaoTest } from '../../chat/dao/ChatBlock.dao.test';
 import { ChatMessageDaoTest } from '../../chat/dao/ChatMessage.dao.test';
+import { DiscoveryDaoTest } from '../../discovery/dao/Discovery.dao.test';
 import { FollowDaoTest } from '../../follows/dao/Follow.dao.test';
 import { StatisticsDaoTest } from '../../statistics/dao/Statistics.dao.test';
 import { StreamDaoTest } from '../../streams/dao/Stream.dao.test';
@@ -58,6 +59,10 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   chatMessageDao() {
     this.chatMessages ??= new ChatMessageDaoTest();
     return this.chatMessages;
+  }
+
+  discoveryDao() {
+    return new DiscoveryDaoTest(this.channelDao(), this.followDao(), this.streamDao(), this.userDao());
   }
 
   followDao() {

@@ -12,6 +12,10 @@ export class FollowRepository implements IFollowRepository {
     this.followDao = followDao;
   }
 
+  countFollowers(followeeId: UserId) {
+    return this.followDao.countFollowers(followeeId.value);
+  }
+
   async delete(follow: Follow) {
     await this.followDao.delete(FollowMapper.toPersistence(follow));
   }

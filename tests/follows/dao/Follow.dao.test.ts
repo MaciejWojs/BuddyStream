@@ -7,10 +7,14 @@ export class FollowDaoTest implements IFollowDao {
 
   private readonly byPair = new Map<string, FollowSelect>();
 
-  private readonly rows: FollowSelect[] = [];
+  readonly rows: FollowSelect[] = [];
 
   private copy(row: FollowSelect | undefined) {
     return row ? { ...row } : null;
+  }
+
+  async countFollowers(followeeId: string) {
+    return this.rows.filter((row) => row.followee_id === followeeId).length;
   }
 
   async delete(follow: FollowSelect) {

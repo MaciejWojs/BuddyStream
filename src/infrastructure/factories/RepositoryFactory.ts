@@ -15,6 +15,7 @@ import {
 import { ChatBlockRepository } from '@/modules/chat/infrastructure/repository/ChatBlock.repository';
 import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/ChatMessage.repository';
 import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
+import { DiscoveryRepository } from '@/modules/discovery/infrastructure/repository/Discovery.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { StatisticsRepository } from '@/modules/statistics/infrastructure/repository/Statistics.repository';
 import { ViewerCountRepository } from '@/modules/statistics/infrastructure/repository/ViewerCount.repository';
@@ -57,6 +58,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   chatReactionRepository() {
     return new ChatReactionRepository(this.hashes);
+  }
+
+  discoveryRepository() {
+    return new DiscoveryRepository(this.dao.discoveryDao());
   }
 
   followRepository() {

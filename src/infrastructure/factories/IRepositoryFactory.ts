@@ -10,6 +10,7 @@ import { type IChannelRepository } from '@/modules/channels/domain/repositories/
 import { type IChatBlockRepository } from '@/modules/chat/domain/repositories/IChatBlock.repository';
 import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/IChatMessage.repository';
 import { type IChatReactionRepository } from '@/modules/chat/domain/repositories/IChatReaction.repository';
+import { type IDiscoveryRepository } from '@/modules/discovery/domain/repositories/IDiscovery.repository';
 import { type IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
 import { type IStatisticsRepository } from '@/modules/statistics/domain/repositories/IStatistics.repository';
 import { type IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
@@ -25,6 +26,7 @@ export interface IRepositoryFactory {
   chatBlockRepository(): IChatBlockRepository;
   chatMessageRepository(): IChatMessageRepository;
   chatReactionRepository(): IChatReactionRepository;
+  discoveryRepository(): IDiscoveryRepository;
   followRepository(): IFollowRepository;
   globalRolePermissionRepository(): IGlobalRolePermissionRepository;
   globalRoleRepository(): IGlobalRoleRepository;

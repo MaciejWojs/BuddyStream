@@ -1,4 +1,6 @@
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
+import { IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
+import { IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 
 import { StreamError } from '../../domain/errors/StreamErrors';
@@ -10,7 +12,9 @@ export class GetStream {
   constructor(
     private readonly streamRepository: IStreamRepository,
     private readonly channelRepository: IChannelRepository,
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly followRepository: IFollowRepository,
+    private readonly viewerCountRepository: IViewerCountRepository
   ) {}
 
   async execute(streamId: StreamId) {
@@ -20,8 +24,13 @@ export class GetStream {
     if (!owner) {
       throw new StreamError('stream.not_found');
     }
+    const isLive = stream.status === StreamStatus.LIVE;
+    const [followers, viewers] = await Promise.all([
+      this.followRepository.countFollowers(owner.userId),
+      isLive ? this.viewerCountRepository.count(streamId) : 0
+    ]);
     // The address belongs to the channel, so after the end it would play the next stream.
-    const playbackUrl = stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl ?? null) : null;
-    return { owner, playbackUrl, stream };
+    const playbackUrl = isLive ? (channel.ivs?.playbackUrl ?? null) : null;
+    return { followers, owner, playbackUrl, stream, viewers };
   }
 }

@@ -10,6 +10,7 @@ import { StreamerUserRoleDao } from '@/modules/authorization/infrastructure/dao/
 import { ChannelDao } from '@/modules/channels/infrastructure/dao/Channel.dao';
 import { ChatBlockDao } from '@/modules/chat/infrastructure/dao/ChatBlock.dao';
 import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
+import { DiscoveryDao } from '@/modules/discovery/infrastructure/dao/Discovery.dao';
 import { FollowDao } from '@/modules/follows/infrastructure/dao/Follow.dao';
 import { StatisticsDao } from '@/modules/statistics/infrastructure/dao/Statistics.dao';
 import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
@@ -30,6 +31,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   chatMessageDao() {
     return new ChatMessageDao(this.db);
+  }
+
+  discoveryDao() {
+    return new DiscoveryDao(this.db);
   }
 
   followDao() {

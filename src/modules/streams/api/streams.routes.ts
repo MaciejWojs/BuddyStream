@@ -18,7 +18,7 @@ import { createStreamRoute } from './openapi/createStream';
 import { getStreamRoute } from './openapi/getStream';
 import { StreamDetailsPayload, StreamPayload, StreamThumbnailPayload } from './schemas/streams.responses.schema';
 
-function toStream(stream: Stream): StreamPayload {
+export function toStream(stream: Stream): StreamPayload {
   return {
     id: stream.id.value,
     channelId: stream.channelId.value,
@@ -29,10 +29,17 @@ function toStream(stream: Stream): StreamPayload {
   };
 }
 
-function toDetails({ owner, playbackUrl, stream }: Awaited<ReturnType<GetStream['execute']>>): StreamDetailsPayload {
+function toDetails({
+  followers,
+  owner,
+  playbackUrl,
+  stream,
+  viewers
+}: Awaited<ReturnType<GetStream['execute']>>): StreamDetailsPayload {
   return {
     ...toStream(stream),
     endedAt: stream.period.endedAt,
+    followers,
     owner: {
       avatar_key: owner.avatarKey,
       avatar_placeholder: owner.avatarPlaceholder,
@@ -42,7 +49,8 @@ function toDetails({ owner, playbackUrl, stream }: Awaited<ReturnType<GetStream[
     playbackUrl: playbackUrl?.value ?? null,
     startedAt: stream.period.startedAt,
     thumbnail_key: stream.thumbnailKey?.value ?? null,
-    thumbnail_placeholder: stream.thumbnailPlaceholder
+    thumbnail_placeholder: stream.thumbnailPlaceholder,
+    viewers
   };
 }
 

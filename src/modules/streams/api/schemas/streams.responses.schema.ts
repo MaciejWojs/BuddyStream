@@ -29,6 +29,9 @@ export const streamDetailsPayloadSchema = z.compile(
   z.object({
     ...streamPayloadSchema.shape,
     endedAt: timestampSchema.nullable(),
+    followers: z.int().openapi({
+      description: 'Followers of the owner'
+    }),
     owner: z.object({
       avatar_key: z.string().nullable(),
       avatar_placeholder: z.string().nullable(),
@@ -40,7 +43,10 @@ export const streamDetailsPayloadSchema = z.compile(
     }),
     startedAt: timestampSchema.nullable(),
     thumbnail_key: z.string().nullable(),
-    thumbnail_placeholder: z.string().nullable()
+    thumbnail_placeholder: z.string().nullable(),
+    viewers: z.int().openapi({
+      description: 'Current viewers, 0 unless the stream is live'
+    })
   })
 );
 

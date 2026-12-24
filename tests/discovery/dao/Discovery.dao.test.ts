@@ -1,0 +1,82 @@
+import { type IDiscoveryDao } from '@/modules/discovery/infrastructure/dao/IDiscovery.dao';
+import { type UserSelect } from '@/modules/users/infrastructure/dao/IUser.dao';
+
+import { type ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
+import { type FollowDaoTest } from '../../follows/dao/Follow.dao.test';
+import { type StreamDaoTest } from '../../streams/dao/Stream.dao.test';
+import { type UserDaoTest } from '../../users/dao/User.dao.test';
+
+export class DiscoveryDaoTest implements IDiscoveryDao {
+  constructor(
+    private readonly channels: ChannelDaoTest,
+    private readonly follows: FollowDaoTest,
+    private readonly streams: StreamDaoTest,
+    private readonly users: UserDaoTest
+  ) {}
+
+  async findChannel(username: string) {
+    const user = this.users.rows.find((row) => row.username === username);
+    return user ? this.summarize(user) : null;
+  }
+
+  async findFollowed(followerId: string) {
+    const ids = this.follows.rows.filter((row) => row.follower_id === followerId).map((row) => row.followee_id);
+    return this.users.rows
+      .filter((row) => ids.includes(row.id))
+      .map((row) => this.summarize(row))
+      .sort((left, right) => left.owner.username.localeCompare(right.owner.username));
+  }
+
+  async findLive() {
+    return this.streams.rows
+      .filter((row) => row.status === 'live')
+      .map((row) => {
+        const channel = this.channels.rows.find(({ id }) => id === row.channel_id)!;
+        return {
+          ...this.summarize(this.users.rows.find(({ id }) => id === channel.owner_id)!),
+          description: row.description,
+          id: row.id,
+          startedAt: row.started_at,
+          thumbnailKey: row.thumbnail_key,
+          thumbnailPlaceholder: row.thumbnail_placeholder,
+          title: row.title
+        };
+      });
+  }
+
+  async findLiveByOwner(ownerId: string) {
+    const live = await this.findLive();
+    return live.find(({ owner }) => owner.id === ownerId) ?? null;
+  }
+
+  async searchChannels(query: string, limit: number) {
+    return this.users.rows
+      .filter((row) => contains(row.username, query) && this.channels.rows.some(({ owner_id }) => owner_id === row.id))
+      .map((row) => this.summarize(row))
+      .sort(
+        (left, right) => right.followers - left.followers || left.owner.username.localeCompare(right.owner.username)
+      )
+      .slice(0, limit);
+  }
+
+  async searchLive(query: string) {
+    const live = await this.findLive();
+    return live.filter(({ owner, title }) => contains(title, query) || contains(owner.username, query));
+  }
+
+  private summarize(user: UserSelect) {
+    return {
+      followers: this.follows.rows.filter((row) => row.followee_id === user.id).length,
+      owner: {
+        avatarKey: user.avatar_key,
+        avatarPlaceholder: user.avatar_placeholder,
+        id: user.id,
+        username: user.username
+      }
+    };
+  }
+}
+
+function contains(text: string, query: string) {
+  return text.toLowerCase().includes(query.toLowerCase());
+}

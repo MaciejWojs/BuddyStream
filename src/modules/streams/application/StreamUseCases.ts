@@ -36,7 +36,9 @@ export class StreamUseCases {
     return new GetStream(
       this.repositories.streamRepository(),
       this.repositories.channelRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.repositories.followRepository(),
+      this.repositories.viewerCountRepository()
     );
   }
 
