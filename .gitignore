@@ -209,4 +209,5 @@ $RECYCLE.BIN/
 infra-local-emulator/data/*
 # Load tests: the accounts with their tokens, and the results
 load/data.json
-load/results/
+load/results/*
+!load/results/.gitkeep
