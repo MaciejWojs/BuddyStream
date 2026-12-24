@@ -30,25 +30,27 @@ export const logoutPayloadSchema = z.compile(
 );
 
 export const mePayloadSchema = z.compile(
-  z.object({
-    id: uuidSchema.openapi({
-      description: 'Unique identifier for the user'
-    }),
-    username: usernameSchema.openapi({
-      description: 'username for the user',
-      example: 'john_doe'
-    }),
-    email: emailSchema,
+  z
+    .object({
+      id: uuidSchema.openapi({
+        description: 'Unique identifier for the user'
+      }),
+      username: usernameSchema.openapi({
+        description: 'username for the user',
+        example: 'john_doe'
+      }),
+      email: emailSchema,
 
-    avatar_key: z.string().nullable().openapi({
-      description: 'Key of the avatar in the assets storage'
-    }),
-    avatar_placeholder: z.string().nullable().openapi({
-      description: 'Placeholder for the avatar'
-    }),
-    createdAt: timestampSchema,
-    updatedAt: timestampSchema.nullable()
-  })
+      avatar_key: z.string().nullable().openapi({
+        description: 'Key of the avatar in the assets storage'
+      }),
+      avatar_placeholder: z.string().nullable().openapi({
+        description: 'Placeholder for the avatar'
+      }),
+      createdAt: timestampSchema,
+      updatedAt: timestampSchema.nullable()
+    })
+    .openapi('User')
 );
 
 export type RegisterPayload = z.infer<typeof registerPayloadSchema>;

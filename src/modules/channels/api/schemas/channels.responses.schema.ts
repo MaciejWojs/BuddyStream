@@ -5,45 +5,50 @@ import { streamPayloadSchema } from '@/modules/streams/api/schemas/streams.respo
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
 export const channelPayloadSchema = z.compile(
-  z.object({
-    id: uuidSchema.openapi({
-      description: 'Identifier of the channel'
-    }),
-    ownerId: uuidSchema.openapi({
-      description: 'Identifier of the channel owner'
-    }),
-    createdAt: timestampSchema
-  })
+  z
+    .object({
+      id: uuidSchema.openapi({
+        description: 'Identifier of the channel'
+      }),
+      ownerId: uuidSchema.openapi({
+        description: 'Identifier of the channel owner'
+      }),
+      createdAt: timestampSchema
+    })
+    .openapi('Channel')
 );
 
 export type ChannelPayload = z.infer<typeof channelPayloadSchema>;
 
-export const ownChannelPayloadSchema = z.compile(
-  z
-    .object({
-      ...channelPayloadSchema.shape,
-      stream: z
-        .object({
-          ...streamPayloadSchema.shape,
-          startedAt: timestampSchema.nullable(),
-          thumbnail_key: z.string().nullable(),
-          thumbnail_placeholder: z.string().nullable()
-        })
-        .nullable()
-        .openapi({
-          description: 'The stream that is ready or live'
-        })
-    })
-    .nullable()
-);
+const ownStreamPayloadSchema = z
+  .object({
+    ...streamPayloadSchema.shape,
+    startedAt: timestampSchema.nullable(),
+    thumbnail_key: z.string().nullable(),
+    thumbnail_placeholder: z.string().nullable()
+  })
+  .openapi('OwnStream');
 
-export const channelIngestPayloadSchema = z.compile(
-  z.object({
-    server: z.string().openapi({
-      description: 'RTMPS address for OBS'
-    }),
-    streamKey: z.string().openapi({
-      description: 'Secret key. Whoever has it can broadcast on the channel'
+const ownChannelSchema = z
+  .object({
+    ...channelPayloadSchema.shape,
+    stream: z.union([ownStreamPayloadSchema, z.null()]).openapi({
+      description: 'The stream that is ready or live'
     })
   })
+  .openapi('OwnChannel');
+
+export const ownChannelPayloadSchema = z.compile(z.union([ownChannelSchema, z.null()]));
+
+export const channelIngestPayloadSchema = z.compile(
+  z
+    .object({
+      server: z.string().openapi({
+        description: 'RTMPS address for OBS'
+      }),
+      streamKey: z.string().openapi({
+        description: 'Secret key. Whoever has it can broadcast on the channel'
+      })
+    })
+    .openapi('ChannelIngest')
 );
