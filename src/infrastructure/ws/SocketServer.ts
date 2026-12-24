@@ -127,6 +127,15 @@ export class SocketServer<
     (target.to(room) as unknown as UntypedSocket).emit(event, payload.data);
   }
 
+  /** Reaches the user in the room, in every tab, but only on this instance. */
+  emitToUser<K extends keyof Outgoing & string>(userId: string, room: string, event: K, data: z.infer<Outgoing[K]>) {
+    for (const socket of this.io?.sockets.sockets.values() ?? []) {
+      if (socket.data.userId === userId && socket.rooms.has(room)) {
+        this.emit(socket, event, data);
+      }
+    }
+  }
+
   get engine(): Engine {
     if (!this.bunEngine) {
       throw new Error('Socket engine has not been initialized');

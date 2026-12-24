@@ -88,13 +88,18 @@ export const chatReactionsChangedSchema = z.compile(
   })
 );
 
+const chatPermissionsSchema = z.object({
+  canBlock: z.boolean(),
+  canDelete: z.boolean(),
+  canRestore: z.boolean()
+});
+
+export const chatPermissionsChangedSchema = z.compile(chatPermissionsSchema.extend({ streamId: uuidSchema }));
+
 export const chatJoinAckSchema = z.compile(
   z.union([
-    z.object({
+    chatPermissionsSchema.extend({
       blockedUntil: z.iso.datetime().nullable(),
-      canBlock: z.boolean(),
-      canDelete: z.boolean(),
-      canRestore: z.boolean(),
       messages: z.array(chatMessageEventSchema),
       reactions: chatReactionSummarySchema,
       streamId: uuidSchema
@@ -246,5 +251,7 @@ export const chatOutgoingEvents = {
   'chat.message.restored': chatMessageEventSchema,
   'chat.block.placed': chatBlockResultSchema,
   'chat.block.lifted': chatUnblockEventSchema,
-  'chat.reactions.changed': chatReactionsChangedSchema
-} as const satisfies Partial<Record<DomainEventName | 'chat:error', z.ZodType>>;
+  'chat.reactions.changed': chatReactionsChangedSchema,
+  // Only to the user whose permissions have changed. It follows from `authorization.roles.changed`.
+  'chat.permissions.changed': chatPermissionsChangedSchema
+} as const satisfies Partial<Record<DomainEventName | 'chat:error' | 'chat.permissions.changed', z.ZodType>>;

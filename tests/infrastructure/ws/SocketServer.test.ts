@@ -265,3 +265,28 @@ describe('SocketServer.emitToRoom', () => {
     ]);
   });
 });
+
+describe('SocketServer.emitToUser', () => {
+  test('reaches the user in every tab with the room open, and nobody else', () => {
+    const sockets = server();
+    const userId = randomUUIDv7();
+    const reached: string[] = [];
+    const tab = (name: string, owner: string, room: string) => ({
+      data: { userId: owner },
+      emit: () => reached.push(name),
+      rooms: new Set([room])
+    });
+    const open = [
+      tab('first', userId, 'room'),
+      tab('second', userId, 'room'),
+      tab('elsewhere', userId, 'other'),
+      tab('somebody', randomUUIDv7(), 'room')
+    ];
+    Object.assign(sockets, { io: { sockets: { sockets: new Map(open.map((socket, id) => [id, socket])) } } });
+
+    const permissions = { canBlock: true, canDelete: true, canRestore: true, streamId: randomUUIDv7() };
+    sockets.emitToUser(userId, 'room', 'chat.permissions.changed', permissions);
+
+    expect(reached).toEqual(['first', 'second']);
+  });
+});
