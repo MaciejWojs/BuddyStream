@@ -18,5 +18,5 @@ export const securitySchema = z.strictObject({
   ]),
   access_token_expires_in_minutes: z.number().int().positive().max(60),
   refresh_token_secret_length: z.number().int().positive(),
-  refresf_token_expires_in_days: z.number().int().positive().max(30)
+  refresh_token_expires_in_days: z.number().int().positive().max(30)
 });

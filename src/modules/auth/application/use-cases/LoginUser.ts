@@ -38,7 +38,7 @@ export class LoginUser {
       throw new AuthError('auth.invalid_credentials');
     }
 
-    const refreshExpiresAt = Time.expiresAt({ days: APP_CONFIG.security.refresf_token_expires_in_days });
+    const refreshExpiresAt = Time.expiresAt({ days: APP_CONFIG.security.refresh_token_expires_in_days });
     const accessExpiresAt = Time.expiresAt({ minutes: APP_CONFIG.security.access_token_expires_in_minutes });
 
     const refreshTokenSecret = randomBytes(REFRESH_TOKEN_SECRET_LENGTH / 2).toString('hex');
