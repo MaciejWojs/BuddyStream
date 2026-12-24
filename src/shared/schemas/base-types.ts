@@ -11,14 +11,14 @@ const FORCE_UUID_V7 = APP_CONFIG.domain.force_uuid_v7;
 
 export const baseTypeRegistry = z.registry<{ id: string }>();
 
-// It is a part of the address of the channel. Does not start with a digit.
+// It is a part of the address of the channel. Starts with a letter, or with one _ before it.
 export const usernameSchema = z
   .compile(
     z
       .string()
       .min(MIN_USERNAME_LENGTH)
       .max(MAX_USERNAME_LENGTH)
-      .regex(/^[a-zA-Z_-][a-zA-Z0-9_-]*$/)
+      .regex(/^_?[a-zA-Z][a-zA-Z0-9_-]*$/)
   )
   .register(baseTypeRegistry, { id: 'Username' });
 

@@ -104,11 +104,18 @@ describe('Username', () => {
     );
   });
 
-  it('accepts letters, digits, _ and -', () => {
-    expect(new Username('Ada_Lovelace-1815').value).toBe('Ada_Lovelace-1815');
+  it.each(['Ada_Lovelace-1815', '_ada'])('accepts %j', (name) => {
+    expect(new Username(name).value).toBe(name);
   });
 
-  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n', '1ada'])('rejects %j', (name) => {
+  it.each(['ada lovelace', 'ada/lovelace', 'ada?', 'ada#1', 'żaneta', 'ada\n'])('rejects %j', (name) => {
     expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
   });
+
+  it.each(['1ada', '-ada', '__ada', '_1ada', '---', '___'])(
+    'rejects %j, which does not start with a letter',
+    (name) => {
+      expect(() => new Username(name)).toThrow(expect.objectContaining({ code: 'user.username.invalid' }));
+    }
+  );
 });
