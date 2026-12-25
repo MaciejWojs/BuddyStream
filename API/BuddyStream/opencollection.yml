@@ -106,7 +106,7 @@ docs:
 
     | Field | Required | Rules | Example |
     |---|---|---|---|
-    | `username` | yes | 3–database limit, no whitespace | `jane_doe` |
+    | `username` | yes | 3–30 characters, starts with a letter (up to two `_` may come before it), then letters, digits, `_` and `-` | `jane_doe` |
     | `email` | yes | email address | `jane.doe@example.com` |
     | `password` | yes | 14–64 characters, mixed case, a digit, a symbol, and enough strength | `SecurePassword123#` |
 
@@ -116,13 +116,13 @@ docs:
     { "message": "User registered successfully" }
     ```
 
-    **409 Conflict** — the email is already registered.
+    **409 Conflict** — the email is already registered (`user.already_exists`), another account has this name (`user.username.taken`), or the name is reserved (`user.username.reserved`).
 
     ```json
     { "code": "user.already_exists", "message": "User already exists" }
     ```
 
-    **422 Unprocessable Entity** — a domain rule rejected the value. `code` is one of `user.email.invalid`, `user.username.invalid`, `user.username.whitespace`, `user.password.invalid`, `user.password.too_weak`, `user.password.complexity`.
+    **422 Unprocessable Entity** — a domain rule rejected the value. `code` is one of `user.email.invalid`, `user.password.invalid`, `user.password.too_weak`, `user.password.complexity`. A name that breaks the rules above is rejected earlier: `{ "message": "ValidationError", "cause": [{ "field": "username", "error": "…" }] }`.
 
     ```json
     { "code": "user.password.too_weak", "message": "Password is not strong enough" }
@@ -221,17 +221,17 @@ docs:
 
     | Field | Required | Rules | Example |
     |---|---|---|---|
-    | `username` | yes | 3–100 characters | `jane_doe` |
+    | `username` | yes | 3–30 characters, starts with a letter (up to two `_` may come before it), then letters, digits, `_` and `-` | `jane_doe` |
 
     **200 OK** — the same profile as `GET /auth/me`.
 
-    **409 Conflict** — another account already has this name.
+    **409 Conflict** — another account already has this name, whatever the case of the letters, or the name is reserved (`user.username.reserved`).
 
     ```json
     { "code": "user.username.taken", "message": "Username already taken" }
     ```
 
-    **422 Unprocessable Entity** — the name contains whitespace (`user.username.whitespace`) or breaks another username rule (`user.username.invalid`).
+    **422 Unprocessable Entity** — the name breaks the rules above: `{ "message": "ValidationError", "cause": [{ "field": "username", "error": "…" }] }`.
 
     **404 Not Found** — the token subject is not a user (`user.not_found`).
 
