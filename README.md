@@ -56,7 +56,14 @@ bun run db-seed
 bun run dev
 ```
 
-Postgres must already be reachable at `DATABASE_URL`. `db-seed` needs `SEED_ENABLED=true`. Without its roles nobody can register.
+Postgres must already be reachable at `DATABASE_URL`. This one matches `.env.example` and keeps its data in a volume:
+
+```sh
+docker run -d --name buddystream-db -p 127.0.0.1:5432:5432 -v buddystream-db:/var/lib/postgresql \
+  -e POSTGRES_USER=buddystream -e POSTGRES_PASSWORD=buddystream -e POSTGRES_DB=buddystream postgres:18.6-alpine
+```
+
+`db-seed` needs `SEED_ENABLED=true`. Without its roles nobody can register.
 
 - API reference: http://localhost:3000/api/v1/docs/scalar
 - OpenAPI document: http://localhost:3000/api/v1/docs
