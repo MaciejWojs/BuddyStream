@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 
 import { createHttpApp } from './bootstrap/createHttpApp';
 import { seedDatabase } from './bootstrap/seedDatabase';
+import { startMetrics } from './bootstrap/startMetrics';
 import { startRealtime } from './bootstrap/startRealtime';
 import { startStreamSync } from './bootstrap/startStreamSync';
 import { initalizeConfig } from './config';
@@ -13,6 +14,7 @@ import { db } from './infrastructure/db/client';
 import { DomainEvents } from './infrastructure/events/DomainEvents';
 import { productionRepositories } from './infrastructure/factories/productionRepositories';
 import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
+import { Metrics } from './infrastructure/metrics/Metrics';
 import { SystemHealth } from './modules/system/application/SystemHealth';
 
 // Below the 30 s after which Kubernetes kills the container.
@@ -23,10 +25,11 @@ async function main() {
   const valkeyUrl = EnvProvider.getInstance().get('VALKEY_URL');
   const store = valkeyUrl ? createKeyValueStore(valkeyUrl) : undefined;
   const repositories = productionRepositories(store);
-  const events = new DomainEvents();
+  const metrics = new Metrics();
+  const events = new DomainEvents((...delivery) => metrics.eventDelivered(...delivery));
   const system = new SystemHealth({ database: () => db.execute(sql`select 1`) });
-  const realtime = startRealtime(repositories, events, store);
-  const app = createHttpApp(repositories, events, system, store);
+  const realtime = startRealtime(repositories, events, metrics, store);
+  const app = createHttpApp(repositories, events, system, store, metrics);
 
   const server = Bun.serve({
     fetch(request: Request, server: Bun.Server<WebSocketData>) {
@@ -40,6 +43,7 @@ async function main() {
     websocket: realtime.websocket
   });
 
+  const metricsServer = startMetrics(metrics, realtime.connections);
   const streamSync = startStreamSync(repositories, events);
 
   const stop = async () => {
@@ -52,7 +56,7 @@ async function main() {
     // Stops accepting connections at once and settles when the requests in progress are done.
     const drained = server.stop();
     realtime.stop();
-    await Promise.all([drained, streamSync.stop()]);
+    await Promise.all([drained, streamSync.stop(), metricsServer?.stop()]);
     await db.$client.close({ timeout: SHUTDOWN_TIMEOUT_MS / 1000 });
     process.exit(0);
   };

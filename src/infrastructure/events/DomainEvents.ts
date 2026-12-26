@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
+import { type EventSource } from '@/infrastructure/metrics/Metrics';
 import {
   type DomainEvent,
   type DomainEventName,
@@ -14,11 +15,15 @@ const envelopeSchema = z.compile(
   z.object({
     event: z.unknown(),
     name: z.enum(Object.keys(domainEvents) as [DomainEventName, ...DomainEventName[]]),
-    origin: z.string().min(1)
+    origin: z.string().min(1),
+    /** Missing from an instance of the previous version during a rollout. */
+    publishedAt: z.number().optional()
   })
 );
 
 type Handler<K extends DomainEventName> = (event: DomainEvent<K>) => Promise<void> | void;
+
+type Delivered = (name: DomainEventName, source: EventSource, milliseconds: number) => void;
 
 type AnyHandler = { everyInstance: boolean; run: (event: unknown) => Promise<void> | void };
 
@@ -28,12 +33,15 @@ export class DomainEvents implements IDomainEvents {
 
   private relay: ((name: DomainEventName, event: unknown) => Promise<void>) | undefined;
 
+  constructor(private readonly delivered: Delivered = () => {}) {}
+
   private add(name: DomainEventName, handler: AnyHandler) {
     this.handlers.set(name, [...(this.handlers.get(name) ?? []), handler]);
   }
 
   async join(store: IKeyValueStore, origin: string) {
-    this.relay = (name, event) => store.publish(domainEventsChannel, JSON.stringify({ event, name, origin }));
+    this.relay = (name, event) =>
+      store.publish(domainEventsChannel, JSON.stringify({ event, name, origin, publishedAt: Date.now() }));
     await store.subscribe(domainEventsChannel, (raw) => {
       void this.receive(raw, origin);
     });
@@ -63,18 +71,23 @@ export class DomainEvents implements IDomainEvents {
         console.error(`${name} did not reach the other instances`, error);
       });
     }
+    const publishedAt = Date.now();
     await this.run(name, handlers, event);
+    this.delivered(name, 'this_instance', Date.now() - publishedAt);
   }
 
   private async receive(raw: string, self: string) {
     try {
-      const { event, name, origin } = envelopeSchema.parse(JSON.parse(raw));
+      const { event, name, origin, publishedAt } = envelopeSchema.parse(JSON.parse(raw));
       if (origin === self) {
         return;
       }
       const schema: z.ZodType = domainEvents[name];
       const handlers = (this.handlers.get(name) ?? []).filter(({ everyInstance }) => everyInstance);
       await this.run(name, handlers, schema.decode(event));
+      if (publishedAt !== undefined) {
+        this.delivered(name, 'other_instance', Date.now() - publishedAt);
+      }
     } catch (error) {
       console.error('Rejected domain event from another instance', error);
     }

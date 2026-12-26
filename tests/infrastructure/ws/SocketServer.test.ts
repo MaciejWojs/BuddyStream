@@ -290,3 +290,33 @@ describe('SocketServer.emitToUser', () => {
     expect(reached).toEqual(['first', 'second']);
   });
 });
+
+describe('SocketServer.on', () => {
+  test('reports how each command ended, also when the client does not want an answer', async () => {
+    const handled: string[] = [];
+    const sockets = new SocketServer(
+      { incoming: authIncomingEvents, outgoing: chatOutgoingEvents },
+      async () => true,
+      (event, code) => handled.push(`${event} ${code}`)
+    );
+    const answers = [{ exp: 1 }, { code: 'auth.rate_limited', message: 'Too many session extensions' }];
+    const received: unknown[] = [];
+    let receive: (data: unknown, ack?: unknown) => void = () => {};
+    const socket = {
+      on(_event: string, handler: typeof receive) {
+        receive = handler;
+      }
+    };
+    sockets.on(socket as unknown as Socket, 'auth:extend', async (_data, ack) => {
+      ack?.(answers.shift() ?? {});
+    });
+
+    receive({}, (payload: unknown) => received.push(payload));
+    await Bun.sleep(0);
+    receive({});
+    await Bun.sleep(0);
+
+    expect(handled).toEqual(['auth:extend ok', 'auth:extend auth.rate_limited']);
+    expect(received).toEqual([{ exp: 1 }]);
+  });
+});

@@ -5,6 +5,7 @@ import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
+import { type Metrics } from '@/infrastructure/metrics/Metrics';
 import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
@@ -28,7 +29,12 @@ const socketEvents = {
   outgoing: { ...chatOutgoingEvents, ...streamOutgoingEvents }
 };
 
-export function startRealtime(repositories: IRepositoryFactory, events: DomainEvents, store?: IKeyValueStore) {
+export function startRealtime(
+  repositories: IRepositoryFactory,
+  events: DomainEvents,
+  metrics: Metrics,
+  store?: IKeyValueStore
+) {
   showSocketEvents(socketEvents);
   const env = EnvProvider.getInstance();
   const useCases = new UseCaseFactory(repositories, events);
@@ -41,7 +47,8 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
     async (sessionId) => {
       const token = await refreshTokens.findById(new RefreshTokenId(sessionId));
       return token?.isActive() ?? false;
-    }
+    },
+    (...command) => metrics.socketCommandHandled(...command)
   );
   broadcastChat(events, socketServer);
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
@@ -74,6 +81,8 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
   const joined = store ? events.join(store, crypto.randomUUID()) : Promise.resolve();
 
   return {
+    /** The open connections of this instance. */
+    connections: () => ({ chat: socketServer.connections, sse: userEvents.connections }),
     handleRequest(request: Request, server: Bun.Server<WebSocketData>) {
       return socketServer.engine.handleRequest(request, server);
     },

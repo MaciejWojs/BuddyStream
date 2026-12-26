@@ -235,6 +235,20 @@ describe('DomainEvents between instances', () => {
     expect(received).toEqual([]);
   });
 
+  it('accepts an event from an instance that does not send the time yet', async () => {
+    const { first, root } = await instances();
+    const received: unknown[] = [];
+    first.onEveryInstance(type, (payload) => {
+      received.push(payload);
+    });
+
+    const raw = JSON.stringify({ event: { sessionId: event.sessionId.value }, name: type, origin: 'c' });
+    await root.duplicate().publish(domainEventsChannel, raw);
+    await Bun.sleep(0);
+
+    expect(received).toHaveLength(1);
+  });
+
   it('does not wait for the channel, which may be without a connection', async () => {
     const { first, root } = await instances();
     const store = new KeyValueStore(root.duplicate(), root.duplicate());
