@@ -17,6 +17,7 @@ import { cancelStreamRoute } from './openapi/cancelStream';
 import { changeStreamDetailsRoute } from './openapi/changeStreamDetails';
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
+import { endStreamRoute } from './openapi/endStream';
 import { getStreamRoute } from './openapi/getStream';
 import { StreamDetailsPayload, StreamPayload, StreamThumbnailPayload } from './schemas/streams.responses.schema';
 
@@ -112,6 +113,14 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       const command = useCases.streams.changeStreamThumbnail();
       const stream = await command.execute(new UserId(session.sub), new StreamId(streamId), image);
       return c.json(toThumbnail(stream), 200);
+    })
+    .openapi(endStreamRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { streamId } = c.req.valid('param');
+      const command = useCases.streams.endStream();
+      await command.execute(new UserId(session.sub), new StreamId(streamId));
+      return c.body(null, 204);
     })
     .openapi(getStreamRoute, async (c) => {
       const { streamId } = c.req.valid('param');

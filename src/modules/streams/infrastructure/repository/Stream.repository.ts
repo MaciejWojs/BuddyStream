@@ -3,6 +3,7 @@ import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { Stream } from '../../domain/entities/Stream';
 import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
+import { IvsStreamId } from '../../domain/value-objects/IvsStreamId';
 import { StreamId } from '../../domain/value-objects/StreamId';
 import { IStreamDao } from '../dao/IStream.dao';
 import { StreamMapper } from '../mappers/Stream.mapper';
@@ -50,6 +51,10 @@ export class StreamRepository implements IStreamRepository {
   async findWithoutRecording() {
     const rows = await this.streamDao.findWithoutRecording();
     return rows.map((row) => StreamMapper.toDomain(row));
+  }
+
+  async hasIvsStream(ivsStreamId: IvsStreamId) {
+    return this.streamDao.hasIvsStream(ivsStreamId.value);
   }
 
   async save(stream: Stream) {

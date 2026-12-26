@@ -1,4 +1,6 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { RequireGlobalPermission } from '@/modules/authorization/application/use-cases/RequireGlobalPermission';
+import { ReplaceStreamKey } from '@/modules/channels/application/usecases/ReplaceStreamKey';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AnnounceStream } from './usecases/AnnounceStream';
@@ -6,16 +8,19 @@ import { CancelStream } from './usecases/CancelStream';
 import { ChangeStreamDetails } from './usecases/ChangeStreamDetails';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
+import { EndStream } from './usecases/EndStream';
 import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
 import { SyncLiveStreams } from './usecases/SyncLiveStreams';
 import { SyncRecordings } from './usecases/SyncRecordings';
+import { TakeOffAir } from './usecases/TakeOffAir';
 
 export class StreamUseCases {
   constructor(
     private readonly repositories: IRepositoryFactory,
-    private readonly events: IDomainEvents
+    private readonly events: IDomainEvents,
+    private readonly requireGlobalPermission: RequireGlobalPermission
   ) {}
 
   cancelStream() {
@@ -43,6 +48,17 @@ export class StreamUseCases {
     return new CreateStream(this.repositories.streamRepository(), this.repositories.channelRepository());
   }
 
+  endStream() {
+    return new EndStream(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.requireGlobalPermission,
+      this.markStreamEnded(),
+      this.takeOffAir(),
+      this.repositories.broadcasting()
+    );
+  }
+
   getStream() {
     return new GetStream(
       this.repositories.streamRepository(),
@@ -51,6 +67,11 @@ export class StreamUseCases {
       this.repositories.followRepository(),
       this.repositories.viewerCountRepository()
     );
+  }
+
+  private markStreamEnded() {
+    const recorded = !!this.repositories.broadcasting()?.recordings;
+    return new MarkStreamEnded(this.repositories.streamRepository(), this.events, recorded);
   }
 
   markStreamLive() {
@@ -72,7 +93,7 @@ export class StreamUseCases {
           this.repositories.streamRepository(),
           this.repositories.channelRepository(),
           this.markStreamLive(),
-          new MarkStreamEnded(this.repositories.streamRepository(), this.events, !!broadcasting.recordings),
+          this.markStreamEnded(),
           broadcasting.video
         )
       : undefined;
@@ -83,6 +104,15 @@ export class StreamUseCases {
     return (
       recordings &&
       new SyncRecordings(this.repositories.streamRepository(), this.repositories.channelRepository(), recordings)
+    );
+  }
+
+  takeOffAir() {
+    return new TakeOffAir(
+      this.repositories.streamRepository(),
+      new ReplaceStreamKey(this.repositories.channelRepository(), this.repositories.broadcasting()),
+      this.markStreamEnded(),
+      this.repositories.broadcasting()
     );
   }
 }

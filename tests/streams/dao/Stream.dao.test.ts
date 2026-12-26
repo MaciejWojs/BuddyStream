@@ -67,6 +67,10 @@ export class StreamDaoTest implements IStreamDao {
     return this.rows.filter((row) => row.recording_status === 'processing').map((row) => ({ ...row }));
   }
 
+  async hasIvsStream(ivsStreamId: string) {
+    return this.rows.some((row) => row.ivs_stream_id === ivsStreamId);
+  }
+
   private materialize(data: StreamInsert): StreamSelect {
     return {
       id: data.id ?? randomUUIDv7(),

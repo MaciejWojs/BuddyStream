@@ -74,7 +74,7 @@ export class LiveVideoIvs implements ILiveVideo {
     return streamKey.value;
   }
 
-  private async stopStream(channelArn: string) {
+  async stopStream(channelArn: string) {
     try {
       await this.client.send(new StopStreamCommand({ channelArn }));
     } catch (error) {
