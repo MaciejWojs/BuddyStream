@@ -16,6 +16,11 @@ export class GlobalRolePermissionDaoTest implements IGlobalRolePermissionDao {
     return true;
   }
 
+  async listPermissionIds(globalRoleId: string) {
+    const prefix = `${globalRoleId}:`;
+    return [...this.pairs].filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length));
+  }
+
   private pairKey(globalRoleId: string, permissionId: string) {
     return `${globalRoleId}:${permissionId}`;
   }
