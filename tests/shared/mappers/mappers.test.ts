@@ -39,6 +39,7 @@ const user = {
   password_hash: 'stored-hash',
   avatar_key: 'avatars/ada.png',
   avatar_placeholder: 'placeholder',
+  blocked_at: new Date('2026-01-03T00:00:00.000Z'),
   ...timestamps
 };
 const refreshToken = {

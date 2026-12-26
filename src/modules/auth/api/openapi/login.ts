@@ -2,7 +2,11 @@ import { createRoute } from '@hono/zod-openapi';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
-import { domainUnauthorizedResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
+import {
+  domainForbiddenResponse,
+  domainUnauthorizedResponse,
+  domainValidationResponse
+} from '@/shared/api/openapi/errors/domain.openapi';
 
 import { loginBodySchema } from '../schemas/auth.requests.schema';
 import { loginPayloadSchema } from '../schemas/auth.responses.schema';
@@ -59,6 +63,7 @@ export const loginRoute = createRoute({
       }
     },
     ...domainUnauthorizedResponse,
+    ...domainForbiddenResponse,
     ...domainValidationResponse,
     ...internalServerErrorResponse
   }

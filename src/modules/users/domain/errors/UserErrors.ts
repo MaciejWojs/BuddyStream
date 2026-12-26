@@ -9,6 +9,10 @@ const userErrorCatalog = {
     kind: 'validation',
     message: 'Invalid avatar image'
   },
+  'user.block.protected': {
+    kind: 'conflict',
+    message: 'Administrators cannot be blocked'
+  },
   'user.email.invalid': {
     kind: 'validation',
     message: 'Invalid email'

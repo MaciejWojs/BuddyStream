@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { refreshTokens } from '@/infrastructure/db/schema/refreshTokens';
@@ -42,6 +42,18 @@ export class RefreshTokenDao implements IRefreshTokenDao {
   async findByToken(token: string) {
     const [tokens] = await this.db.select().from(refreshTokens).where(eq(refreshTokens.token_hash, token));
     return tokens ?? null;
+  }
+
+  async revokeAll(userId: string) {
+    const now = new Date();
+    const revoked = await this.db
+      .update(refreshTokens)
+      .set({ revoked_at: now, updated_at: now })
+      .where(
+        and(eq(refreshTokens.user_id, userId), isNull(refreshTokens.revoked_at), gt(refreshTokens.expires_at, now))
+      )
+      .returning({ id: refreshTokens.id });
+    return revoked.map(({ id }) => id);
   }
 
   async update(data: RefreshTokenSelect) {

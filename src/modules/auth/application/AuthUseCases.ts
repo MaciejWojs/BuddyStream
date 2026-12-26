@@ -21,7 +21,7 @@ export class AuthUseCases {
   }
 
   regenerateAccessToken() {
-    return new RegenerateAccessToken(this.repositories.refreshTokenRepository());
+    return new RegenerateAccessToken(this.repositories.refreshTokenRepository(), this.repositories.userRepository());
   }
 
   registerUser() {

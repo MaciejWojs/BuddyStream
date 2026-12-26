@@ -10,6 +10,7 @@ import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshToken
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { appTest } from '../../appTestContext';
+import { account } from '../../authorization/application/fixtures';
 
 const secret = 'a'.repeat(32);
 
@@ -28,8 +29,10 @@ function activeToken(userId: UserId) {
 
 describe('RegenerateAccessToken', () => {
   it('issues an access token for an active refresh token', async () => {
-    const { tokens, regenerate } = appTest();
-    const userId = new UserId();
+    const { tokens, regenerate, users } = appTest();
+    const user = account('ada', 'ada@example.com');
+    await users.save(user);
+    const { userId } = user;
     const refreshToken = activeToken(userId);
     await tokens.save(refreshToken);
 

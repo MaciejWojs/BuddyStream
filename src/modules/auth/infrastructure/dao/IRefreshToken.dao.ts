@@ -9,5 +9,7 @@ export interface IRefreshTokenDao {
   findById(id: string): Promise<RefreshTokenSelect | null>;
   create(data: RefreshTokenInsert): Promise<RefreshTokenSelect>;
   update(data: RefreshTokenSelect): Promise<RefreshTokenSelect>;
+  /** Returns the ids of the sessions that were still active. */
+  revokeAll(userId: string): Promise<string[]>;
   delete(token: string): Promise<void>;
 }

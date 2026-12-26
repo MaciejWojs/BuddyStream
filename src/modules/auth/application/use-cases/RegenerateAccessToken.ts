@@ -2,6 +2,7 @@ import { sign } from 'hono/jwt';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { EnvProvider } from '@/config/runtime/EnvProvider';
+import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { Time } from '@/shared/time/Time';
 
 import { AuthError } from '../../domain/errors/AuthErrors';
@@ -9,13 +10,19 @@ import { IRefreshTokenRepository } from '../../domain/repositories/IRefreshToken
 import { RefreshTokenHash } from '../../domain/value-objects/RefreshTokenHash';
 
 export class RegenerateAccessToken {
-  constructor(private readonly refreshTokenRepository: IRefreshTokenRepository) {
-    this.refreshTokenRepository = refreshTokenRepository;
-  }
+  constructor(
+    private readonly refreshTokenRepository: IRefreshTokenRepository,
+    private readonly userRepository: IUserRepository
+  ) {}
 
   async execute(refreshTokenHash: RefreshTokenHash): Promise<{ accessToken: string; accessExpiresAt: Date }> {
     const refreshToken = await this.refreshTokenRepository.findByHash(refreshTokenHash);
     if (!refreshToken?.isActive()) {
+      throw new AuthError('auth.refresh_token.invalid');
+    }
+    // A login that was under way during the block may have left a session.
+    const user = await this.userRepository.findById(refreshToken.userId);
+    if (!user || user.isBlocked) {
       throw new AuthError('auth.refresh_token.invalid');
     }
 

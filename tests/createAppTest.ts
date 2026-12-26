@@ -46,6 +46,7 @@ export function createAppTest() {
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
     joinChat: useCases.chat.joinChat(),
+    loginUser: useCases.auth.loginUser(),
     logoutUser: useCases.auth.logoutUser(),
     listChatBlocks: useCases.chat.listChatBlocks(),
     listChatModeration: useCases.chat.listChatModeration(),

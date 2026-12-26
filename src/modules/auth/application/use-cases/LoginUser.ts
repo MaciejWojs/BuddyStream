@@ -37,6 +37,10 @@ export class LoginUser {
     if (!isPasswordValid) {
       throw new AuthError('auth.invalid_credentials');
     }
+    // Only now, so that nobody else learns it.
+    if (user.isBlocked) {
+      throw new AuthError('auth.account.blocked');
+    }
 
     const refreshExpiresAt = Time.expiresAt({ days: APP_CONFIG.security.refresh_token_expires_in_days });
     const accessExpiresAt = Time.expiresAt({ minutes: APP_CONFIG.security.access_token_expires_in_minutes });
