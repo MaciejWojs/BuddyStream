@@ -16,7 +16,8 @@ export class ChatMessageRepository implements IChatMessageRepository {
   }
 
   async add(message: ChatMessage) {
-    await this.chatMessageDao.create(ChatMessageMapper.toPersistence(message));
+    const row = await this.chatMessageDao.create(ChatMessageMapper.toPersistence(message));
+    return row !== null;
   }
 
   async change<Change extends ChatMessageChange>(

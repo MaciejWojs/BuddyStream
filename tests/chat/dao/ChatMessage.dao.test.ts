@@ -46,7 +46,7 @@ export class ChatMessageDaoTest implements IChatMessageDao {
   async create(message: ChatMessageInsert) {
     const row = this.materialize(message);
     if (this.messagesById.has(row.id)) {
-      throw new Error('Failed to save chat message');
+      return null;
     }
 
     this.messagesById.set(row.id, row);

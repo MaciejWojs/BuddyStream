@@ -10,7 +10,8 @@ import { ChatMessageId } from '../value-objects/ChatMessageId';
 export type ChatMessageChange = { edit?: ChatMessageEdit; event?: ChatMessageEvent; message: ChatMessage };
 
 export interface IChatMessageRepository {
-  add(message: ChatMessage): Promise<void>;
+  /** `false` when a message with this id is already saved. */
+  add(message: ChatMessage): Promise<boolean>;
   /** `decide` sees the message as it is now, locked until the result is saved, so checks that depend on it belong there. */
   change<Change extends ChatMessageChange>(
     id: ChatMessageId,
