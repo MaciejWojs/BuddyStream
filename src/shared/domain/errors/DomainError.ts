@@ -1,5 +1,6 @@
 export const DomainErrorKind = {
   Conflict: 'conflict',
+  Forbidden: 'forbidden',
   Invariant: 'invariant',
   NotFound: 'not_found',
   Unauthorized: 'unauthorized',
