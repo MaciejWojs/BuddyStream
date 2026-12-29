@@ -17,9 +17,9 @@
     "lint:fix": "bun lint --fix --fix-suggestions"
   },
   "dependencies": {
-    "@aws-sdk/client-ivs": "^3.1197.0",
+    "@aws-sdk/client-ivs": "^3.1198.0",
     "@hono/prometheus": "^1.0.4",
-    "@hono/zod-openapi": "^1.7.0",
+    "@hono/zod-openapi": "^1.7.3",
     "@scalar/hono-api-reference": "^0.12.34",
     "@socket.io/bun-engine": "^0.1.2",
     "drizzle-kit": "1.0.0-rc.6",
@@ -36,7 +36,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/format": "^21.3.0",
     "@commitlint/types": "^21.3.0",
-    "@stylistic/eslint-plugin": "^6.1.1",
+    "@stylistic/eslint-plugin": "^6.1.2",
     "@types/bun": "^1.5.0",
     "@types/k6": "2.4.1",
     "@types/zxcvbn": "^4.4.5",
