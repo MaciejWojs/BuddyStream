@@ -1,3 +1,5 @@
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
+
 import { RefreshToken } from '../../domain/entities/RefreshToken';
 import { IRefreshTokenRepository } from '../../domain/repositories/IRefreshToken.repository';
 import { RefreshTokenHash } from '../../domain/value-objects/RefreshTokenHash';
@@ -25,6 +27,11 @@ export class RefreshTokenRepository implements IRefreshTokenRepository {
   async findById(id: RefreshTokenId) {
     const refreshTokenPersistence = await this.refreshTokenDao.findById(id.value);
     return refreshTokenPersistence ? RefreshTokenMapper.toDomain(refreshTokenPersistence) : null;
+  }
+
+  async revokeAll(userId: UserId) {
+    const ids = await this.refreshTokenDao.revokeAll(userId.value);
+    return ids.map((id) => new RefreshTokenId(id));
   }
 
   async save(refreshToken: RefreshToken) {

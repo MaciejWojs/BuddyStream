@@ -18,6 +18,7 @@ import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
 import { announceChatPermissions } from '@/modules/chat/api/chatPermissions';
 import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
+import { endedSessions } from '@/shared/api/endedSessions';
 
 import { startViewerReports } from './startViewerReports';
 
@@ -66,6 +67,7 @@ export function startRealtime(repositories: IRepositoryFactory, events: DomainEv
   const viewerReports = startViewerReports(socketServer, useCases.statistics.reportViewers());
 
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
+    endedSessions.add(sessionId.value);
     socketServer.disconnectSession(sessionId.value);
     userEvents.closeSession(sessionId.value);
   });

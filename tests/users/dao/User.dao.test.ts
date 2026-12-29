@@ -46,6 +46,13 @@ export class UserDaoTest implements IUserDao {
     this.emails.delete(current.email);
   }
 
+  async findBlocked() {
+    return this.rows
+      .filter((row) => row.blocked_at)
+      .sort((a, b) => b.blocked_at!.getTime() - a.blocked_at!.getTime())
+      .map((row) => ({ ...row }));
+  }
+
   async findByEmail(email: string) {
     if (!this.emails.has(email)) {
       return null;
@@ -73,6 +80,7 @@ export class UserDaoTest implements IUserDao {
       password_hash: data.password_hash,
       avatar_key: data.avatar_key ?? null,
       avatar_placeholder: data.avatar_placeholder ?? null,
+      blocked_at: data.blocked_at ?? null,
       created_at: data.created_at ?? new Date(),
       updated_at: data.updated_at ?? null
     };

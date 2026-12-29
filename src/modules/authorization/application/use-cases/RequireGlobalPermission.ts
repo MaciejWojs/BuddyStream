@@ -7,9 +7,14 @@ import { GetGlobalUserPermission } from './GetGlobalUserPermission';
 export class RequireGlobalPermission {
   constructor(private readonly getGlobalUserPermission: GetGlobalUserPermission) {}
 
-  async execute(userId: UserId, code: string) {
+  async allows(userId: UserId, code: string) {
     const permission = await this.getGlobalUserPermission.execute(userId, new PermissionCode(code));
-    if (!permission) {
+    return permission !== null;
+  }
+
+  async execute(userId: UserId, code: string) {
+    const isAllowed = await this.allows(userId, code);
+    if (!isAllowed) {
       throw new AuthorizationError('permission.denied');
     }
   }

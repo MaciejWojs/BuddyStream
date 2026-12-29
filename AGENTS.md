@@ -10,6 +10,9 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 - S3 holds images. The database keeps only their keys and small placeholders.
 - A user has at most one channel, and a channel at most one active stream (`ready` or `live`). Chat messages and the live room are open only while the stream is `live`. Chat blocks belong to the channel and can be listed, placed and lifted over HTTP when no stream is live; those changes are published only when a live stream exists.
 - Access and refresh tokens travel as HttpOnly cookies (`accessToken`, `refreshToken`). Socket.IO also accepts `auth:extend`.
+- An access token works until it expires, unless its session has ended: `auth.session.ended` puts the session on a list in the memory of every instance (`endedSessions`), so that requests do not read the database.
+- `BlockUser` blocks a whole account: it ends the sessions and takes the user off the air. A chat block is something else and belongs to one channel.
+- The global role `admin` is given only in the database.
 - Creating a channel also creates its IVS channel, when IVS is configured. The stream key is stored encrypted and only the channel owner can read or replace it. Clients never start a stream: every instance asks IVS every 5 s (`SyncLiveStreams`) and ends a stream after 30 s without a signal. The owner may cancel a stream that is `ready` and end one that is `live` (`EndStream`).
 - OBS connects again as long as its stream key works. The owner keeps the key when ending a stream, so OBS has to be stopped too. Whoever ends it with the permission `stream.end` also replaces the key (`TakeOffAir`), and OBS cannot come back.
 - `AuthorizationSeed` is not run at process start, but by `bun run db-seed` with `SEED_ENABLED=true`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database.

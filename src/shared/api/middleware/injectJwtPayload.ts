@@ -16,6 +16,8 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { ENV } from '@/shared/types/HonoENV';
 
+import { endedSessions } from '../endedSessions';
+
 const envProvider = EnvProvider.getInstance();
 
 const isRejectedAccessToken = (error: unknown): boolean =>
@@ -46,6 +48,11 @@ export const injectJwtPayload = defineMiddleware<ENV>(async (c, next) => {
     if (!isRejectedAccessToken(error)) {
       throw error;
     }
+    c.set('jwt-payload', undefined);
+    return await next();
+  }
+
+  if (endedSessions.has(decodedPayload.sid as string)) {
     c.set('jwt-payload', undefined);
     return await next();
   }

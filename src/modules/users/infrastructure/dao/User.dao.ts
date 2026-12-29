@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from 'drizzle-orm';
+import { desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { getBrokenConstraint } from '@/infrastructure/db/getBrokenConstraint';
@@ -41,6 +41,10 @@ export class UserDao implements IUserDao {
 
   async delete(id: string) {
     await this.db.delete(users).where(eq(users.id, id));
+  }
+
+  async findBlocked() {
+    return this.db.select().from(users).where(isNotNull(users.blocked_at)).orderBy(desc(users.blocked_at));
   }
 
   async findByEmail(email: string) {

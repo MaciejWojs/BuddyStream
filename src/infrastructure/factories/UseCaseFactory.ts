@@ -43,6 +43,11 @@ export class UseCaseFactory {
     this.follows = new FollowUseCases(repositories);
     this.statistics = new StatisticsUseCases(repositories);
     this.streams = new StreamUseCases(repositories, events, this.authorization.requireGlobalPermission());
-    this.users = new UserUseCases(repositories);
+    this.users = new UserUseCases(
+      repositories,
+      events,
+      this.authorization.requireGlobalPermission(),
+      this.streams.takeOffAir()
+    );
   }
 }

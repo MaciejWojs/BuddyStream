@@ -26,6 +26,11 @@ export class UserRepository implements IUserRepository {
     await this.userDao.delete(id.value);
   }
 
+  async findBlocked() {
+    const users = await this.userDao.findBlocked();
+    return users.map((user) => UserMapper.toDomain(user));
+  }
+
   async findByEmail(email: Email) {
     const user = await this.userDao.findByEmail(email.value);
     return user ? UserMapper.toDomain(user) : null;

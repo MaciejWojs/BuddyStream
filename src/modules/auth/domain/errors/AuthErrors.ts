@@ -1,6 +1,10 @@
 import { DomainError, type DomainErrorSpec } from '@/shared/domain/errors/DomainError';
 
 const authErrorCatalog = {
+  'auth.account.blocked': {
+    kind: 'forbidden',
+    message: 'Account is blocked'
+  },
   'auth.invalid_credentials': {
     kind: 'unauthorized',
     message: 'Invalid credentials'

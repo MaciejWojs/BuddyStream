@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { pgTable, text, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 
@@ -20,6 +20,8 @@ export const users = pgTable(
     password_hash: varchar({ length: MAX_HASH_LENGTH }).notNull(),
     avatar_key: varchar({ length: MAX_ASSETS_KEY_LENGTH }),
     avatar_placeholder: text(),
+    /** Since when the account cannot be used. */
+    blocked_at: timestamp({ withTimezone: true }),
     ...timestamps
   },
   (table) => [

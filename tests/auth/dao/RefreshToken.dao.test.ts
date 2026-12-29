@@ -70,6 +70,13 @@ export class RefreshTokenDaoTest implements IRefreshTokenDao {
     };
   }
 
+  async revokeAll(userId: string) {
+    const now = new Date();
+    const active = this.rows.filter((row) => row.user_id === userId && !row.revoked_at && row.expires_at > now);
+    await Promise.all(active.map((row) => this.update({ ...row, revoked_at: now, updated_at: now })));
+    return active.map((row) => row.id);
+  }
+
   async update(data: RefreshTokenSelect) {
     const current = this.byId.get(data.id);
     if (!current) {

@@ -15,7 +15,8 @@ export class UserMapper {
       user.avatar_key,
       user.avatar_placeholder,
       user.created_at,
-      user.updated_at
+      user.updated_at,
+      user.blocked_at
     );
   }
 
@@ -31,6 +32,7 @@ export class UserMapper {
       password_hash: user.password.value,
       avatar_key: user.avatarKey,
       avatar_placeholder: user.avatarPlaceholder,
+      blocked_at: user.blockedAt,
       created_at: user.createdAt,
       updated_at: user.updatedAt
     };
