@@ -20,7 +20,13 @@ export class SendChatMessage {
     private readonly events: IDomainEvents
   ) {}
 
-  async execute(authorId: UserId, streamId: StreamId, body: ChatMessageBody): Promise<ChatMessage> {
+  /** With the `id` of a message that is already saved, it returns that message and does not send it again. */
+  async execute(
+    authorId: UserId,
+    streamId: StreamId,
+    body: ChatMessageBody,
+    id = new ChatMessageId()
+  ): Promise<ChatMessage> {
     const stream = await this.access.liveStream(streamId);
     const [block, author] = await Promise.all([
       this.chatBlockRepository.find(stream.channelId, authorId),
@@ -33,9 +39,24 @@ export class SendChatMessage {
       throw new ChatError('chat.user.not_found');
     }
 
-    const message = new ChatMessage(new ChatMessageId(), streamId, authorId, body, null, new Date(), null);
-    await this.chatMessageRepository.add(message);
+    const message = new ChatMessage(id, streamId, authorId, body, null, new Date(), null);
+    const isNew = await this.chatMessageRepository.add(message);
+    if (!isNew) {
+      return this.findSame(message);
+    }
     await this.events.publish('chat.message.sent', { author: author.summarize(), message });
     return message;
+  }
+
+  private async findSame({ authorId, body, id, streamId }: ChatMessage) {
+    const saved = await this.chatMessageRepository.findById(id);
+    const same =
+      saved?.authorId.value === authorId.value &&
+      saved.streamId.value === streamId.value &&
+      saved.body.value === body.value;
+    if (!same) {
+      throw new ChatError('chat.message.id_taken');
+    }
+    return saved;
   }
 }

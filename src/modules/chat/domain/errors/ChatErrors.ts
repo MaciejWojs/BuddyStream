@@ -25,6 +25,10 @@ const chatErrorCatalog = {
     kind: 'invariant',
     message: 'A message deleted by its author cannot be restored by someone else'
   },
+  'chat.message.id_taken': {
+    kind: 'conflict',
+    message: 'This id belongs to a different message'
+  },
   'chat.message.not_author': {
     kind: 'invariant',
     message: 'Only the author can edit a chat message'

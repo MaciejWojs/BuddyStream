@@ -70,6 +70,19 @@ docker run -d --name buddystream-db -p 127.0.0.1:5432:5432 -v buddystream-db:/va
 
 HTTP routes cover auth, the signed-in user, channels, streams, and follows. Chat is Socket.IO only. Notes for both live in `docs/api-endpoints.md` and `docs/ws-endpoints.md`.
 
+### Repeating a request
+
+A `POST` to `/channels`, `/streams` or `/users` can carry `Idempotency-Key: "<uuid>"`, with the quotes. The first successful response is kept for 24 hours and answers every repetition with the same key, marked with `Idempotency-Replayed: true`. A refused or failed request is not kept, so it can be repeated with the same key.
+
+| Status | Code                      | When                                        |
+| ------ | ------------------------- | ------------------------------------------- |
+| 400    | `idempotency.key.invalid` | the key is not a UUID in quotes             |
+| 409    | `idempotency.in_progress` | the first request has not finished          |
+| 422    | `idempotency.key.reused`  | the path or the body differs from the first |
+| 503    | `idempotency.unavailable` | Valkey does not answer                      |
+
+In the chat the client can choose the `id` of a message in `chat:send`. Sent again with the same `id`, it is saved and broadcast once.
+
 ## Database
 
 The Drizzle schema is `src/infrastructure/db/schema`. Atlas stores SQL in `atlas/migrations`.

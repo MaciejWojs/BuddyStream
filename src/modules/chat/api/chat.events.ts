@@ -23,6 +23,8 @@ export const chatLeaveEventSchema = z.compile(
 
 export const chatSendEventSchema = z.compile(
   z.object({
+    /** Chosen by the client, so that a message sent again is saved once. */
+    id: uuidSchema.optional(),
     streamId: uuidSchema,
     body: z.string().max(MAX_MESSAGE_BODY_LENGTH)
   })

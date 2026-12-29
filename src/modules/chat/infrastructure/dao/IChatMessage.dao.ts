@@ -23,7 +23,8 @@ export interface IChatMessageDao {
     id: string,
     decide: (message: ChatMessageSelect, deletedBy: string | null) => Write
   ): Promise<Write | null>;
-  create(message: ChatMessageInsert): Promise<ChatMessageSelect>;
+  /** `null` when the id is already taken. */
+  create(message: ChatMessageInsert): Promise<ChatMessageSelect | null>;
   findById(id: string): Promise<ChatMessageSelect | null>;
   findRecentByStream(streamId: string, limit: number): Promise<ChatMessageSelect[]>;
   findRemovedByOthers(streamId: string, limit: number): Promise<{ deletedBy: string; message: ChatMessageSelect }[]>;

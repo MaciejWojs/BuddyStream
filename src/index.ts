@@ -26,7 +26,7 @@ async function main() {
   const events = new DomainEvents();
   const system = new SystemHealth({ database: () => db.execute(sql`select 1`) });
   const realtime = startRealtime(repositories, events, store);
-  const app = createHttpApp(repositories, events, system);
+  const app = createHttpApp(repositories, events, system, store);
 
   const server = Bun.serve({
     fetch(request: Request, server: Bun.Server<WebSocketData>) {

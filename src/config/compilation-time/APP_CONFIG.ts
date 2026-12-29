@@ -11,6 +11,13 @@ export const APP_CONFIG = defineConfig({
   },
   http: {
     basePath: '/api/v1',
+    idempotency: {
+      /** After that a request whose instance has died can be sent again. */
+      processing_seconds: 60,
+      response_seconds: 24 * 60 * 60,
+      /** The client of Valkey waits for the connection without an end. */
+      store_timeout_ms: 1_000
+    },
     accessTokenCookie: {
       scheme: 'AccessTokenCookie',
       name: 'accessToken',

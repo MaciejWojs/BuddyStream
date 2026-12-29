@@ -48,11 +48,8 @@ export class ChatMessageDao implements IChatMessageDao {
   }
 
   async create(message: ChatMessageInsert) {
-    const [row] = await this.db.insert(chat).values(message).returning();
-    if (!row) {
-      throw new Error('Failed to save chat message');
-    }
-    return row;
+    const [row] = await this.db.insert(chat).values(message).onConflictDoNothing().returning();
+    return row ?? null;
   }
 
   async findById(id: string) {

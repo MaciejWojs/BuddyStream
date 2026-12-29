@@ -199,7 +199,8 @@ export function registerChatSocket<Incoming extends typeof chatIncomingEvents>(
       deps.sendChatMessage.execute(
         new UserId(socket.data.userId),
         new StreamId(data.streamId),
-        new ChatMessageBody(data.body)
+        new ChatMessageBody(data.body),
+        data.id ? new ChatMessageId(data.id) : undefined
       )
     );
     if (!message) {

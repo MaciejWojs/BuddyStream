@@ -8,6 +8,7 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createModeratorsRouter } from '@/modules/authorization/api/moderators.routes';
 import { createPermissionsRouter } from '@/modules/authorization/api/permissions.routes';
@@ -22,12 +23,18 @@ import { createSystemRouter } from '@/modules/system/api/system.routes';
 import { SystemHealth } from '@/modules/system/application/SystemHealth';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { idempotency } from '@/shared/api/middleware/idempotency';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { ENV } from '@/shared/types/HonoENV';
 
-export function createHttpApp(repositories: IRepositoryFactory, events: IDomainEvents, system = new SystemHealth()) {
+export function createHttpApp(
+  repositories: IRepositoryFactory,
+  events: IDomainEvents,
+  system = new SystemHealth(),
+  store = memoryExpiringStore()
+) {
   const useCases = new UseCaseFactory(repositories, events);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
   const app = new OpenAPIHono<ENV>({ defaultHook }).basePath(basePath);
@@ -48,6 +55,10 @@ export function createHttpApp(repositories: IRepositoryFactory, events: IDomainE
 
   app.use('*', cors({ credentials: true, origin: EnvProvider.getInstance().get('CLIENT_ORIGIN') }));
   app.use('*', injectJwtPayload);
+  // Not for `/auth`, whose responses set cookies.
+  for (const path of ['/channels/*', '/streams/*', '/users/*']) {
+    app.use(path, idempotency(store));
+  }
 
   app.get('/', (c) => {
     return c.text('Hello Hono!');

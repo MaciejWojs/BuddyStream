@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
+import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
@@ -44,6 +45,38 @@ describe('SendChatMessage', () => {
     const stored = await messages.findById(sent.id);
     expect(stored?.body.value).toBe('Cześć');
     expect(stored?.updatedAt).toBeNull();
+  });
+
+  it('saves and announces a message sent twice with the same id only once', async () => {
+    const { events, messages, sendChatMessage, stream, users } = await liveStream();
+    const author = account('bob', 'bob@example.com');
+    await users.save(author);
+    const announced: string[] = [];
+    events.on('chat.message.sent', ({ message }) => {
+      announced.push(message.id.value);
+    });
+    const id = new ChatMessageId();
+    const send = async (body = 'Cześć') =>
+      sendChatMessage.execute(author.userId, stream.id, new ChatMessageBody(body), id);
+
+    const [first, second] = await Promise.all([send(), send()]);
+
+    expect(second.id.value).toBe(first.id.value);
+    expect(await messages.findRecentByStream(stream.id, 10)).toHaveLength(1);
+    expect(announced).toEqual([id.value]);
+    await expect(send('Hej')).rejects.toEqual(expect.objectContaining({ code: 'chat.message.id_taken' }));
+  });
+
+  it('does not show the message of somebody else for its id', async () => {
+    const { sendChatMessage, stream, users } = await liveStream();
+    const [author, other] = [account('bob', 'bob@example.com'), account('eve', 'eve@example.com')];
+    await Promise.all([users.save(author), users.save(other)]);
+    const body = new ChatMessageBody('Cześć');
+    const { id } = await sendChatMessage.execute(author.userId, stream.id, body);
+
+    await expect(sendChatMessage.execute(other.userId, stream.id, body, id)).rejects.toEqual(
+      expect.objectContaining({ code: 'chat.message.id_taken' })
+    );
   });
 
   it('rejects an author who no longer exists', async () => {
