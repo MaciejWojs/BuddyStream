@@ -26,6 +26,7 @@
         "@commitlint/types": "^21.3.0",
         "@stylistic/eslint-plugin": "^6.1.2",
         "@testcontainers/postgresql": "^12.2.4",
+        "@testcontainers/valkey": "^12.2.4",
         "@types/bun": "^1.5.0",
         "@types/k6": "2.4.1",
         "@types/zxcvbn": "^4.4.5",
@@ -185,6 +186,8 @@
     "@stylistic/eslint-plugin": ["@stylistic/eslint-plugin@6.1.2", "", { "dependencies": { "@typescript-eslint/types": "^8.74.0", "@typescript-eslint/visitor-keys": "^8.74.0", "espree": "^11.2.0", "picomatch": "^4.0.7" }, "peerDependencies": { "eslint": "^9.0.0 || ^10.0.0", "oxlint": "^1.55.0" }, "optionalPeers": ["eslint", "oxlint"] }, "sha512-U3zYQc9E3MrVRhL9sl8xzR7qpde3qE6aD6kEPrIQy8nDtuLNUbZCyAqs3/I8RZkES4b91UCU+WPFUvJ5Zdr93A=="],
 
     "@testcontainers/postgresql": ["@testcontainers/postgresql@12.2.4", "", { "dependencies": { "testcontainers": "^12.2.4" } }, "sha512-EZSAxba3ATJxRI//al4Zh/lQl3C2zb24Z9xHC0hwylc6mNXKB6HJFem22yPJ2z6RRd5zC8GUydRk/C/oFIFLqA=="],
+
+    "@testcontainers/valkey": ["@testcontainers/valkey@12.2.4", "", { "dependencies": { "testcontainers": "^12.2.4" } }, "sha512-b9YEaCZcVbPvUzFwzdXX6ncj3+2L9HXxQelXQb/p+VV3jHYtn4ytWW15ytg1dVsisF5LZSD2IXo9bPEB74JwJA=="],
 
     "@tokenizer/inflate": ["@tokenizer/inflate@0.6.1", "", { "dependencies": { "debug": "^4.4.3", "strtok3": "^10.8.0", "token-types": "^6.2.0" } }, "sha512-EuqSyHdOXN61cc5/rsW6uUn1TJZJGZr56jlkUbsLwVJ6uHgvwQyFkYfOCf+zzPFAYjftPk1WeJnEhpLVvzbm1A=="],
 
