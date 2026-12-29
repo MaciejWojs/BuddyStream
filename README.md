@@ -114,7 +114,7 @@ bun run format:check
 bun run lint
 bun run typecheck
 bun test
-bun test:integration  # on a real PostgreSQL and Valkey, needs Docker
+bun test:integration  # on a real PostgreSQL, Valkey and S3, needs Docker
 ```
 
 `bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, `bun audit`, `bun test` and `bun test:integration` (see `.github/workflows/check.yaml`).
