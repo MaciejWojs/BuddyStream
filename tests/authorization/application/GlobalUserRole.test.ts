@@ -55,7 +55,9 @@ describe('RevokeGlobalRole', () => {
     await assignGlobalRole.execute(user.userId, member.id);
 
     await revokeGlobalRole.execute(user.userId, member.id);
+    expect(await repositories.globalUserRoleRepository().listRoleIds(user.userId)).toEqual([]);
     await assignGlobalRole.execute(user.userId, member.id);
+    expect(await repositories.globalUserRoleRepository().listRoleIds(user.userId)).toEqual([member.id]);
   });
 
   it('rejects revocation when the role was not assigned', async () => {

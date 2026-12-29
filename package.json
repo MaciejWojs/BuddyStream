@@ -6,6 +6,7 @@
     "dev": "bun run --hot src/index.ts",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
+    "test:integration": "bun test --path-ignore-patterns= --preload ./tests/integration/database/setup.ts tests/integration",
     "typecheck": "bun check",
     "prepare": "husky",
     "db-diff": "mise exec -- atlas migrate diff --env local",
@@ -37,10 +38,12 @@
     "@commitlint/format": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@stylistic/eslint-plugin": "^6.1.2",
+    "@testcontainers/postgresql": "^12.2.4",
     "@types/bun": "^1.5.0",
     "@types/k6": "2.4.1",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
     "husky": "^9.1.7"
-  }
+  },
+  "trustedDependencies": []
 }

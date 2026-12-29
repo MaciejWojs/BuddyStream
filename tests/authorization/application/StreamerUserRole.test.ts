@@ -86,8 +86,11 @@ describe('RevokeStreamerRole', () => {
     await repositories.streamerRoleRepository().save(moderator);
     await assignStreamerRole.execute(streamer.userId, member.userId, moderator.id);
 
+    const roles = repositories.streamerUserRoleRepository();
     await revokeStreamerRole.execute(streamer.userId, member.userId, moderator.id);
+    expect(await roles.listRoleIds(streamer.userId, member.userId)).toEqual([]);
     await assignStreamerRole.execute(streamer.userId, member.userId, moderator.id);
+    expect(await roles.listRoleIds(streamer.userId, member.userId)).toEqual([moderator.id]);
   });
 
   it('rejects revocation when the role was not assigned', async () => {

@@ -2,6 +2,8 @@ preload = ["zod/compile"]
 
 [test]
 preload = ["./tests/setup.ts"]
+# Integration tests need Docker: `bun test:integration`.
+pathIgnorePatterns = ["tests/integration/**"]
 [fmt]
 sortImports = true
 jsdoc = true
