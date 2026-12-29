@@ -106,6 +106,20 @@ describe('SyncLiveStreams', () => {
     expect((await stored()).status).toBe('live');
   });
 
+  it('does not start the next stream with the session of the previous one', async () => {
+    const { channels, createStream, signal, started, stream, streams, syncLiveStreams } = await broadcast();
+    signal(true);
+    await syncLiveStreams.execute();
+    await streams.change(stream.id, (current) => current.markEnded(after(60)));
+    const channel = await channels.findById(stream.channelId);
+    const next = await createStream.execute(channel!.ownerId, stream.channelId, stream.title, stream.description);
+
+    await syncLiveStreams.execute();
+
+    expect((await streams.findById(next.id))?.status.value).toBe('ready');
+    expect(started).toEqual([stream.id.value]);
+  });
+
   it('changes nothing when IVS does not answer', async () => {
     const { signal, stored, syncLiveStreams, video } = await broadcast();
     signal(true);

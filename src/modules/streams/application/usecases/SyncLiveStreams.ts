@@ -56,8 +56,14 @@ export class SyncLiveStreams {
 
   private async sync(stream: Stream, session: VideoSession | undefined, lostBefore: Date | undefined) {
     if (stream.status === StreamStatus.READY) {
-      if (session) {
-        await this.markStreamLive.execute(stream.id, session.startedAt, new IvsStreamId(session.id));
+      if (!session) {
+        return;
+      }
+      // IVS may still list the session of the previous stream for a moment after it was stopped.
+      const ivsStreamId = new IvsStreamId(session.id);
+      const alreadyUsed = await this.streamRepository.hasIvsStream(ivsStreamId);
+      if (!alreadyUsed) {
+        await this.markStreamLive.execute(stream.id, session.startedAt, ivsStreamId);
       }
       return;
     }

@@ -12,8 +12,10 @@ import { GetStreamerUserPermission } from './use-cases/GetStreamerUserPermission
 import { GetStreamerUserRoles } from './use-cases/GetStreamerUserRoles';
 import { GrantGlobalRolePermission } from './use-cases/GrantGlobalRolePermission';
 import { GrantStreamerRolePermission } from './use-cases/GrantStreamerRolePermission';
+import { ListGlobalPermissions } from './use-cases/ListGlobalPermissions';
 import { ListModerators } from './use-cases/ListModerators';
 import { RemoveModerator } from './use-cases/RemoveModerator';
+import { RequireGlobalPermission } from './use-cases/RequireGlobalPermission';
 import { RevokeGlobalRole } from './use-cases/RevokeGlobalRole';
 import { RevokeGlobalRolePermission } from './use-cases/RevokeGlobalRolePermission';
 import { RevokeStreamerRole } from './use-cases/RevokeStreamerRole';
@@ -105,6 +107,14 @@ export class AuthorizationUseCases {
     );
   }
 
+  listGlobalPermissions() {
+    return new ListGlobalPermissions(
+      this.getGlobalUserRoles(),
+      this.repositories.permissionRepository(),
+      this.repositories.globalRolePermissionRepository()
+    );
+  }
+
   listModerators() {
     return new ListModerators(
       this.repositories.streamerRoleRepository(),
@@ -114,6 +124,10 @@ export class AuthorizationUseCases {
 
   removeModerator() {
     return new RemoveModerator(this.revokeStreamerRole(), this.repositories.streamerRoleRepository());
+  }
+
+  requireGlobalPermission() {
+    return new RequireGlobalPermission(this.getGlobalUserPermission());
   }
 
   revokeGlobalRole() {

@@ -59,6 +59,11 @@ export class StreamDao implements IStreamDao {
     return this.db.select().from(streams).where(eq(streams.recording_status, RecordingStatus.PROCESSING.value));
   }
 
+  async hasIvsStream(ivsStreamId: string) {
+    const count = await this.db.$count(streams, eq(streams.ivs_stream_id, ivsStreamId));
+    return count > 0;
+  }
+
   async update(stream: StreamSelect) {
     const [streamPersistence] = await this.db.update(streams).set(stream).where(eq(streams.id, stream.id)).returning();
     if (!streamPersistence) {

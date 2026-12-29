@@ -1,4 +1,3 @@
-import { AuthorizationError } from '@/modules/authorization/domain/errors/AuthorizationErrors';
 import { asClientDomainError, type ClientDomainErrorBody } from '@/shared/api/errors/mapDomainError';
 
 import { ChatError } from '../domain/errors/ChatErrors';
@@ -18,17 +17,10 @@ export function chatClientError(error: unknown): ClientDomainErrorBody | null {
     return { code: error.code, message: error.message };
   }
 
-  if (error instanceof AuthorizationError && error.code === 'permission.denied') {
-    return { code: error.code, message: error.message };
-  }
-
   return asClientDomainError(error)?.body ?? null;
 }
 
 export function chatHttpError(error: unknown): { body: ClientDomainErrorBody; status: 403 | 404 | 409 | 422 } | null {
-  if (error instanceof AuthorizationError && error.code === 'permission.denied') {
-    return { body: { code: error.code, message: error.message }, status: 403 };
-  }
   if (error instanceof ChatError && CONFLICT_CODES.has(error.code)) {
     return { body: { code: error.code, message: error.message }, status: 409 };
   }

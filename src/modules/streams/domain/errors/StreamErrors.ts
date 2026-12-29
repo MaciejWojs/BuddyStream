@@ -70,7 +70,7 @@ const streamErrorCatalog = {
     message: 'Invalid stream status'
   },
   'stream.status.not_live': {
-    kind: 'invariant',
+    kind: 'conflict',
     message: 'Stream must be live before it ends'
   },
   'stream.status.not_ready': {

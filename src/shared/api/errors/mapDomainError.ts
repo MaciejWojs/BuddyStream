@@ -7,7 +7,7 @@ export type ClientDomainErrorBody = {
 
 export type ClientDomainError = {
   body: ClientDomainErrorBody;
-  status: 401 | 404 | 409 | 422;
+  status: 401 | 403 | 404 | 409 | 422;
 };
 
 export function asClientDomainError(error: unknown): ClientDomainError | null {
@@ -20,6 +20,8 @@ export function asClientDomainError(error: unknown): ClientDomainError | null {
   switch (error.kind) {
     case DomainErrorKind.Conflict:
       return { body, status: 409 };
+    case DomainErrorKind.Forbidden:
+      return { body, status: 403 };
     case DomainErrorKind.NotFound:
       return { body, status: 404 };
     case DomainErrorKind.Unauthorized:
