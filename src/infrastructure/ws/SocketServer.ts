@@ -33,6 +33,9 @@ export type AccessTokenReplacement = 'extended' | 'inactive' | 'invalid';
 
 type IncomingHandler<Schema extends z.ZodType> = (data: z.infer<Schema>, ack?: SocketAck) => Promise<void> | void;
 
+/** `code` is `ok` or the code of the error that the client got. */
+type Handled = (event: string, code: string, milliseconds: number) => void;
+
 type UntypedSocket = {
   emit(event: string, data: unknown): void;
   on(event: string, handler: (data: unknown, ack?: unknown) => void): void;
@@ -56,7 +59,8 @@ export class SocketServer<
 
   constructor(
     private readonly events: EventSchemas<Incoming, Outgoing>,
-    private readonly sessionActive: (sessionId: string) => Promise<boolean>
+    private readonly sessionActive: (sessionId: string) => Promise<boolean>,
+    private readonly handled: Handled = () => {}
   ) {}
 
   private armExpiry(socket: Socket): void {
@@ -87,6 +91,10 @@ export class SocketServer<
   close(): void {
     this.closed = true;
     void this.io?.close();
+  }
+
+  get connections() {
+    return this.io?.sockets.sockets.size ?? 0;
   }
 
   disconnectSession(sessionId: string): void {
@@ -172,8 +180,20 @@ export class SocketServer<
 
   on<K extends keyof Incoming & string>(socket: Socket, event: K, handler: IncomingHandler<Incoming[K]>): void {
     (socket as unknown as UntypedSocket).on(event, (data, ack) => {
-      const reply = typeof ack === 'function' ? (ack as SocketAck) : undefined;
-      void this.sender.run(socket, () => handler(data as z.infer<Incoming[K]>, reply));
+      const startedAt = performance.now();
+      let code = 'ok';
+      const reply: SocketAck = (payload) => {
+        if (typeof payload.code === 'string') {
+          code = payload.code;
+        }
+        if (typeof ack === 'function') {
+          (ack as SocketAck)(payload);
+        }
+      };
+      void this.sender.run(socket, async () => {
+        await handler(data as z.infer<Incoming[K]>, reply);
+        this.handled(event, code, performance.now() - startedAt);
+      });
     });
   }
 

@@ -24,6 +24,10 @@ export class UserEvents {
     }
   }
 
+  get connections() {
+    return this.closers.size;
+  }
+
   /** Runs when the server ends the connection. Returns the function that forgets it. */
   onClose(sessionId: string, closeConnection: () => void): () => void {
     this.closers.set(closeConnection, sessionId);

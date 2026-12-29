@@ -7,6 +7,7 @@ export const envSchema = z.compile(
       CLIENT_ORIGIN: z.url(),
       IVS_RECORDING_CONFIGURATION_ARN: z.string().min(1).optional(),
       IVS_REGION: z.string().min(1).optional(),
+      METRICS_PORT: z.coerce.number().int().positive().optional(),
       RECORDINGS_BUCKET: z.string().min(1).optional(),
       RECORDINGS_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
       RECORDINGS_URL: z.url().optional(),

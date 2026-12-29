@@ -9,6 +9,7 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
+import { Metrics } from '@/infrastructure/metrics/Metrics';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createModeratorsRouter } from '@/modules/authorization/api/moderators.routes';
 import { createPermissionsRouter } from '@/modules/authorization/api/permissions.routes';
@@ -33,7 +34,8 @@ export function createHttpApp(
   repositories: IRepositoryFactory,
   events: IDomainEvents,
   system = new SystemHealth(),
-  store = memoryExpiringStore()
+  store = memoryExpiringStore(),
+  metrics = new Metrics()
 ) {
   const useCases = new UseCaseFactory(repositories, events);
   const { accessTokenCookie, basePath, refreshTokenCookie } = APP_CONFIG.http;
@@ -53,6 +55,7 @@ export function createHttpApp(
     return c.json({ message: 'Internal Server Error' }, 500);
   });
 
+  app.use('*', metrics.middleware);
   app.use('*', cors({ credentials: true, origin: EnvProvider.getInstance().get('CLIENT_ORIGIN') }));
   app.use('*', injectJwtPayload);
   // Not for `/auth`, whose responses set cookies.

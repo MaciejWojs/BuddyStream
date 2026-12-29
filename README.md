@@ -43,6 +43,7 @@ Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `b
 | `SEED_ENABLED`                    | no              | `true` or `1` lets `db-seed` write to the database. Defaults to `false`      |
 | `STREAM_KEY_SECRET`               | with IVS        | 64 hex characters (`openssl rand -hex 32`) that encrypt the stream keys      |
 | `VALKEY_URL`                      | no              | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
+| `METRICS_PORT`                    | no              | Port of `/metrics` for Prometheus. Omitted, there are no metrics             |
 | `PORT`                            | no              | Listen port. Defaults to `3000`                                              |
 
 IVS and the search for recordings use the standard AWS credentials, locally for example `AWS_PROFILE`. Changing `STREAM_KEY_SECRET` makes the stored stream keys unreadable.
@@ -82,6 +83,18 @@ A `POST` to `/channels`, `/streams` or `/users` can carry `Idempotency-Key: "<uu
 | 503    | `idempotency.unavailable` | Valkey does not answer                      |
 
 In the chat the client can choose the `id` of a message in `chat:send`. Sent again with the same `id`, it is saved and broadcast once.
+
+## Metrics
+
+With `METRICS_PORT=9464` every instance answers Prometheus on `http://localhost:9464/metrics`. The port is separate, because everything on `PORT` is public.
+
+| Metric                                | Meaning                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `http_request_duration_seconds`       | time to the response, by route and status; its count gives the share of errors       |
+| `domain_event_delivery_seconds`       | from publishing an event to handling it, on this instance or on another one          |
+| `socket_command_duration_seconds`     | from receiving a chat command to handling it, by event and `code`: `ok` or the error |
+| `chat_connections`, `sse_connections` | open connections of this instance                                                    |
+| `process_*`, `nodejs_*`               | CPU, memory and the event loop                                                       |
 
 ## Database
 
