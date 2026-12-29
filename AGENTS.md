@@ -72,7 +72,7 @@ Before adding a file, open a neighbouring one and copy its shape.
 
 - Module tests live in `tests/<module>/<layer>`. Doubles are classes in `tests/<module>/dao/*.dao.test.ts`. HTTP helpers and route tests also sit in `tests/api`. Shared doubles and infrastructure tests sit in `tests/shared` and `tests/infrastructure`.
 - `tests/setup.ts` calls `createAppTest()` before each test. `appTest()` returns that graph of use cases on in-memory doubles. Prefer it to mocking.
-- The doubles do not show races, constraints or SQL mistakes. Check those on a real PostgreSQL, and realtime changes on two instances with Valkey. The current suite does not open those connections.
+- The doubles do not show races, constraints or SQL mistakes. SQL and constraints are tested in `tests/integration/database` on a PostgreSQL from Testcontainers, with the migrations from `atlas/migrations`. Only `bun test:integration` runs them. Wrap each test in `rolledBack`. Check races by hand, and realtime changes on two instances with Valkey.
 
 ## Before committing
 
@@ -83,8 +83,9 @@ bun run typecheck
 bun test
 ```
 
-The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs the same checks, the tests with the settings from `.env.example`. A new required variable has to be added there.
+The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs the same checks and `bun test:integration`, the tests with the settings from `.env.example`. A new required variable has to be added there.
 
 - Commits follow Conventional Commits, in English, one logical change each, signed and without attribution lines.
 - Changing a socket event or a response breaks the [frontend](https://github.com/MaciejWojs/BuddyStream-Frontend). Change both and mark the commit with `!`.
+- `trustedDependencies` stays empty: Bun crashes on the native module that `ssh2`, a dependency of Testcontainers, would build.
 - Never commit `.env`. `docs/` and `TODO.md` are local notes and are not in the repository.

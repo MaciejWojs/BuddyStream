@@ -54,8 +54,11 @@ describe('RevokeStreamerRolePermission', () => {
     await repositories.permissionRepository().save(granted);
     await grantStreamerRolePermission.execute(role.id, granted.id);
 
+    const grants = repositories.streamerRolePermissionRepository();
     await revokeStreamerRolePermission.execute(role.id, granted.id);
+    expect(await grants.find(role.id, granted.id)).toBe(false);
     await grantStreamerRolePermission.execute(role.id, granted.id);
+    expect(await grants.find(role.id, granted.id)).toBe(true);
   });
 
   it('rejects revocation when the permission was not granted', async () => {

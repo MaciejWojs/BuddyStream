@@ -114,9 +114,10 @@ bun run format:check
 bun run lint
 bun run typecheck
 bun test
+bun test:integration  # the DAOs on a real PostgreSQL, needs Docker
 ```
 
-`bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, `bun audit` and `bun test` (see `.github/workflows/check.yaml`).
+`bun run format` and `bun run lint:fix` rewrite files. CI runs format, lint, typecheck, `bun audit`, `bun test` and `bun test:integration` (see `.github/workflows/check.yaml`).
 
 ## Layout
 

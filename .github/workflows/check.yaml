@@ -49,3 +49,6 @@ jobs:
 
       - name: Test
         run: bun test
+
+      - name: Integration test
+        run: bun test:integration
