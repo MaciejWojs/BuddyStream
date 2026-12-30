@@ -44,7 +44,7 @@ export class UseCaseFactory {
       this.authorization.getStreamerUserPermission()
     );
     this.discovery = new DiscoveryUseCases(repositories);
-    this.follows = new FollowUseCases(repositories);
+    this.follows = new FollowUseCases(repositories, events);
     this.statistics = new StatisticsUseCases(repositories);
     this.streams = new StreamUseCases(repositories, events, this.authorization.requireGlobalPermission());
     this.users = new UserUseCases(

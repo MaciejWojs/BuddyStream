@@ -5,11 +5,13 @@ import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
+import { memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { type Metrics } from '@/infrastructure/metrics/Metrics';
 import { alertEvents, userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
 import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
+import { raiseAlerts } from '@/modules/alerts/api/raiseAlerts';
 import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
 import { registerAuthSocket } from '@/modules/auth/api/auth.socket';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
@@ -52,6 +54,7 @@ export function startRealtime(
     (...command) => metrics.socketCommandHandled(...command)
   );
   broadcastAlerts(events, alertEvents);
+  raiseAlerts(events, useCases.alerts.raiseAlert(), store ?? memoryExpiringStore());
   broadcastChat(events, socketServer);
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);

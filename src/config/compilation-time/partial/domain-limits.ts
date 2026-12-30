@@ -7,6 +7,7 @@ export const domainLimitsSchema = z.strictObject({
   force_uuid_v7: z.boolean().default(false),
   limits: z.strictObject({
     alerts: z.strictObject({
+      follow_again_seconds: positiveInt,
       reconnect_ms: positiveInt,
       shown_ms: positiveInt
     }),

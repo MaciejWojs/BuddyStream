@@ -31,7 +31,8 @@ export class AuthorizationUseCases {
     return new AddModerator(
       this.assignStreamerRole(),
       this.repositories.streamerRoleRepository(),
-      this.repositories.userRepository()
+      this.repositories.userRepository(),
+      this.events
     );
   }
 
