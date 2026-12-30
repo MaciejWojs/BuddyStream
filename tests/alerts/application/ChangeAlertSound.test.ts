@@ -78,3 +78,56 @@ it('refuses a file that is not a sound, and one that is too large', async () => 
   await expect(change(large)).rejects.toMatchObject({ code: 'alert.sound.too_large' });
   expect(media.size).toBe(0);
 });
+
+it('does not parse a file that is too large for an MP3 of 30 seconds', async () => {
+  const { change } = setup();
+  const mp3 = new Blob([MP3, Buffer.alloc(2 * 1024 * 1024, 0xff)]);
+  await expect(change(mp3)).rejects.toMatchObject({ code: 'alert.sound.too_long' });
+  await expect(change(new Blob([Buffer.alloc(2 * 1024 * 1024)]))).rejects.toMatchObject({
+    code: 'alert.sound.invalid'
+  });
+});
+
+it('takes 30 seconds of MP3 in its best quality', async () => {
+  const { change } = setup();
+  // 320 kbit/s and 44.1 kHz, so 1152 samples in 1044 bytes.
+  const frame = Buffer.alloc(1044);
+  frame.write('fffbe000', 'hex');
+  const frames = Math.floor((30 * 44_100) / 1152);
+  expect(await change(new Blob([Buffer.concat(Array<Buffer>(frames).fill(frame))]))).toEndWith('.mp3');
+});
+
+it.each([
+  ['wav', silentWav(1)],
+  ['flac', FLAC]
+])('keeps only the sound of a %s that starts with ID3', async (extension, sound) => {
+  const { change, media } = setup();
+  const id3 = Buffer.from('ID3\x04\0\0\0\0\0\x02ab', 'latin1');
+  const key = (await change(new Blob([id3, id3, sound])))!;
+  expect(key).toEndWith(`.${extension}`);
+  expect(Buffer.from(media.get(key)!)).toEqual(sound);
+});
+
+it.each([
+  ['WAV', silentWav(1).subarray(0, 20)],
+  ['FLAC', FLAC.subarray(0, 20)],
+  ['ID3', Buffer.from('ID3\x04\0\0\x7f\x7f\x7f\x7f', 'latin1')]
+])('refuses a %s file that ends too early', async (_, file) => {
+  const { change } = setup();
+  await expect(change(new Blob([file]))).rejects.toMatchObject({ code: 'alert.sound.invalid' });
+});
+
+// Each of them kept the parser busy for 1 to 6 seconds, in which the backend answered nobody.
+it.each([
+  ['headers of MP3', Buffer.alloc(11 * 1024 * 1024, Buffer.from('fffb0000', 'hex'))],
+  ['tags ID3', Buffer.alloc(11 * 1024 * 1024, Buffer.from('ID3\x04\0\0\0\0\0\0', 'latin1'))],
+  [
+    'blocks of FLAC',
+    Buffer.concat([Buffer.from('fLaC'), Buffer.alloc(11 * 1024 * 1024, '\x03\0\0\0'), FLAC.subarray(4)])
+  ]
+])('goes quickly through a file full of empty %s', async (_, file) => {
+  const { change } = setup();
+  const start = performance.now();
+  await change(new Blob([file])).catch(() => {});
+  expect(performance.now() - start).toBeLessThan(1000);
+});
