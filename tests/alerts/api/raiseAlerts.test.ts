@@ -14,8 +14,8 @@ function listen() {
   const { events, repositories, useCases } = appTest();
   raiseAlerts(events, useCases.alerts.raiseAlert(), repositories.channelRepository(), memoryExpiringStore());
   const raised: unknown[] = [];
-  events.on('alert.raised', ({ message, nick, streamerId }) => {
-    raised.push([streamerId.value, message, nick]);
+  events.on('alert.raised', ({ alert, streamerId }) => {
+    raised.push([streamerId.value, alert.message, alert.nick]);
   });
   return raised;
 }
@@ -42,6 +42,7 @@ it('raises an alert about a new follower, but not when they follow again', async
 it('raises an alert about a new moderator', async () => {
   const { ada, bob, raised, useCases } = await setup();
   await useCases.authorization.addModerator().execute(ada.userId, bob.username);
+  await Bun.sleep(0);
 
   expect(raised).toEqual([[ada.userId.value, '{nick} dołącza do moderatorów', 'bob']]);
 });
@@ -49,8 +50,11 @@ it('raises an alert about a new moderator', async () => {
 it('raises an alert about a ban only when the streamer has turned it on', async () => {
   const { author, owner, stream, useCases } = await liveMessage();
   const raised = listen();
-  const ban = () =>
-    useCases.chat.blockChatUser().execute(stream.channelId, author.userId, new ChatBlockDuration(60), owner.userId);
+  const ban = async () => {
+    const command = useCases.chat.blockChatUser();
+    await command.execute(stream.channelId, author.userId, new ChatBlockDuration(60), owner.userId);
+    await Bun.sleep(0);
+  };
   await ban();
   expect(raised).toEqual([]);
 
@@ -65,5 +69,6 @@ it('raises no alert of a kind that the streamer has turned off', async () => {
   const change = useCases.alerts.changeAlertSettings();
   await change.execute(ada.userId, 'moderator', false, new AlertMessage('{nick}'), 100);
   await useCases.authorization.addModerator().execute(ada.userId, bob.username);
+  await Bun.sleep(0);
   expect(raised).toEqual([]);
 });

@@ -16,6 +16,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { type DomainEvent, type DomainEventName, domainEvents } from '@/shared/domain/events/domainEvents';
 
+import { queuedAlert } from '../../alerts/queuedAlert';
 import { KeyValueClientTest } from '../key-value/KeyValueClientTest';
 
 const type = 'auth.session.ended';
@@ -107,14 +108,9 @@ describe('DomainEvents between instances', () => {
   };
   const deleted = new ChatMessage(message.id, message.streamId, message.authorId, message.body, at, at, at);
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
-    'alert.raised': {
-      imageKey: null,
-      message: '{nick} obserwuje kanał',
-      nick: 'bob',
-      soundKey: 'alerts/a.mp3',
-      streamerId: new UserId(),
-      volume: 100
-    },
+    'alert.queue.changed': { playing: queuedAlert(), streamerId: new UserId(), waiting: [queuedAlert()] },
+    'alert.raised': { alert: queuedAlert(), streamerId: new UserId() },
+    'alert.skipped': { streamerId: new UserId() },
     'auth.session.ended': event,
     'image.processed': {
       context: { alert: 'follow', kind: 'alert', userId: new UserId().value },

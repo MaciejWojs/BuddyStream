@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { alertEvents } from '@/infrastructure/sse/UserEvents';
+import { alertEvents, userEvents } from '@/infrastructure/sse/UserEvents';
 import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
+import { type WireAlertQueue } from '@/modules/alerts/api/wireAlertQueue';
 
 import { openStreaming, statusCode, userId } from '../../api/streamingClient';
 import { appTest } from '../../appTestContext';
@@ -12,7 +13,7 @@ async function openAlerts() {
   const { events, users } = appTest();
   const ada = account('ada', 'ada@example.com');
   await users.save(ada);
-  broadcastAlerts(events, alertEvents, 'http://assets');
+  broadcastAlerts(events, alertEvents, userEvents, 'http://assets');
   const { accessToken, client, cookie } = openStreaming();
   const response = await client.api.v1.alerts[':username'].events.$get({ param: { username: 'Ada' } });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -66,7 +67,8 @@ describe('/alerts/{username}', () => {
 
 describe('/users/me/alerts', () => {
   async function setup() {
-    const { client, reader, session } = await openAlerts();
+    const { ada, client, reader, session } = await openAlerts();
+    const queue = appTest().repositories.alertQueue();
     const alerts = client.api.v1.users.me.alerts;
     return {
       change: (json: { enabled: boolean; message: string; volume: number }) =>
@@ -79,7 +81,12 @@ describe('/users/me/alerts', () => {
       reader,
       removeImage: () => alerts[':kind'].image.$delete({ ...session, param: { kind: 'follow' } }),
       removeSound: () => alerts[':kind'].sound.$delete({ ...session, param: { kind: 'follow' } }),
-      test: () => alerts[':kind'].test.$post({ ...session, param: { kind: 'follow' } })
+      test: async () => {
+        // Without waiting until the previous one ends.
+        const { playing } = await queue.find(ada.userId);
+        await queue.end(ada.userId, playing?.id ?? '');
+        return alerts[':kind'].test.$post({ ...session, param: { kind: 'follow' } });
+      }
     };
   }
 
@@ -168,5 +175,40 @@ describe('/users/me/alerts', () => {
     const response = await change({ enabled: true, message, volume: 100 });
     expect(statusCode(response)).toBe(422);
     expect(await response.json()).toMatchObject({ code: 'alert.message.invalid' });
+  });
+});
+
+describe('/users/me/alerts/queue', () => {
+  it('shows one alert at a time, and lets the streamer skip it and clear the others', async () => {
+    const { ada, client, reader, session } = await openAlerts();
+    const studio: unknown[] = [];
+    userEvents.subscribe(ada.userId.value, ({ data, type }) => studio.push([type, data]));
+    const alerts = client.api.v1.users.me.alerts;
+    const list = async () => {
+      const response = await alerts.queue.$get(session);
+      return (await response.json()) as WireAlertQueue;
+    };
+    const skip = (alertId: string) => alerts.queue[':alertId'].$delete({ ...session, param: { alertId } });
+    expect(await list()).toEqual({ playing: null, waiting: [] });
+
+    for (const kind of ['follow', 'moderator', 'ban', 'follow'] as const) {
+      await alerts[':kind'].test.$post({ ...session, param: { kind } });
+    }
+    expect((await reader.read()).value).toContain('obserwuje kanał');
+    const { playing, waiting } = await list();
+    expect(playing).toEqual({ id: expect.any(String), kind: 'follow', nick: 'ada' });
+    expect(waiting.map(({ kind }) => kind)).toEqual(['moderator', 'ban', 'follow']);
+    expect(studio.at(-1)).toEqual(['alert_queue', { playing, waiting }]);
+
+    expect(statusCode(await skip(waiting[1]!.id))).toBe(204);
+    expect(statusCode(await skip(playing!.id))).toBe(204);
+    // A second click does not skip the next one.
+    expect(statusCode(await skip(playing!.id))).toBe(204);
+    expect((await reader.read()).value).toContain('event: alert_skipped');
+    expect((await reader.read()).value).toContain('dołącza do moderatorów');
+    expect(await list()).toEqual({ playing: waiting[0]!, waiting: [waiting[2]!] });
+
+    expect(statusCode(await alerts.queue.$delete(session))).toBe(204);
+    expect(await list()).toEqual({ playing: waiting[0]!, waiting: [] });
   });
 });

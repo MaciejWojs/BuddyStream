@@ -13,6 +13,7 @@ export const domainLimitsSchema = z.strictObject({
       max_sound_bytes: positiveInt,
       max_sound_seconds: positiveInt,
       max_volume_percent: positiveInt,
+      queued_seconds: positiveInt,
       reconnect_ms: positiveInt,
       shown_seconds: positiveInt
     }),

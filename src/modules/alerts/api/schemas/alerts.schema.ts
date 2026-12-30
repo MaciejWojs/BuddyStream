@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { usernameSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { alertKinds } from '../../domain/AlertKind';
 
@@ -49,3 +50,11 @@ export const alertSoundBodySchema = z.compile(
 );
 
 export const alertSoundPayloadSchema = z.compile(z.object({ sound_key: z.string().nullable() }));
+
+export const queuedAlertParamsSchema = z.compile(z.object({ alertId: uuidSchema }));
+
+const queuedAlertPayloadSchema = z.object({ id: z.string(), kind: z.enum(alertKinds), nick: z.string() });
+
+export const alertQueuePayloadSchema = z.compile(
+  z.object({ playing: queuedAlertPayloadSchema.nullable(), waiting: queuedAlertPayloadSchema.array() })
+);

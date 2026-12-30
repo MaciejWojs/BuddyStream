@@ -1,4 +1,6 @@
 import { type HashStore, memoryHashStore } from '@/infrastructure/key-value/HashStore';
+import { type ExpiringStore, memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
+import { AlertQueue } from '@/modules/alerts/infrastructure/queue/AlertQueue';
 import { AlertSettingsRepository } from '@/modules/alerts/infrastructure/repository/AlertSettings.repository';
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
@@ -31,16 +33,20 @@ import { type IDbDaoFactory } from './IDbDaoFactory';
 import { type IRepositoryFactory } from './IRepositoryFactory';
 
 export class RepositoryFactory implements IRepositoryFactory {
-  private readonly hashes: HashStore;
+  private readonly store: ExpiringStore & HashStore;
 
   constructor(
     private readonly dao: IDbDaoFactory,
     private readonly media: IMediaStorage,
     private readonly imageJobs: IImageJobs,
-    private readonly cache?: ChatBlockCache & HashStore,
+    private readonly cache?: ChatBlockCache & ExpiringStore & HashStore,
     private readonly live?: Broadcasting
   ) {
-    this.hashes = cache ?? memoryHashStore();
+    this.store = cache ?? { ...memoryHashStore(), ...memoryExpiringStore() };
+  }
+
+  alertQueue() {
+    return new AlertQueue(this.store);
   }
 
   alertSettingsRepository() {
@@ -65,7 +71,7 @@ export class RepositoryFactory implements IRepositoryFactory {
   }
 
   chatReactionRepository() {
-    return new ChatReactionRepository(this.hashes);
+    return new ChatReactionRepository(this.store);
   }
 
   discoveryRepository() {
@@ -135,6 +141,6 @@ export class RepositoryFactory implements IRepositoryFactory {
   }
 
   viewerCountRepository() {
-    return new ViewerCountRepository(this.hashes);
+    return new ViewerCountRepository(this.store);
   }
 }

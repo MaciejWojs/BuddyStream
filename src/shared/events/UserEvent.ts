@@ -1,3 +1,5 @@
+import { type WireAlertQueue } from '@/modules/alerts/api/wireAlertQueue';
+
 import { type ImageContext } from '../media/imageJobs';
 
 /**
@@ -6,6 +8,8 @@ import { type ImageContext } from '../media/imageJobs';
  */
 export type UserEvent =
   | { data: { html: string }; id: string; type: 'alert' }
+  | { data: Record<string, never>; id: string; type: 'alert_skipped' }
+  | { data: WireAlertQueue; id: string; type: 'alert_queue' }
   | {
       /** `null` when the image could not be read. */
       data: { context: ImageContext; image: { key: string; placeholder: string } | null };

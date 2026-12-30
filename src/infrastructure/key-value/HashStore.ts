@@ -7,7 +7,7 @@ export function memoryHashStore(): HashStore {
   const hashes = new Map<string, Map<string, string>>();
   return {
     async deleteField(key, field) {
-      hashes.get(key)?.delete(field);
+      return hashes.get(key)?.delete(field) ?? false;
     },
     // Without Valkey a restart is what clears them.
     async expire() {},

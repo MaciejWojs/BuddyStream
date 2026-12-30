@@ -14,23 +14,28 @@ export function raiseAlerts(
   channels: Pick<IChannelRepository, 'findById'>,
   store: ExpiringStore
 ) {
-  // Not awaited: without a connection to Valkey it would keep the follower waiting.
-  events.on('follow.created', ({ followeeId, followerId }) => {
-    const raise = async () => {
+  // Not awaited: without a connection to Valkey it would keep waiting those who follow, moderate or ban.
+  const inBackground = (raise: () => Promise<void>) => {
+    void raise().catch((error: unknown) => {
+      console.error('Alert failed', error);
+    });
+  };
+
+  events.on('follow.created', ({ followeeId, followerId }) =>
+    inBackground(async () => {
       const key = `alerts:follow:${followeeId.value}:${followerId.value}`;
       if (await store.setIfAbsent(key, '1', FOLLOW_AGAIN_SECONDS)) {
         await raiseAlert.execute(followeeId, 'follow', followerId);
       }
-    };
-    void raise().catch((error: unknown) => {
-      console.error('Alert about a follower failed', error);
-    });
-  });
-  events.on('authorization.moderator.added', ({ streamerId, userId }) =>
-    raiseAlert.execute(streamerId, 'moderator', userId)
+    })
   );
-  events.on('chat.block.placed', async ({ block }) => {
-    const channel = await channels.findById(block.channelId);
-    await raiseAlert.execute(channel!.ownerId, 'ban', block.userId);
-  });
+  events.on('authorization.moderator.added', ({ streamerId, userId }) =>
+    inBackground(() => raiseAlert.execute(streamerId, 'moderator', userId))
+  );
+  events.on('chat.block.placed', ({ block }) =>
+    inBackground(async () => {
+      const channel = await channels.findById(block.channelId);
+      await raiseAlert.execute(channel!.ownerId, 'ban', block.userId);
+    })
+  );
 }

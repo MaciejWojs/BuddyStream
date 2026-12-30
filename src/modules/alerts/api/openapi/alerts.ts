@@ -9,11 +9,13 @@ import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/o
 import {
   alertImageBodySchema,
   alertParamsSchema,
+  alertQueuePayloadSchema,
   alertSettingsBodySchema,
   alertSettingsPayloadSchema,
   alertSoundBodySchema,
   alertSoundPayloadSchema,
-  alertsPageParamsSchema
+  alertsPageParamsSchema,
+  queuedAlertParamsSchema
 } from '../schemas/alerts.schema';
 
 const security = [{ [APP_CONFIG.http.accessTokenCookie.scheme]: [] }];
@@ -204,6 +206,68 @@ export const removeAlertSoundRoute = createRoute({
   responses: {
     204: {
       description: 'Sound removed'
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const findAlertQueueRoute = createRoute({
+  method: 'get',
+  path: '/me/alerts/queue',
+  tags: ['Alerts'],
+  summary: 'The alert that is being shown and those that wait',
+  description: 'Its changes come as the SSE event `alert_queue`.',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema
+  },
+  responses: {
+    200: {
+      description: 'Queue, from the first alert',
+      content: { 'application/json': { schema: alertQueuePayloadSchema } }
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const clearAlertQueueRoute = createRoute({
+  method: 'delete',
+  path: '/me/alerts/queue',
+  tags: ['Alerts'],
+  summary: 'Remove all alerts that wait',
+  description: 'The one that is being shown stays.',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema
+  },
+  responses: {
+    204: {
+      description: 'Queue cleared'
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const removeQueuedAlertRoute = createRoute({
+  method: 'delete',
+  path: '/me/alerts/queue/{alertId}',
+  tags: ['Alerts'],
+  summary: 'Remove one alert, or skip it when it is being shown',
+  description: 'Does nothing when it is already gone.',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: queuedAlertParamsSchema
+  },
+  responses: {
+    204: {
+      description: 'Alert removed'
     },
     ...unauthorizedResponse,
     ...domainValidationResponse,
