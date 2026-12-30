@@ -12,6 +12,8 @@ import {
   alertParamsSchema,
   alertSettingsBodySchema,
   alertSettingsPayloadSchema,
+  alertSoundBodySchema,
+  alertSoundPayloadSchema,
   alertsPageParamsSchema
 } from '../schemas/alerts.schema';
 
@@ -159,6 +161,51 @@ export const removeAlertImageRoute = createRoute({
   responses: {
     204: {
       description: 'Image removed'
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const changeAlertSoundRoute = createRoute({
+  method: 'put',
+  path: '/me/alerts/{kind}/sound',
+  tags: ['Alerts'],
+  summary: 'Change the sound of alerts of a kind',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema,
+    body: {
+      required: true,
+      content: { 'multipart/form-data': { schema: alertSoundBodySchema } }
+    }
+  },
+  responses: {
+    200: {
+      description: 'Sound changed',
+      content: { 'application/json': { schema: alertSoundPayloadSchema } }
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const removeAlertSoundRoute = createRoute({
+  method: 'delete',
+  path: '/me/alerts/{kind}/sound',
+  tags: ['Alerts'],
+  summary: 'Remove the sound of alerts of a kind',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema
+  },
+  responses: {
+    204: {
+      description: 'Sound removed'
     },
     ...unauthorizedResponse,
     ...domainValidationResponse,

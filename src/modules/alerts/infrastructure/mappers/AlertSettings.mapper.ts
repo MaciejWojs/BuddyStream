@@ -11,7 +11,8 @@ export class AlertSettingsMapper {
       row.kind,
       row.enabled,
       new AlertMessage(row.message),
-      row.image_key
+      row.image_key,
+      row.sound_key
     );
   }
 
@@ -21,7 +22,8 @@ export class AlertSettingsMapper {
       kind: settings.kind,
       enabled: settings.enabled,
       message: settings.message.value,
-      image_key: settings.imageKey
+      image_key: settings.imageKey,
+      sound_key: settings.soundKey
     };
   }
 }

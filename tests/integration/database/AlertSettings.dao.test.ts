@@ -22,7 +22,8 @@ it(
       ...current,
       enabled: false,
       image_key: 'alerts/a.gif',
-      message: 'Witaj'
+      message: 'Witaj',
+      sound_key: 'alerts/a.mp3'
     }));
     expect(before).toMatchObject(row);
 
@@ -31,7 +32,8 @@ it(
     expect(saved.find(({ kind }) => kind === 'follow')).toMatchObject({
       enabled: false,
       image_key: 'alerts/a.gif',
-      message: 'Witaj'
+      message: 'Witaj',
+      sound_key: 'alerts/a.mp3'
     });
   })
 );

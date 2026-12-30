@@ -12,6 +12,18 @@ const alertErrorCatalog = {
   'alert.message.invalid': {
     kind: 'validation',
     message: 'Invalid alert message'
+  },
+  'alert.sound.invalid': {
+    kind: 'validation',
+    message: 'Invalid alert sound'
+  },
+  'alert.sound.too_large': {
+    kind: 'validation',
+    message: 'Alert sound is too large'
+  },
+  'alert.sound.too_long': {
+    kind: 'validation',
+    message: 'Alert sound is too long'
   }
 } as const satisfies Record<string, DomainErrorSpec>;
 

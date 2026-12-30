@@ -29,6 +29,15 @@ export class MediaStorageS3 implements IMediaStorage {
 }
 
 function objectType(key: string) {
+  if (key.endsWith('.flac')) {
+    return 'audio/flac';
+  }
+  if (key.endsWith('.mp3')) {
+    return 'audio/mpeg';
+  }
+  if (key.endsWith('.wav')) {
+    return 'audio/wav';
+  }
   if (key.endsWith('.png')) {
     return 'image/png';
   }

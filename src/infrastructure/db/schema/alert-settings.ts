@@ -17,6 +17,7 @@ export const alertSettings = pgTable(
     enabled: boolean().notNull(),
     message: varchar({ length: APP_CONFIG.database.limits.alerts.max_message_length }).notNull(),
     image_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
+    sound_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
     ...timestamps
   },
   (table) => [primaryKey({ columns: [table.user_id, table.kind] })]

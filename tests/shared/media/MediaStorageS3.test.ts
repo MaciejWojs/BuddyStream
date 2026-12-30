@@ -19,12 +19,18 @@ describe('MediaStorageS3', () => {
       file('avatars/user/file.png');
       file('avatars/user/file.webp');
       file('alerts/user/file.gif');
+      file('alerts/user/file.mp3');
+      file('alerts/user/file.wav');
+      file('alerts/user/file.flac');
     });
 
     expect(opened).toEqual([
       { path: 'avatars/user/file.png', type: 'image/png' },
       { path: 'avatars/user/file.webp', type: 'image/webp' },
-      { path: 'alerts/user/file.gif', type: 'image/gif' }
+      { path: 'alerts/user/file.gif', type: 'image/gif' },
+      { path: 'alerts/user/file.mp3', type: 'audio/mpeg' },
+      { path: 'alerts/user/file.wav', type: 'audio/wav' },
+      { path: 'alerts/user/file.flac', type: 'audio/flac' }
     ]);
   });
 

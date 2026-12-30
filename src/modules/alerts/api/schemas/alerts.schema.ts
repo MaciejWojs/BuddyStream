@@ -23,7 +23,8 @@ export const alertSettingsPayloadSchema = z.compile(
       enabled: z.boolean(),
       image_key: z.string().nullable(),
       kind: z.enum(alertKinds),
-      message: z.string()
+      message: z.string(),
+      sound_key: z.string().nullable()
     })
   )
 );
@@ -35,3 +36,11 @@ export const alertImageBodySchema = z.compile(
 );
 
 export const alertImagePayloadSchema = z.compile(z.object({ image_key: z.string().nullable() }));
+
+export const alertSoundBodySchema = z.compile(
+  z.object({
+    sound: z.file().openapi({ type: 'string', format: 'binary', description: 'WAV, MP3 or FLAC up to 30 seconds' })
+  })
+);
+
+export const alertSoundPayloadSchema = z.compile(z.object({ sound_key: z.string().nullable() }));
