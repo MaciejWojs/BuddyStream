@@ -59,3 +59,6 @@ export class UserEvents {
 }
 
 export const userEvents = new UserEvents();
+
+/** For the pages with alerts, which anybody can open. They belong to the streamer, not to a session. */
+export const alertEvents = new UserEvents();

@@ -1,5 +1,9 @@
-/** What the server pushes to a signed-in user over SSE. `type` becomes the name of the SSE event. */
+/**
+ * What the server pushes over SSE to a signed-in user, or to the page with their alerts. `type` becomes the name of the
+ * SSE event.
+ */
 export type UserEvent =
+  | { data: { html: string }; id: string; type: 'alert' }
   // TODO: nothing sends this yet. It is the place for rows of the `notifications` table.
   | {
       data: { createdAt: string; kind: string; payload: Record<string, unknown> };

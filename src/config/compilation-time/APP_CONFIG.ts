@@ -27,6 +27,10 @@ export const APP_CONFIG = defineConfig({
       scheme: 'RefreshTokenCookie',
       name: 'refreshToken',
       description: 'Refresh token for refreshing the access token'
+    },
+    sse: {
+      /** Below the 30 s after which Bun closes an idle connection, and the 60 s of a load balancer. */
+      heartbeat_ms: 15_000
     }
   },
   security: {
@@ -71,6 +75,11 @@ export const APP_CONFIG = defineConfig({
   domain: {
     force_uuid_v7: true,
     limits: {
+      alerts: {
+        /** After an error status. After a lost connection the browser tries again by itself. */
+        reconnect_ms: 10_000,
+        shown_ms: 6_000
+      },
       users: {
         min_username_length: 3,
         max_username_length: 30,

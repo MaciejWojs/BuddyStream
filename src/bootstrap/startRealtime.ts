@@ -6,9 +6,10 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { type Metrics } from '@/infrastructure/metrics/Metrics';
-import { userEvents } from '@/infrastructure/sse/UserEvents';
+import { alertEvents, userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
+import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
 import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
 import { registerAuthSocket } from '@/modules/auth/api/auth.socket';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
@@ -50,6 +51,7 @@ export function startRealtime(
     },
     (...command) => metrics.socketCommandHandled(...command)
   );
+  broadcastAlerts(events, alertEvents);
   broadcastChat(events, socketServer);
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);
@@ -82,7 +84,7 @@ export function startRealtime(
 
   return {
     /** The open connections of this instance. */
-    connections: () => ({ chat: socketServer.connections, sse: userEvents.connections }),
+    connections: () => ({ chat: socketServer.connections, sse: userEvents.connections + alertEvents.connections }),
     handleRequest(request: Request, server: Bun.Server<WebSocketData>) {
       return socketServer.engine.handleRequest(request, server);
     },
@@ -94,6 +96,7 @@ export function startRealtime(
       viewerReports.stop();
       socketServer.close();
       userEvents.close();
+      alertEvents.close();
     },
     websocket: sockets.websocket
   };

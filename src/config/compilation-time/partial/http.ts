@@ -17,5 +17,8 @@ export const httpSchema = z.strictObject({
     response_seconds: positiveInt,
     store_timeout_ms: positiveInt
   }),
-  refreshTokenCookie: cookieSchemeSchema
+  refreshTokenCookie: cookieSchemeSchema,
+  sse: z.strictObject({
+    heartbeat_ms: positiveInt
+  })
 });
