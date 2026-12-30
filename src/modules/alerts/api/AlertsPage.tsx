@@ -25,6 +25,7 @@ const script = `
   const stage = document.querySelector('main');
   const waiting = [];
   let showing = false;
+  let connected = false;
 
   function showNext() {
     const alert = waiting.shift();
@@ -35,6 +36,11 @@ const script = `
 
   function connect() {
     const source = new EventSource(location.pathname + '/events');
+    // OBS keeps the page open for hours. The connection was lost, perhaps to a deployment that has changed the page.
+    source.addEventListener('open', () => {
+      if (connected) location.reload();
+      connected = true;
+    });
     source.addEventListener('alert', ({ data }) => {
       waiting.push(JSON.parse(data).html);
       if (!showing) showNext();
