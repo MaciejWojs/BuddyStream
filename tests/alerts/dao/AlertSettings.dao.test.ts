@@ -14,6 +14,7 @@ export class AlertSettingsDaoTest implements IAlertSettingsDao {
       image_key: null,
       sound_key: null,
       updated_at: null,
+      volume: 100,
       ...defaults
     };
     this.rows.set(key, { ...current, ...decide(current), updated_at: new Date() });

@@ -63,12 +63,13 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
 
       const settings = await useCases.alerts.listAlertSettings().execute(new UserId(session.sub));
       return c.json(
-        settings.map(({ enabled, imageKey, kind, message, soundKey }) => ({
+        settings.map(({ enabled, imageKey, kind, message, soundKey, volume }) => ({
           enabled,
           image_key: imageKey,
           kind,
           message: message.value,
-          sound_key: soundKey
+          sound_key: soundKey,
+          volume
         })),
         200
       );
@@ -76,10 +77,10 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
     .openapi(changeAlertSettingsRoute, async (c) => {
       const session = requireSession(c);
 
-      const { enabled, message } = c.req.valid('json');
+      const { enabled, message, volume } = c.req.valid('json');
       const { kind } = c.req.valid('param');
       const command = useCases.alerts.changeAlertSettings();
-      await command.execute(new UserId(session.sub), kind, enabled, new AlertMessage(message));
+      await command.execute(new UserId(session.sub), kind, enabled, new AlertMessage(message), volume);
       return c.body(null, 204);
     })
     .openapi(changeAlertImageRoute, async (c) => {

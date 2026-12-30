@@ -32,14 +32,23 @@ const script = `
   const waiting = [];
   let showing = false;
   let connected = false;
+  let audioContext;
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // The volume of the element itself ends at 100%. This way needs the CORS headers of the bucket.
+  function setVolume(sound) {
+    audioContext ??= new AudioContext();
+    const gain = new GainNode(audioContext, { gain: sound.dataset.volume / 100 });
+    audioContext.createMediaElementSource(sound).connect(gain).connect(audioContext.destination);
+  }
 
   function playSound() {
     const sound = stage.querySelector('audio');
     if (!sound) return;
     // The preview in the studio is silent, or the streamer would hear every sound twice: there and from OBS.
-    sound.muted = window !== top;
+    if (window === top) setVolume(sound);
+    else sound.muted = true;
     const ended = new Promise((resolve) => {
       sound.addEventListener('ended', resolve);
       sound.addEventListener('error', resolve);

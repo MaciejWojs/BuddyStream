@@ -112,7 +112,8 @@ describe('DomainEvents between instances', () => {
       message: '{nick} obserwuje kanał',
       nick: 'bob',
       soundKey: 'alerts/a.mp3',
-      streamerId: new UserId()
+      streamerId: new UserId(),
+      volume: 100
     },
     'auth.session.ended': event,
     'authorization.moderator.added': { streamerId: new UserId(), userId: new UserId() },

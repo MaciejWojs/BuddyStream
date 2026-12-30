@@ -79,12 +79,14 @@ export const APP_CONFIG = defineConfig({
     force_uuid_v7: true,
     limits: {
       alerts: {
+        default_volume_percent: 100,
         /** Somebody could follow and unfollow all the time to be seen on the stream. */
         follow_again_seconds: 24 * 60 * 60,
         max_image_bytes: 2 * 1024 * 1024,
         /** Fits the longest sound as WAV with 48 kHz, stereo and 32 bits. */
         max_sound_bytes: 12 * 1024 * 1024,
         max_sound_seconds: 30,
+        max_volume_percent: 500,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
         shown_ms: 6_000

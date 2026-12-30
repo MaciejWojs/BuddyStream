@@ -7,7 +7,9 @@ import { AlertMessage } from '../domain/value-objects/AlertMessage';
 export class ChangeAlertSettings {
   constructor(private readonly alertSettingsRepository: IAlertSettingsRepository) {}
 
-  async execute(streamerId: UserId, kind: AlertKind, enabled: boolean, message: AlertMessage) {
-    await this.alertSettingsRepository.change(streamerId, kind, (settings) => settings.change(enabled, message));
+  async execute(streamerId: UserId, kind: AlertKind, enabled: boolean, message: AlertMessage, volume: number) {
+    await this.alertSettingsRepository.change(streamerId, kind, (settings) =>
+      settings.change(enabled, message, volume)
+    );
   }
 }
