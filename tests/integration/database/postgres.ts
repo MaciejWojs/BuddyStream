@@ -1,13 +1,9 @@
-import { afterAll, beforeAll } from 'bun:test';
-
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { SQL } from 'bun';
 import { TransactionRollbackError } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/bun-sql';
 
 import { type DatabaseClient } from '@/infrastructure/db/client';
-
-const START_TIMEOUT_MS = 120_000;
 
 let container: StartedPostgreSqlContainer;
 let db: ReturnType<typeof connect>;
@@ -17,18 +13,18 @@ function connect(url: string) {
 }
 
 // The version and the locale of the cluster. The image runs the migrations before it accepts connections.
-beforeAll(async () => {
+export async function startPostgres() {
   container = await new PostgreSqlContainer('postgres:19-alpine')
     .withEnvironment({ POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale=C' })
     .withCopyDirectoriesToContainer([{ source: 'atlas/migrations', target: '/docker-entrypoint-initdb.d' }])
     .start();
   db = connect(container.getConnectionUri());
-}, START_TIMEOUT_MS);
+}
 
-afterAll(async () => {
+export async function stopPostgres() {
   await db?.$client.close();
   await container?.stop();
-});
+}
 
 /** For `it`. The transaction of the test is rolled back, so the tests do not see each other's rows. */
 export function rolledBack(run: (db: DatabaseClient) => Promise<void>) {

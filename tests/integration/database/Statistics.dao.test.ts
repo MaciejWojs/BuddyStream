@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { StatisticsDao } from '@/modules/statistics/infrastructure/dao/Statistics.dao';
 
 import { saveLive, saveMessage, saveStream, saveUser } from './fixtures';
-import { rolledBack } from './setup';
+import { rolledBack } from './postgres';
 
 describe('StatisticsDao', () => {
   it(

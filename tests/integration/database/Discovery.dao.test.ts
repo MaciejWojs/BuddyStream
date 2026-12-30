@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { DiscoveryDao } from '@/modules/discovery/infrastructure/dao/Discovery.dao';
 
 import { follow, saveChannel, saveLive, saveStream, saveUser } from './fixtures';
-import { rolledBack } from './setup';
+import { rolledBack } from './postgres';
 
 describe('DiscoveryDao', () => {
   it(

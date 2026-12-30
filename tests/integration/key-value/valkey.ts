@@ -1,38 +1,34 @@
-import { afterAll, beforeAll } from 'bun:test';
-
 import { type StartedValkeyContainer, ValkeyContainer } from '@testcontainers/valkey';
 
 import { createKeyValueStore, type KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 
-const START_TIMEOUT_MS = 120_000;
+// After a restart Docker would choose another one.
+const PORT = 16_379;
 
-/** Starts the version of the cluster for the tests of a file. After `restart` only a chosen port stays the same. */
-export function startValkey(port?: number) {
-  const stores: KeyValueStore[] = [];
-  let container: StartedValkeyContainer;
+const stores: KeyValueStore[] = [];
+let container: StartedValkeyContainer;
 
-  beforeAll(async () => {
-    container = await new ValkeyContainer('valkey/valkey:8.1')
-      .withExposedPorts(port ? { container: 6379, host: port } : 6379)
-      .start();
-  }, START_TIMEOUT_MS);
+/** The version of the cluster. */
+export async function startValkey() {
+  container = await new ValkeyContainer('valkey/valkey:8.1').withExposedPorts({ container: 6379, host: PORT }).start();
+}
 
-  afterAll(async () => {
-    for (const store of stores) {
-      store.close();
-    }
-    await container?.stop();
-  });
+export async function stopValkey() {
+  for (const store of stores) {
+    store.close();
+  }
+  await container?.stop();
+}
 
-  return {
-    /** The connections of one more instance of the backend. */
-    connect() {
-      const store = createKeyValueStore(container.getConnectionUrl());
-      stores.push(store);
-      return store;
-    },
-    restart: () => container.restart()
-  };
+export function restartValkey() {
+  return container.restart();
+}
+
+/** The connections of one more instance of the backend. */
+export function connect() {
+  const store = createKeyValueStore(container.getConnectionUrl());
+  stores.push(store);
+  return store;
 }
 
 export async function waitUntil(isDone: () => boolean | Promise<boolean>) {

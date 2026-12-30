@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
 
 import { saveChannel, saveLive, saveStream, saveUser } from './fixtures';
-import { rolledBack } from './setup';
+import { rolledBack } from './postgres';
 
 describe('StreamDao', () => {
   it(
