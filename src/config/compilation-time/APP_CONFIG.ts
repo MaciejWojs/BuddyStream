@@ -75,6 +75,11 @@ export const APP_CONFIG = defineConfig({
   domain: {
     force_uuid_v7: true,
     limits: {
+      alerts: {
+        /** After an error status. After a lost connection the browser tries again by itself. */
+        reconnect_ms: 10_000,
+        shown_ms: 6_000
+      },
       users: {
         min_username_length: 3,
         max_username_length: 30,

@@ -1,0 +1,72 @@
+import { createRoute, z } from '@hono/zod-openapi';
+
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.requests.schema';
+import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
+import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
+import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
+
+import { alertParamsSchema, alertsPageParamsSchema } from '../schemas/alerts.schema';
+
+const security = [{ [APP_CONFIG.http.accessTokenCookie.scheme]: [] }];
+
+export const alertsPageRoute = createRoute({
+  method: 'get',
+  path: '/{username}',
+  tags: ['Alerts'],
+  summary: 'Page with the alerts of a streamer, for a browser source in OBS',
+  description: 'Public, because it shows only what is meant for the picture of the stream.',
+  request: {
+    params: alertsPageParamsSchema
+  },
+  responses: {
+    200: {
+      description: 'Transparent page that shows the alerts one after another',
+      content: { 'text/html': { schema: z.string() } }
+    },
+    ...domainNotFoundResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const watchAlertsRoute = createRoute({
+  method: 'get',
+  path: '/{username}/events',
+  tags: ['Alerts'],
+  summary: 'Server-Sent Events with the alerts of a streamer',
+  description: 'Each `alert` event carries ready HTML.',
+  request: {
+    params: alertsPageParamsSchema
+  },
+  responses: {
+    200: {
+      description: 'Open stream of events',
+      content: { 'text/event-stream': { schema: z.string() } }
+    },
+    ...domainNotFoundResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const testAlertRoute = createRoute({
+  method: 'post',
+  path: '/me/alerts/{kind}/test',
+  tags: ['Alerts'],
+  summary: 'Show an alert about yourself on your page with alerts',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema
+  },
+  responses: {
+    204: {
+      description: 'Alert sent'
+    },
+    ...unauthorizedResponse,
+    ...domainNotFoundResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});

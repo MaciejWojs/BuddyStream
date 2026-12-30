@@ -10,6 +10,7 @@ import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryF
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { Metrics } from '@/infrastructure/metrics/Metrics';
+import { createAlertsRouter, createOwnAlertsRouter } from '@/modules/alerts/api/alerts.routes';
 import { createAuthRouter } from '@/modules/auth/api/auth.routes';
 import { createModeratorsRouter } from '@/modules/authorization/api/moderators.routes';
 import { createPermissionsRouter } from '@/modules/authorization/api/permissions.routes';
@@ -101,10 +102,12 @@ export function createHttpApp(
 
   const mounted = app
     .route('/', createDiscoveryRouter(useCases))
+    .route('/alerts', createAlertsRouter(useCases))
     .route('/auth', createAuthRouter(useCases))
     .route('/users', createUsersRouter(useCases))
     .route('/users', createFollowsRouter(useCases))
     .route('/users', createOwnChannelRouter(useCases))
+    .route('/users', createOwnAlertsRouter(useCases))
     .route('/users', createModeratorsRouter(useCases))
     .route('/users', createPermissionsRouter(useCases))
     .route('/channels', createChannelsRouter(useCases))

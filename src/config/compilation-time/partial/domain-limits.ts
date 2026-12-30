@@ -6,6 +6,10 @@ const positiveInt = z.int().positive();
 export const domainLimitsSchema = z.strictObject({
   force_uuid_v7: z.boolean().default(false),
   limits: z.strictObject({
+    alerts: z.strictObject({
+      reconnect_ms: positiveInt,
+      shown_ms: positiveInt
+    }),
     users: z.strictObject({
       min_username_length: positiveInt,
       max_username_length: positiveInt,

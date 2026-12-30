@@ -1,4 +1,5 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
+import { AlertUseCases } from '@/modules/alerts/application/AlertUseCases';
 import { AuthUseCases } from '@/modules/auth/application/AuthUseCases';
 import { AuthorizationUseCases } from '@/modules/authorization/application/AuthorizationUseCases';
 import { ChannelUseCases } from '@/modules/channels/application/ChannelUseCases';
@@ -11,6 +12,8 @@ import { UserUseCases } from '@/modules/users/application/UserUseCases';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 export class UseCaseFactory {
+  readonly alerts: AlertUseCases;
+
   readonly auth: AuthUseCases;
 
   readonly authorization: AuthorizationUseCases;
@@ -30,6 +33,7 @@ export class UseCaseFactory {
   readonly users: UserUseCases;
 
   constructor(repositories: IRepositoryFactory, events: IDomainEvents) {
+    this.alerts = new AlertUseCases(repositories, events);
     this.auth = new AuthUseCases(repositories, events);
     this.authorization = new AuthorizationUseCases(repositories, events);
     this.channels = new ChannelUseCases(repositories);
