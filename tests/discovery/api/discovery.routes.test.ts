@@ -60,6 +60,11 @@ describe('GET /channels/{username}', () => {
     const { api } = await setup();
     expect(statusCode(await api.channels[':username'].$get({ param: { username: 'nobody' } }))).toBe(404);
   });
+
+  it('refuses a name with the NUL character', async () => {
+    const { api } = await setup();
+    expect(statusCode(await api.channels[':username'].$get({ param: { username: 'a%00b' } }))).toBe(422);
+  });
 });
 
 describe('GET /users/me/following', () => {
