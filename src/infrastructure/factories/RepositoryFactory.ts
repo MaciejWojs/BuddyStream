@@ -22,6 +22,8 @@ import { StatisticsRepository } from '@/modules/statistics/infrastructure/reposi
 import { ViewerCountRepository } from '@/modules/statistics/infrastructure/repository/ViewerCount.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
 import { UserRepository } from '@/modules/users/infrastructure/repository/User.repository';
+import { type IImageJobs } from '@/shared/media/imageJobs';
+import { ImageUploads } from '@/shared/media/ImageUploads';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
 import { type Broadcasting } from '@/shared/video/Broadcasting';
 
@@ -34,6 +36,7 @@ export class RepositoryFactory implements IRepositoryFactory {
   constructor(
     private readonly dao: IDbDaoFactory,
     private readonly media: IMediaStorage,
+    private readonly imageJobs: IImageJobs,
     private readonly cache?: ChatBlockCache & HashStore,
     private readonly live?: Broadcasting
   ) {
@@ -85,6 +88,10 @@ export class RepositoryFactory implements IRepositoryFactory {
     return new GlobalUserRoleRepository(this.dao.globalUserRoleDao());
   }
 
+  imageUploads() {
+    return new ImageUploads(this.media, this.imageJobs);
+  }
+
   mediaStorage() {
     return this.media;
   }
@@ -118,7 +125,9 @@ export class RepositoryFactory implements IRepositoryFactory {
   }
 
   transaction<T>(work: (repositories: IRepositoryFactory) => Promise<T>): Promise<T> {
-    return this.dao.transaction((dao) => work(new RepositoryFactory(dao, this.media, this.cache, this.live)));
+    return this.dao.transaction((dao) =>
+      work(new RepositoryFactory(dao, this.media, this.imageJobs, this.cache, this.live))
+    );
   }
 
   userRepository() {

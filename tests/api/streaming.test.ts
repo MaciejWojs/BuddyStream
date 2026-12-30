@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { appTest } from '../appTestContext';
 import { maxStreamTextLength, openStreaming, statusCode, userId } from './streamingClient';
 
 const PNG = Buffer.from(
@@ -206,14 +207,8 @@ describe('streaming HTTP API', () => {
       form: { image: new File([PNG], 'thumb.png', { type: 'image/png' }) },
       param: { streamId }
     });
-    expect(updated.status).toBe(200);
-    if (updated.status !== 200) {
-      throw new Error('thumbnail was not stored');
-    }
-    const thumbnail = await updated.json();
-    expect(thumbnail.thumbnail_key.startsWith(`thumbnails/${streamId}`)).toBe(true);
-    expect(thumbnail.thumbnail_placeholder.startsWith('data:image/')).toBe(true);
-    expect(media.size).toBe(2);
+    expect(updated.status).toBe(202);
+    expect(appTest().imageJobs).toMatchObject([{ context: { kind: 'thumbnail', streamId }, keepGif: false }]);
   });
 
   it('hides a missing stream and a stream owned by someone else', async () => {

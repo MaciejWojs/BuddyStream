@@ -9,6 +9,7 @@ import { ChangeEmail } from './ChangeEmail';
 import { ChangeUsername } from './ChangeUsername';
 import { GetUserInformation } from './GetUserInformation';
 import { ListBlockedUsers } from './ListBlockedUsers';
+import { SaveAvatar } from './SaveAvatar';
 import { UnblockUser } from './UnblockUser';
 
 export class UserUseCases {
@@ -24,7 +25,7 @@ export class UserUseCases {
   }
 
   changeAvatar() {
-    return new ChangeAvatar(this.repositories.userRepository(), this.repositories.mediaStorage());
+    return new ChangeAvatar(this.repositories.userRepository(), this.repositories.imageUploads());
   }
 
   changeEmail() {
@@ -41,6 +42,10 @@ export class UserUseCases {
 
   listBlockedUsers() {
     return new ListBlockedUsers(this.repositories.userRepository(), this.requireGlobalPermission);
+  }
+
+  saveAvatar() {
+    return new SaveAvatar(this.repositories.userRepository());
   }
 
   unblockUser() {

@@ -50,19 +50,5 @@ export const streamDetailsPayloadSchema = z.compile(
     .openapi('StreamDetails')
 );
 
-export const streamThumbnailPayloadSchema = z.compile(
-  z
-    .object({
-      thumbnail_key: z.string().openapi({
-        description: 'Key of the thumbnail in the assets storage'
-      }),
-      thumbnail_placeholder: z.string().openapi({
-        description: 'Placeholder for the thumbnail'
-      })
-    })
-    .openapi('StreamThumbnail')
-);
-
 export type StreamPayload = z.infer<typeof streamPayloadSchema>;
 export type StreamDetailsPayload = z.infer<typeof streamDetailsPayloadSchema>;
-export type StreamThumbnailPayload = z.infer<typeof streamThumbnailPayloadSchema>;

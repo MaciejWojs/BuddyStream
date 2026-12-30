@@ -19,7 +19,7 @@ import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
 import { endStreamRoute } from './openapi/endStream';
 import { getStreamRoute } from './openapi/getStream';
-import { StreamDetailsPayload, StreamPayload, StreamThumbnailPayload } from './schemas/streams.responses.schema';
+import { StreamDetailsPayload, StreamPayload } from './schemas/streams.responses.schema';
 
 export function toStream(stream: Stream): StreamPayload {
   return {
@@ -49,16 +49,6 @@ function toDetails({
     thumbnail_key: stream.thumbnailKey?.value ?? null,
     thumbnail_placeholder: stream.thumbnailPlaceholder,
     viewers
-  };
-}
-
-function toThumbnail(stream: Stream): StreamThumbnailPayload {
-  if (!stream.thumbnailKey || stream.thumbnailPlaceholder === null) {
-    throw new Error('Thumbnail was not stored');
-  }
-  return {
-    thumbnail_key: stream.thumbnailKey.value,
-    thumbnail_placeholder: stream.thumbnailPlaceholder
   };
 }
 
@@ -111,8 +101,8 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       const { streamId } = c.req.valid('param');
       const { image } = c.req.valid('form');
       const command = useCases.streams.changeStreamThumbnail();
-      const stream = await command.execute(new UserId(session.sub), new StreamId(streamId), image);
-      return c.json(toThumbnail(stream), 200);
+      await command.execute(new UserId(session.sub), new StreamId(streamId), image);
+      return c.body(null, 202);
     })
     .openapi(endStreamRoute, async (c) => {
       const session = requireSession(c);

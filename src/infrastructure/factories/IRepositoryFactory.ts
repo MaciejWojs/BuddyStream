@@ -17,6 +17,7 @@ import { type IStatisticsRepository } from '@/modules/statistics/domain/reposito
 import { type IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { type IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
+import { type ImageUploads } from '@/shared/media/ImageUploads';
 import { type IMediaStorage } from '@/shared/media/IMediaStorage';
 import { type Broadcasting } from '@/shared/video/Broadcasting';
 
@@ -33,6 +34,7 @@ export interface IRepositoryFactory {
   globalRolePermissionRepository(): IGlobalRolePermissionRepository;
   globalRoleRepository(): IGlobalRoleRepository;
   globalUserRoleRepository(): IGlobalUserRoleRepository;
+  imageUploads(): ImageUploads;
   mediaStorage(): IMediaStorage;
   permissionRepository(): IPermissionRepository;
   refreshTokenRepository(): IRefreshTokenRepository;

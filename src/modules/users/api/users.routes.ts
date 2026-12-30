@@ -51,8 +51,8 @@ export function createUsersRouter(useCases: UseCaseFactory) {
 
       const { image } = c.req.valid('form');
       const command = useCases.users.changeAvatar();
-      const user = await command.execute(new UserId(session.sub), image);
-      return c.json(toProfile(user), 200);
+      await command.execute(new UserId(session.sub), image);
+      return c.body(null, 202);
     })
     .openapi(listBlockedUsersRoute, async (c) => {
       const session = requireSession(c);

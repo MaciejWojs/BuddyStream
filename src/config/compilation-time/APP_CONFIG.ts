@@ -91,6 +91,13 @@ export const APP_CONFIG = defineConfig({
         reconnect_ms: 10_000,
         shown_ms: 6_000
       },
+      images: {
+        max_bytes: 10 * 1024 * 1024,
+        /** Decoding takes up to 4 bytes of memory for each pixel, however small the file is. */
+        max_pixels: 50_000_000,
+        /** In pixels, from the smallest. The frontend has the same list in `app/utils/images.ts`. */
+        widths: { alerts: [256, 1024], avatars: [64, 256, 512], thumbnails: [320, 640, 1280] }
+      },
       users: {
         min_username_length: 3,
         max_username_length: 30,

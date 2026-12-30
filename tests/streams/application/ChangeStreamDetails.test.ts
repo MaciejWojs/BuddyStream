@@ -36,10 +36,12 @@ describe('ChangeStreamDetails', () => {
     const heard = listen();
 
     const changed = await changeStreamDetails.execute(owner.userId, stream.id, title, description);
-    const { thumbnailKey, thumbnailPlaceholder } = await changeThumbnail.execute(owner.userId, stream.id, PNG);
+    await changeThumbnail.execute(owner.userId, stream.id, new Blob([PNG]));
+    await appTest().finishImages();
 
     expect(changed.status.value).toBe('live');
-    expect((await streams.findById(stream.id))?.title.value).toBe('Noc w lesie');
+    const { thumbnailKey, thumbnailPlaceholder, title: saved } = (await streams.findById(stream.id))!;
+    expect(saved.value).toBe('Noc w lesie');
     const room = streamRoom(stream.id.value);
     const details = { description: 'Słuchamy sów', streamId: stream.id.value, title: 'Noc w lesie' };
     expect(heard).toEqual([

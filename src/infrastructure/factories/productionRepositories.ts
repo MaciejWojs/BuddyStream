@@ -1,7 +1,9 @@
 import { IvsClient } from '@aws-sdk/client-ivs';
+import { SQSClient } from '@aws-sdk/client-sqs';
 
 import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type HashStore } from '@/infrastructure/key-value/HashStore';
+import { SqsQueue } from '@/infrastructure/queue/SqsQueue';
 import { type ChatBlockCache } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 import { LiveVideoIvs } from '@/shared/video/LiveVideoIvs';
@@ -14,7 +16,29 @@ import { RepositoryFactory } from './RepositoryFactory';
 const IVS_TIMEOUT_MS = 3_000;
 
 export function productionRepositories(cache?: ChatBlockCache & HashStore) {
-  return new RepositoryFactory(new DbDaoFactory(), createMediaStorageS3(s3Config()), cache, broadcasting());
+  const { jobs } = imageQueues();
+  return new RepositoryFactory(
+    new DbDaoFactory(),
+    createMediaStorageS3(s3Config()),
+    { send: (job) => jobs.send(JSON.stringify(job)) },
+    cache,
+    broadcasting()
+  );
+}
+
+/** With the same account as the bucket. The address of a queue says also where its SQS is. */
+export function imageQueues() {
+  const env = EnvProvider.getInstance();
+  const { accessKeyId, region, secretAccessKey, sessionToken } = s3Config();
+  const client = new SQSClient({
+    credentials: { accessKeyId, secretAccessKey, sessionToken },
+    endpoint: new URL(env.get('IMAGE_JOBS_QUEUE_URL')).origin,
+    region
+  });
+  return {
+    jobs: new SqsQueue(client, env.get('IMAGE_JOBS_QUEUE_URL')),
+    results: new SqsQueue(client, env.get('IMAGE_RESULTS_QUEUE_URL'))
+  };
 }
 
 function broadcasting() {

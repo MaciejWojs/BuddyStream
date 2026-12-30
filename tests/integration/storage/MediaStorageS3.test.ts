@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 
-import { storeImage } from '@/shared/media/encodeImage';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
 
 import { options, request } from './s3';
@@ -15,11 +14,13 @@ describe('MediaStorageS3', () => {
     const storage = createMediaStorageS3(options());
     const key = `avatars/ada/face.${type}`;
 
-    await storeImage(new Bun.Image(pixel), storage, 'avatars/ada/face');
+    await storage.upload(async (file) => {
+      await file(key).write(pixel);
+    });
     const stored = await request(key);
 
     expect(stored.headers.get('content-type')).toBe(`image/${type}`);
-    expect(await new Bun.Image(await stored.bytes()).metadata()).toMatchObject({ format: type, height: 1, width: 1 });
+    expect(Buffer.from(await stored.bytes())).toEqual(pixel);
 
     await storage.delete(key);
     expect((await request(key)).status).toBe(404);

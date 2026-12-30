@@ -1,22 +1,24 @@
-import { describe, expect, it, spyOn } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { imageObjectKey } from '@/shared/media/encodeImage';
 
 import { appTest } from '../../appTestContext';
 
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64'
-);
+const PNG = new Blob([
+  Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64'
+  )
+]);
 
 describe('ChangeStreamThumbnail', () => {
-  it('stores the image and a Bun placeholder together', async () => {
-    const { streams, media, createChannel, createStream, changeThumbnail } = appTest();
+  it('changes the thumbnail when the worker has made its sizes, also if the stream started meanwhile', async () => {
+    const { changeThumbnail, createChannel, createStream, finishImages, imageJobs, markStreamLive, streams } =
+      appTest();
     const ownerId = new UserId();
     const channel = await createChannel.execute(ownerId);
     const stream = await createStream.execute(
@@ -26,39 +28,16 @@ describe('ChangeStreamThumbnail', () => {
       new StreamDescription('Rozmowa')
     );
 
-    const updated = await changeThumbnail.execute(ownerId, stream.id, PNG);
+    await changeThumbnail.execute(ownerId, stream.id, PNG);
+    const { target } = imageJobs[0]!;
+    expect(target).toStartWith(`thumbnails/${stream.id.value}/`);
+    await markStreamLive.execute(stream.id, new Date(), new IvsStreamId('st-1'));
+    await finishImages();
 
-    expect(updated.thumbnailKey?.value.startsWith(`thumbnails/${stream.id.value}/`)).toBe(true);
-    expect(updated.thumbnailPlaceholder?.startsWith('data:image/')).toBe(true);
-    const png = media.get(imageObjectKey(updated.thumbnailKey?.value ?? '', 'png'));
-    const webp = media.get(imageObjectKey(updated.thumbnailKey?.value ?? '', 'webp'));
-    expect(png?.[0]).toBe(0x89);
-    expect(webp?.[0]).toBe(0x52);
-    expect(media.size).toBe(2);
-    expect((await streams.findById(stream.id))?.thumbnailKey?.value).toBe(updated.thumbnailKey?.value);
-    expect((await streams.findById(stream.id))?.thumbnailPlaceholder).toBe(updated.thumbnailPlaceholder);
-  });
-
-  it('keeps the stream live when it started during the upload', async () => {
-    const { streams, media, createChannel, createStream, changeThumbnail, markStreamLive } = appTest();
-    const ownerId = new UserId();
-    const channel = await createChannel.execute(ownerId);
-    const stream = await createStream.execute(
-      ownerId,
-      channel.id,
-      new StreamTitle('Wieczór'),
-      new StreamDescription('Rozmowa')
-    );
-    const upload = media.upload.bind(media);
-    spyOn(media, 'upload').mockImplementationOnce(async (write) => {
-      await upload(write);
-      await markStreamLive.execute(stream.id, new Date(), new IvsStreamId('st-1'));
-    });
-
-    const updated = await changeThumbnail.execute(ownerId, stream.id, PNG);
-
-    expect(updated.status.value).toBe('live');
-    expect((await streams.findById(stream.id))?.status.value).toBe('live');
+    const saved = (await streams.findById(stream.id))!;
+    expect(saved.thumbnailKey?.value).toBe(target);
+    expect(saved.thumbnailPlaceholder).toStartWith('data:image/');
+    expect(saved.status.value).toBe('live');
   });
 
   it('leaves the stream unchanged when the bytes are not an image', async () => {
@@ -72,7 +51,7 @@ describe('ChangeStreamThumbnail', () => {
       new StreamDescription('Rozmowa')
     );
 
-    await expect(changeThumbnail.execute(ownerId, stream.id, new TextEncoder().encode('not an image'))).rejects.toEqual(
+    await expect(changeThumbnail.execute(ownerId, stream.id, new Blob(['not an image']))).rejects.toEqual(
       expect.objectContaining({ code: 'stream.thumbnail.invalid', message: 'Invalid thumbnail image' })
     );
     expect((await streams.findById(stream.id))?.thumbnailKey).toBeNull();

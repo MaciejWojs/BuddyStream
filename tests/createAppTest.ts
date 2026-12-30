@@ -1,6 +1,8 @@
+import { finishImage } from '@/bootstrap/finishImage';
 import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { type ImageJob } from '@/shared/media/imageJobs';
 import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 
 import { DbDaoFactoryTest } from './infrastructure/factories/DbDaoFactoryTest';
@@ -13,13 +15,31 @@ export function createAppTest() {
   const recordings = new RecordingsTest();
   const video = new LiveVideoTest();
   const dao = new DbDaoFactoryTest();
-  const repositories = new RepositoryFactory(dao, media, undefined, {
+  const imageJobs: ImageJob[] = [];
+  const send = async (job: ImageJob) => {
+    imageJobs.push(job);
+  };
+  const repositories = new RepositoryFactory(dao, media, { send }, undefined, {
     keys: new StreamKeyCipher('ab'.repeat(32)),
     recordings,
     video
   });
   const events = new DomainEvents();
   const useCases = new UseCaseFactory(repositories, events);
+
+  /** What the worker does, but the files have no content. */
+  async function finishImages(status: 'done' | 'failed' = 'done') {
+    for (const { context, source, target, widths } of imageJobs.splice(0)) {
+      if (status === 'done') {
+        await media.upload(async (file) => {
+          await Promise.all(widths.map((width) => file(`${target}-${width}.webp`).write('image')));
+        });
+      }
+      await media.delete(source);
+      const image = { format: 'webp', placeholder: 'data:image/png;base64,', status: 'done' } as const;
+      await finishImage(useCases, events, { context, target, ...(status === 'done' ? image : { status }) });
+    }
+  }
 
   return {
     assignGlobalRole: useCases.authorization.assignGlobalRole(),
@@ -36,6 +56,7 @@ export function createAppTest() {
     createStream: useCases.streams.createStream(),
     editChatMessage: useCases.chat.editChatMessage(),
     events,
+    finishImages,
     getChannelIngest: useCases.channels.getChannelIngest(),
     getChatAccess: useCases.chat.getChatAccess(),
     getGlobalUserPermission: useCases.authorization.getGlobalUserPermission(),
@@ -45,6 +66,7 @@ export function createAppTest() {
     getStreamerUserRoles: useCases.authorization.getStreamerUserRoles(),
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
+    imageJobs,
     joinChat: useCases.chat.joinChat(),
     loginUser: useCases.auth.loginUser(),
     logoutUser: useCases.auth.logoutUser(),

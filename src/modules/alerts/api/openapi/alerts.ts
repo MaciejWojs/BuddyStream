@@ -8,7 +8,6 @@ import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/o
 
 import {
   alertImageBodySchema,
-  alertImagePayloadSchema,
   alertParamsSchema,
   alertSettingsBodySchema,
   alertSettingsPayloadSchema,
@@ -138,9 +137,8 @@ export const changeAlertImageRoute = createRoute({
     }
   },
   responses: {
-    200: {
-      description: 'Image changed. A GIF keeps its animation',
-      content: { 'application/json': { schema: alertImagePayloadSchema } }
+    202: {
+      description: 'Image accepted. It changes with the SSE event `image_processed`. A GIF keeps its animation'
     },
     ...unauthorizedResponse,
     ...domainValidationResponse,

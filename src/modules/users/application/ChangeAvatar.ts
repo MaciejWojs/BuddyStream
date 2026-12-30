@@ -1,49 +1,22 @@
-import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
-import { type ImageSource, isImage, storeImage } from '@/shared/media/encodeImage';
-import { type IMediaStorage } from '@/shared/media/IMediaStorage';
-import { mediaKey } from '@/shared/media/mediaKey';
+import { type ImageUploads } from '@/shared/media/ImageUploads';
 
-import { User } from '../domain/entities/User';
 import { UserError } from '../domain/errors/UserErrors';
 import { IUserRepository } from '../domain/repositories/IUser.repository';
 import { UserId } from '../domain/value-objects/UserId';
 
-const MAX_AVATAR_KEY_LENGTH = APP_CONFIG.database.limits.shared.max_assets_key_length;
-
+/** The avatar changes later, in `SaveAvatar`, when the worker has made its sizes. */
 export class ChangeAvatar {
   constructor(
     private readonly userRepository: IUserRepository,
-    private readonly mediaStorage: IMediaStorage
+    private readonly imageUploads: ImageUploads
   ) {}
 
-  async execute(userId: UserId, image: ImageSource): Promise<User> {
-    const user = await this.userRepository.findById(userId);
-    if (!user) {
+  async execute(userId: UserId, image: Blob) {
+    if (!(await this.userRepository.findById(userId))) {
       throw new UserError('user.not_found');
     }
-
-    const key = mediaKey('avatars', user.userId.value);
-    if (key.length > MAX_AVATAR_KEY_LENGTH) {
+    if (!(await this.imageUploads.accept(image, 'avatars', userId.value, { kind: 'avatar', userId: userId.value }))) {
       throw new UserError('user.avatar.invalid');
     }
-
-    const isValidImage = await isImage(image);
-
-    if (!isValidImage) {
-      throw new UserError('user.avatar.invalid');
-    }
-
-    const decoded = new Bun.Image(image);
-    let placeholder: string;
-    try {
-      placeholder = await decoded.placeholder();
-    } catch {
-      throw new UserError('user.avatar.invalid');
-    }
-
-    await storeImage(decoded, this.mediaStorage, key);
-    return this.userRepository.change(userId, (current) =>
-      current.changeAvatarKey(key).changeAvatarPlaceholder(placeholder)
-    );
   }
 }

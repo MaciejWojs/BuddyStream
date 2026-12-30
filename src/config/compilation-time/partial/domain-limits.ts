@@ -16,6 +16,15 @@ export const domainLimitsSchema = z.strictObject({
       reconnect_ms: positiveInt,
       shown_ms: positiveInt
     }),
+    images: z.strictObject({
+      max_bytes: positiveInt,
+      max_pixels: positiveInt,
+      widths: z.strictObject({
+        alerts: positiveInt.array(),
+        avatars: positiveInt.array(),
+        thumbnails: positiveInt.array()
+      })
+    }),
     users: z.strictObject({
       min_username_length: positiveInt,
       max_username_length: positiveInt,

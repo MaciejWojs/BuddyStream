@@ -88,13 +88,13 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
 
       const { image } = c.req.valid('form');
       const command = useCases.alerts.changeAlertImage();
-      const imageKey = await command.execute(new UserId(session.sub), c.req.valid('param').kind, image);
-      return c.json({ image_key: imageKey }, 200);
+      await command.execute(new UserId(session.sub), c.req.valid('param').kind, image);
+      return c.body(null, 202);
     })
     .openapi(removeAlertImageRoute, async (c) => {
       const session = requireSession(c);
 
-      const command = useCases.alerts.changeAlertImage();
+      const command = useCases.alerts.saveAlertImage();
       await command.execute(new UserId(session.sub), c.req.valid('param').kind, null);
       return c.body(null, 204);
     })
