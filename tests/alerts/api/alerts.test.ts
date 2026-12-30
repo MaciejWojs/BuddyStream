@@ -62,3 +62,42 @@ describe('/alerts/{username}', () => {
     expect(statusCode(await test.$post({ ...forged, param: { kind: 'follow' } }))).toBe(401);
   });
 });
+
+describe('/users/me/alerts', () => {
+  async function setup() {
+    const { client, reader, session } = await openAlerts();
+    const alerts = client.api.v1.users.me.alerts;
+    return {
+      change: (json: { enabled: boolean; message: string }) =>
+        alerts[':kind'].$put({ ...session, json, param: { kind: 'follow' } }),
+      list: async () => (await alerts.$get(session)).json(),
+      reader,
+      test: () => alerts[':kind'].test.$post({ ...session, param: { kind: 'follow' } })
+    };
+  }
+
+  it('starts with the default ones, without alerts about bans', async () => {
+    const { list } = await setup();
+    expect(await list()).toEqual([
+      { enabled: true, kind: 'follow', message: '{nick} obserwuje kanał' },
+      { enabled: true, kind: 'moderator', message: '{nick} dołącza do moderatorów' },
+      { enabled: false, kind: 'ban', message: '{nick} dostaje blokadę na czacie' }
+    ]);
+  });
+
+  it('changes what an alert says, and tests it also when it is turned off', async () => {
+    const { change, list, reader, test } = await setup();
+    expect(statusCode(await change({ enabled: false, message: ' Cześć, {nick}! ' }))).toBe(204);
+    expect(await list()).toContainEqual({ enabled: false, kind: 'follow', message: 'Cześć, {nick}!' });
+
+    await test();
+    expect((await reader.read()).value).toContain('Cześć, <strong>ada</strong>!');
+  });
+
+  it.each(['  ', 'x'.repeat(201)])('refuses the message %p', async (message) => {
+    const { change } = await setup();
+    const response = await change({ enabled: true, message });
+    expect(statusCode(response)).toBe(422);
+    expect(await response.json()).toMatchObject({ code: 'alert.message.invalid' });
+  });
+});

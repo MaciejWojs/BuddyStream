@@ -1,4 +1,5 @@
 import { type DatabaseClient, db as database } from '@/infrastructure/db/client';
+import { AlertSettingsDao } from '@/modules/alerts/infrastructure/dao/AlertSettings.dao';
 import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
 import { GlobalRoleDao } from '@/modules/authorization/infrastructure/dao/GlobalRole.dao';
 import { GlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/GlobalRolePermission.dao';
@@ -23,6 +24,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   channelDao() {
     return new ChannelDao(this.db);
+  }
+
+  alertSettingsDao() {
+    return new AlertSettingsDao(this.db);
   }
 
   chatBlockDao() {

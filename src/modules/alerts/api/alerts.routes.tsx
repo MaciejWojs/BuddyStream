@@ -11,8 +11,15 @@ import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
+import { AlertMessage } from '../domain/value-objects/AlertMessage';
 import { AlertsPage } from './AlertsPage';
-import { alertsPageRoute, testAlertRoute, watchAlertsRoute } from './openapi/alerts';
+import {
+  alertsPageRoute,
+  changeAlertSettingsRoute,
+  listAlertSettingsRoute,
+  testAlertRoute,
+  watchAlertsRoute
+} from './openapi/alerts';
 
 type PageENV = ENV & { Variables: SecureHeadersVariables };
 
@@ -46,14 +53,33 @@ export function createAlertsRouter(useCases: UseCaseFactory) {
 }
 
 export function createOwnAlertsRouter(useCases: UseCaseFactory) {
-  const ownAlertsRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(testAlertRoute, async (c) => {
-    const session = requireSession(c);
+  const ownAlertsRouter = new OpenAPIHono<ENV>({ defaultHook })
+    .openapi(listAlertSettingsRoute, async (c) => {
+      const session = requireSession(c);
 
-    const command = useCases.alerts.raiseAlert();
-    const streamerId = new UserId(session.sub);
-    await command.execute(streamerId, c.req.valid('param').kind, streamerId);
-    return c.body(null, 204);
-  });
+      const settings = await useCases.alerts.listAlertSettings().execute(new UserId(session.sub));
+      return c.json(
+        settings.map(({ enabled, kind, message }) => ({ enabled, kind, message: message.value })),
+        200
+      );
+    })
+    .openapi(changeAlertSettingsRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { enabled, message } = c.req.valid('json');
+      const { kind } = c.req.valid('param');
+      const command = useCases.alerts.changeAlertSettings();
+      await command.execute(new UserId(session.sub), kind, enabled, new AlertMessage(message));
+      return c.body(null, 204);
+    })
+    .openapi(testAlertRoute, async (c) => {
+      const session = requireSession(c);
+
+      const command = useCases.alerts.raiseAlert();
+      const streamerId = new UserId(session.sub);
+      await command.execute(streamerId, c.req.valid('param').kind, streamerId, { isTest: true });
+      return c.body(null, 204);
+    });
 
   return ownAlertsRouter;
 }

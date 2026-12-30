@@ -54,7 +54,7 @@ export function startRealtime(
     (...command) => metrics.socketCommandHandled(...command)
   );
   broadcastAlerts(events, alertEvents);
-  raiseAlerts(events, useCases.alerts.raiseAlert(), store ?? memoryExpiringStore());
+  raiseAlerts(events, useCases.alerts.raiseAlert(), repositories.channelRepository(), store ?? memoryExpiringStore());
   broadcastChat(events, socketServer);
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);

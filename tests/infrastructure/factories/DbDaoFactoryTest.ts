@@ -1,5 +1,6 @@
 import { type IDbDaoFactory } from '@/infrastructure/factories/IDbDaoFactory';
 
+import { AlertSettingsDaoTest } from '../../alerts/dao/AlertSettings.dao.test';
 import { RefreshTokenDaoTest } from '../../auth/dao/RefreshToken.dao.test';
 import { GlobalRoleDaoTest } from '../../authorization/dao/GlobalRole.dao.test';
 import { GlobalRolePermissionDaoTest } from '../../authorization/dao/GlobalRolePermission.dao.test';
@@ -19,6 +20,8 @@ import { UserDaoTest } from '../../users/dao/User.dao.test';
 
 export class DbDaoFactoryTest implements IDbDaoFactory {
   private channels: ChannelDaoTest | undefined;
+
+  private alertSettings: AlertSettingsDaoTest | undefined;
 
   private chatBlocks: ChatBlockDaoTest | undefined;
 
@@ -49,6 +52,11 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   channelDao() {
     this.channels ??= new ChannelDaoTest();
     return this.channels;
+  }
+
+  alertSettingsDao() {
+    this.alertSettings ??= new AlertSettingsDaoTest();
+    return this.alertSettings;
   }
 
   chatBlockDao() {

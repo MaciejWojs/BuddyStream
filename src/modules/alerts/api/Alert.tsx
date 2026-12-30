@@ -1,6 +1,6 @@
 import { Fragment } from 'hono/jsx';
 
-import { NICK } from '../domain/alertMessages';
+import { NICK } from '../domain/value-objects/AlertMessage';
 
 export type AlertProps = { message: string; nick: string };
 
