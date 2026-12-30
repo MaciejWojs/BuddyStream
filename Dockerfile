@@ -1,30 +1,28 @@
 FROM docker.io/oven/bun:1.5.0-alpine AS builder
 WORKDIR /build
 
+# Before the sources, so that a change in them does not install the packages again.
 COPY package.json bun.lock ./
-RUN bun pm fetch
+RUN bun install --frozen-lockfile --ignore-scripts
 
-COPY . .
-RUN bun install --offline --frozen-lockfile --ignore-scripts
-RUN bun build --check src/ --minify --compile --bytecode --no-compile-autoload-bunfig --outfile app --target bun
+COPY tsconfig.json ./
+COPY src ./src
+RUN bun build --check src/ --minify --compile --trim --bytecode --no-compile-autoload-bunfig --outfile app --target bun
 
-FROM docker.io/oven/bun:1.5.0-alpine
+# The compiled application has its own Bun.
+FROM docker.io/library/alpine:3.24
 
-RUN addgroup -S backend-group && \
+RUN apk add --no-cache libstdc++ && \
+addgroup -S backend-group && \
 adduser -S -D -H -G backend-group backend-user
 
-COPY --chown=root:root --chmod=555 --from=docker.io/arigaio/atlas:1.3.0-distroless /atlas /usr/local/bin/atlas
+# From the least to the most often changed.
+COPY --chmod=555 --from=docker.io/arigaio/atlas:1.3.0-distroless /atlas /usr/local/bin/atlas
 
 WORKDIR /backend
 
-COPY --chown=root:root --chmod=555 \
-    --from=builder /build/app /backend/app
-
-COPY --chown=root:root --chmod=555 \
-    --from=builder /build/package.json /backend/package.json
-
-COPY --chown=root:root --chmod=555 \
-    atlas/migrations /backend/atlas/migrations
+COPY --chmod=555 atlas/migrations ./atlas/migrations
+COPY --chmod=555 --from=builder /build/app ./app
 
 USER backend-user:backend-group
 
