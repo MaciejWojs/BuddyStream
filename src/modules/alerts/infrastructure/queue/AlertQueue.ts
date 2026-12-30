@@ -5,10 +5,11 @@ import { type HashStore } from '@/infrastructure/key-value/HashStore';
 import { type ExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
+import { AlertKind } from '../../domain/AlertKind';
 import { QueuedAlert, queuedAlertSchema } from '../../domain/QueuedAlert';
 import { IAlertQueue } from '../../domain/repositories/IAlertQueue';
 
-const { queued_seconds: QUEUED_SECONDS } = APP_CONFIG.domain.limits.alerts;
+const { queued_seconds: QUEUED_SECONDS, throttle_seconds: THROTTLE_SECONDS } = APP_CONFIG.domain.limits.alerts;
 
 const waitingSchema = z.compile(z.object({ alert: queuedAlertSchema, expiresAt: z.number() }));
 
@@ -44,6 +45,10 @@ export class AlertQueue implements IAlertQueue {
     const [playing, waiting] = await Promise.all([this.playing(streamerId), this.waiting(streamerId)]);
     // It is in both places for a moment.
     return { playing, waiting: waiting.filter(({ id }) => id !== playing?.id) };
+  }
+
+  letIn(streamerId: UserId, kind: AlertKind) {
+    return this.store.setIfAbsent(`alerts:throttle:${kind}:${streamerId.value}`, '1', THROTTLE_SECONDS);
   }
 
   async remove(streamerId: UserId, alertId: string) {

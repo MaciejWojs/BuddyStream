@@ -91,7 +91,9 @@ export const APP_CONFIG = defineConfig({
         queued_seconds: 120,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
-        shown_seconds: 6
+        shown_seconds: 6,
+        /** At most one alert about a follower, and one about a ban, for each streamer. The others are dropped. */
+        throttle_seconds: 30
       },
       images: {
         max_bytes: 10 * 1024 * 1024,

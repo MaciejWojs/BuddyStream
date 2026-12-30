@@ -72,3 +72,15 @@ it('raises no alert of a kind that the streamer has turned off', async () => {
   await Bun.sleep(0);
   expect(raised).toEqual([]);
 });
+
+it('raises an alert only about the first of many followers', async () => {
+  const { ada, bob, raised, useCases } = await setup();
+  const eve = account('eve', 'eve@example.com');
+  await appTest().users.save(eve);
+  await useCases.follows.followUser().execute(bob.userId, ada.userId);
+  await useCases.follows.followUser().execute(eve.userId, ada.userId);
+  await Bun.sleep(0);
+
+  expect(raised).toHaveLength(1);
+  expect((await useCases.alerts.findAlertQueue().execute(ada.userId)).waiting).toEqual([]);
+});

@@ -23,6 +23,10 @@ export class RaiseAlert {
     if (!settings.enabled && !isTest) {
       return;
     }
+    // Many at once, such as after a raid or while the chat is cleaned up. Moderators are few and the streamer adds them.
+    if (!isTest && kind !== 'moderator' && !(await this.alertQueue.letIn(streamerId, kind))) {
+      return;
+    }
     const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new UserError('user.not_found');

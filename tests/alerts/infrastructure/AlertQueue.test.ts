@@ -38,3 +38,14 @@ it('drops an alert that has waited for two minutes', async () => {
   expect((await queue.find(streamerId)).waiting).toEqual([fresh]);
   expect(await queue.startNext(streamerId)).toEqual(fresh);
 });
+
+it('lets in one alert of a kind in 30 seconds', async () => {
+  const queue = appTest().repositories.alertQueue();
+  const streamerId = new UserId();
+  expect(await queue.letIn(streamerId, 'follow')).toBe(true);
+  expect(await queue.letIn(streamerId, 'follow')).toBe(false);
+  expect(await queue.letIn(streamerId, 'ban')).toBe(true);
+  expect(await queue.letIn(new UserId(), 'follow')).toBe(true);
+  later(31);
+  expect(await queue.letIn(streamerId, 'follow')).toBe(true);
+});
