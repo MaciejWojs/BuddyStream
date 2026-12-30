@@ -57,7 +57,7 @@ describe('/users/blocked', () => {
     expect(endedSessions).toHaveLength(2);
     for (const { refreshToken } of sessions) {
       await expect(regenerate.execute(RefreshTokenHash.create(refreshToken))).rejects.toMatchObject({
-        code: 'auth.refresh_token.invalid'
+        code: 'auth.account.blocked'
       });
     }
     await expect(login()).rejects.toMatchObject({ code: 'auth.account.blocked' });
@@ -77,7 +77,7 @@ describe('/users/blocked', () => {
     await users.save(blocked!);
 
     await expect(regenerate.execute(RefreshTokenHash.create(refreshToken))).rejects.toMatchObject({
-      code: 'auth.refresh_token.invalid'
+      code: 'auth.account.blocked'
     });
   });
 
