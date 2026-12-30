@@ -17,8 +17,10 @@ import {
   alertsPageRoute,
   changeAlertImageRoute,
   changeAlertSettingsRoute,
+  changeAlertSoundRoute,
   listAlertSettingsRoute,
   removeAlertImageRoute,
+  removeAlertSoundRoute,
   testAlertRoute,
   watchAlertsRoute
 } from './openapi/alerts';
@@ -61,11 +63,12 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
 
       const settings = await useCases.alerts.listAlertSettings().execute(new UserId(session.sub));
       return c.json(
-        settings.map(({ enabled, imageKey, kind, message }) => ({
+        settings.map(({ enabled, imageKey, kind, message, soundKey }) => ({
           enabled,
           image_key: imageKey,
           kind,
-          message: message.value
+          message: message.value,
+          sound_key: soundKey
         })),
         200
       );
@@ -91,6 +94,21 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
       const session = requireSession(c);
 
       const command = useCases.alerts.changeAlertImage();
+      await command.execute(new UserId(session.sub), c.req.valid('param').kind, null);
+      return c.body(null, 204);
+    })
+    .openapi(changeAlertSoundRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { sound } = c.req.valid('form');
+      const command = useCases.alerts.changeAlertSound();
+      const soundKey = await command.execute(new UserId(session.sub), c.req.valid('param').kind, sound);
+      return c.json({ sound_key: soundKey }, 200);
+    })
+    .openapi(removeAlertSoundRoute, async (c) => {
+      const session = requireSession(c);
+
+      const command = useCases.alerts.changeAlertSound();
       await command.execute(new UserId(session.sub), c.req.valid('param').kind, null);
       return c.body(null, 204);
     })

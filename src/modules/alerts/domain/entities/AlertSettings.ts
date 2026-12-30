@@ -16,19 +16,24 @@ export class AlertSettings {
     readonly kind: AlertKind,
     readonly enabled: boolean,
     readonly message: AlertMessage,
-    readonly imageKey: string | null
+    readonly imageKey: string | null,
+    readonly soundKey: string | null
   ) {}
 
   static default(streamerId: UserId, kind: AlertKind) {
     const { enabled, message } = defaults[kind];
-    return new AlertSettings(streamerId, kind, enabled, message, null);
+    return new AlertSettings(streamerId, kind, enabled, message, null, null);
   }
 
   change(enabled: boolean, message: AlertMessage) {
-    return new AlertSettings(this.streamerId, this.kind, enabled, message, this.imageKey);
+    return new AlertSettings(this.streamerId, this.kind, enabled, message, this.imageKey, this.soundKey);
   }
 
   changeImage(imageKey: string | null) {
-    return new AlertSettings(this.streamerId, this.kind, this.enabled, this.message, imageKey);
+    return new AlertSettings(this.streamerId, this.kind, this.enabled, this.message, imageKey, this.soundKey);
+  }
+
+  changeSound(soundKey: string | null) {
+    return new AlertSettings(this.streamerId, this.kind, this.enabled, this.message, this.imageKey, soundKey);
   }
 }

@@ -6,6 +6,7 @@ import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
 import { openStreaming, statusCode, userId } from '../../api/streamingClient';
 import { appTest } from '../../appTestContext';
 import { account } from '../../authorization/application/fixtures';
+import { silentWav } from '../silentWav';
 
 async function openAlerts() {
   const { events, users } = appTest();
@@ -72,9 +73,12 @@ describe('/users/me/alerts', () => {
         alerts[':kind'].$put({ ...session, json, param: { kind: 'follow' } }),
       changeImage: (image: File) =>
         alerts[':kind'].image.$put({ ...session, form: { image }, param: { kind: 'follow' } }),
+      changeSound: (sound: File) =>
+        alerts[':kind'].sound.$put({ ...session, form: { sound }, param: { kind: 'follow' } }),
       list: async () => (await alerts.$get(session)).json(),
       reader,
       removeImage: () => alerts[':kind'].image.$delete({ ...session, param: { kind: 'follow' } }),
+      removeSound: () => alerts[':kind'].sound.$delete({ ...session, param: { kind: 'follow' } }),
       test: () => alerts[':kind'].test.$post({ ...session, param: { kind: 'follow' } })
     };
   }
@@ -82,16 +86,22 @@ describe('/users/me/alerts', () => {
   it('starts with the default ones, without alerts about bans', async () => {
     const { list } = await setup();
     expect(await list()).toEqual([
-      { enabled: true, image_key: null, kind: 'follow', message: '{nick} obserwuje kanał' },
-      { enabled: true, image_key: null, kind: 'moderator', message: '{nick} dołącza do moderatorów' },
-      { enabled: false, image_key: null, kind: 'ban', message: '{nick} dostaje blokadę na czacie' }
+      { enabled: true, image_key: null, kind: 'follow', message: '{nick} obserwuje kanał', sound_key: null },
+      { enabled: true, image_key: null, kind: 'moderator', message: '{nick} dołącza do moderatorów', sound_key: null },
+      { enabled: false, image_key: null, kind: 'ban', message: '{nick} dostaje blokadę na czacie', sound_key: null }
     ]);
   });
 
   it('changes what an alert says, and tests it also when it is turned off', async () => {
     const { change, list, reader, test } = await setup();
     expect(statusCode(await change({ enabled: false, message: ' Cześć, {nick}! ' }))).toBe(204);
-    expect(await list()).toContainEqual({ enabled: false, image_key: null, kind: 'follow', message: 'Cześć, {nick}!' });
+    expect(await list()).toContainEqual({
+      enabled: false,
+      image_key: null,
+      kind: 'follow',
+      message: 'Cześć, {nick}!',
+      sound_key: null
+    });
 
     await test();
     expect((await reader.read()).value).toContain('Cześć, <strong>ada</strong>!');
@@ -108,6 +118,18 @@ describe('/users/me/alerts', () => {
     expect(statusCode(await removeImage())).toBe(204);
     await test();
     expect((await reader.read()).value).not.toContain('<img');
+  });
+
+  it('plays the uploaded sound until it is removed', async () => {
+    const { changeSound, reader, removeSound, test } = await setup();
+    const changed = await changeSound(new File([silentWav(1)], 'a.wav'));
+    const { sound_key } = (await changed.json()) as { sound_key: string };
+    await test();
+    expect((await reader.read()).value).toContain(`<audio src=\\"http://assets/${sound_key}\\"`);
+
+    expect(statusCode(await removeSound())).toBe(204);
+    await test();
+    expect((await reader.read()).value).not.toContain('<audio');
   });
 
   it.each(['  ', 'x'.repeat(201)])('refuses the message %p', async (message) => {

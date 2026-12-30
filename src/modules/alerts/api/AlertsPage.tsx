@@ -1,23 +1,29 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 
-const { reconnect_ms: RECONNECT_MS, shown_ms: SHOWN_MS } = APP_CONFIG.domain.limits.alerts;
+const {
+  max_sound_seconds: MAX_SOUND_SECONDS,
+  reconnect_ms: RECONNECT_MS,
+  shown_ms: SHOWN_MS
+} = APP_CONFIG.domain.limits.alerts;
+const LEAVING_MS = 400;
+// A few seconds more, for the file to load.
+const MAX_SOUND_MS = (MAX_SOUND_SECONDS + 5) * 1000;
 
 // The streamer can change all of it with the custom CSS of the source in OBS.
 const styles = `
   body { margin: 0; background: transparent; font: 700 2.5rem/1.3 system-ui, sans-serif; }
   main { display: grid; place-items: center; min-height: 100vh; box-sizing: border-box; padding: 1rem; }
   .alert {
-    color: #fff; text-align: center; overflow-wrap: anywhere; animation: alert ${SHOWN_MS}ms both;
+    color: #fff; text-align: center; overflow-wrap: anywhere; animation: enter 400ms both;
     /* Readable on any picture: a dark edge around the letters and a soft shadow behind them. */
     text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 8px #000, 0 0 8px #000, 0 3px 12px #000, 0 0 32px #000;
   }
   .alert p { margin: 0; }
   .alert img { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto 0.5rem; }
   .alert strong { color: #facc15; }
-  @keyframes alert {
-    0%, 100% { opacity: 0; translate: 0 1rem; }
-    7%, 93% { opacity: 1; translate: none; }
-  }
+  .alert.leaving { animation: leave ${LEAVING_MS}ms both; }
+  @keyframes enter { from { opacity: 0; translate: 0 1rem; } }
+  @keyframes leave { to { opacity: 0; translate: 0 1rem; } }
 `;
 
 // The HTML comes from Alert, which escapes what the users have written.
@@ -27,11 +33,33 @@ const script = `
   let showing = false;
   let connected = false;
 
-  function showNext() {
-    const alert = waiting.shift();
-    showing = alert !== undefined;
-    stage.innerHTML = alert ?? '';
-    if (showing) setTimeout(showNext, ${SHOWN_MS});
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function playSound() {
+    const sound = stage.querySelector('audio');
+    if (!sound) return;
+    // The preview in the studio is silent, or the streamer would hear every sound twice: there and from OBS.
+    sound.muted = window !== top;
+    const ended = new Promise((resolve) => {
+      sound.addEventListener('ended', resolve);
+      sound.addEventListener('error', resolve);
+      // Refused in an ordinary browser until somebody clicks the page, but not in OBS.
+      sound.play().catch(resolve);
+    });
+    return Promise.race([ended, wait(${MAX_SOUND_MS})]);
+  }
+
+  // An alert stays until its sound ends, so that sounds never overlap.
+  async function showAll() {
+    showing = true;
+    while (waiting.length > 0) {
+      stage.innerHTML = waiting.shift();
+      await Promise.all([wait(${SHOWN_MS}), playSound()]);
+      stage.firstElementChild.classList.add('leaving');
+      await wait(${LEAVING_MS});
+      stage.innerHTML = '';
+    }
+    showing = false;
   }
 
   function connect() {
@@ -43,7 +71,7 @@ const script = `
     });
     source.addEventListener('alert', ({ data }) => {
       waiting.push(JSON.parse(data).html);
-      if (!showing) showNext();
+      if (!showing) showAll();
     });
     // It reconnects by itself, but not after an error status, such as during a deployment.
     source.addEventListener('error', () => {
