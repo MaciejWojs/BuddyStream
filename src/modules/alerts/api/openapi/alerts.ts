@@ -6,7 +6,12 @@ import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
-import { alertParamsSchema, alertsPageParamsSchema } from '../schemas/alerts.schema';
+import {
+  alertParamsSchema,
+  alertSettingsBodySchema,
+  alertSettingsPayloadSchema,
+  alertsPageParamsSchema
+} from '../schemas/alerts.schema';
 
 const security = [{ [APP_CONFIG.http.accessTokenCookie.scheme]: [] }];
 
@@ -66,6 +71,49 @@ export const testAlertRoute = createRoute({
     },
     ...unauthorizedResponse,
     ...domainNotFoundResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const listAlertSettingsRoute = createRoute({
+  method: 'get',
+  path: '/me/alerts',
+  tags: ['Alerts'],
+  summary: 'List your alerts of every kind',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema
+  },
+  responses: {
+    200: {
+      description: 'One entry for each kind, also when you have never changed it',
+      content: { 'application/json': { schema: alertSettingsPayloadSchema } }
+    },
+    ...unauthorizedResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const changeAlertSettingsRoute = createRoute({
+  method: 'put',
+  path: '/me/alerts/{kind}',
+  tags: ['Alerts'],
+  summary: 'Turn alerts of a kind on or off and change what they say',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema,
+    body: {
+      required: true,
+      content: { 'application/json': { schema: alertSettingsBodySchema } }
+    }
+  },
+  responses: {
+    204: {
+      description: 'Alerts changed'
+    },
+    ...unauthorizedResponse,
     ...domainValidationResponse,
     ...internalServerErrorResponse
   }

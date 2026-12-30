@@ -55,6 +55,9 @@ export const APP_CONFIG = defineConfig({
         max_username_length: 100,
         max_email_length: 100
       },
+      alerts: {
+        max_message_length: 200
+      },
       channels: {
         max_ivs_binding_length: 255
       },

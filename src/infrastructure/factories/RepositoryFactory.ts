@@ -1,4 +1,5 @@
 import { type HashStore, memoryHashStore } from '@/infrastructure/key-value/HashStore';
+import { AlertSettingsRepository } from '@/modules/alerts/infrastructure/repository/AlertSettings.repository';
 import { RefreshTokenRepository } from '@/modules/auth/infrastructure/repository/RefreshToken.repository';
 import { GlobalRoleRepository } from '@/modules/authorization/infrastructure/repository/GlobalRole.repository';
 import { GlobalRolePermissionRepository } from '@/modules/authorization/infrastructure/repository/GlobalRolePermission.repository';
@@ -37,6 +38,10 @@ export class RepositoryFactory implements IRepositoryFactory {
     private readonly live?: Broadcasting
   ) {
     this.hashes = cache ?? memoryHashStore();
+  }
+
+  alertSettingsRepository() {
+    return new AlertSettingsRepository(this.dao.alertSettingsDao());
   }
 
   broadcasting() {

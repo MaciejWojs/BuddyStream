@@ -18,6 +18,9 @@ export const databaseLimitsSchema = z.strictObject({
     max_username_length: positiveInt,
     max_email_length: positiveInt
   }),
+  alerts: z.strictObject({
+    max_message_length: positiveInt
+  }),
   channels: z.strictObject({
     max_ivs_binding_length: positiveInt
   }),

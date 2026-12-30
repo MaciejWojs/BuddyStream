@@ -43,3 +43,8 @@ export function rolledBack(run: (db: DatabaseClient) => Promise<void>) {
     });
   };
 }
+
+/** For `it` with more than one transaction. The test removes its rows by itself. */
+export function committed(run: (db: DatabaseClient) => Promise<void>) {
+  return () => run(db);
+}

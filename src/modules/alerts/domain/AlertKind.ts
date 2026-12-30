@@ -1,3 +1,3 @@
-export const alertKinds = ['follow', 'moderator'] as const;
+export const alertKinds = ['follow', 'moderator', 'ban'] as const;
 
 export type AlertKind = (typeof alertKinds)[number];

@@ -1,3 +1,4 @@
+import { type IAlertSettingsDao } from '@/modules/alerts/infrastructure/dao/IAlertSettings.dao';
 import { type IRefreshTokenDao } from '@/modules/auth/infrastructure/dao/IRefreshToken.dao';
 import { type IGlobalRoleDao } from '@/modules/authorization/infrastructure/dao/IGlobalRole.dao';
 import { type IGlobalRolePermissionDao } from '@/modules/authorization/infrastructure/dao/IGlobalRolePermission.dao';
@@ -17,6 +18,7 @@ import { type IUserDao } from '@/modules/users/infrastructure/dao/IUser.dao';
 
 export interface IDbDaoFactory {
   channelDao(): IChannelDao;
+  alertSettingsDao(): IAlertSettingsDao;
   chatBlockDao(): IChatBlockDao;
   chatMessageDao(): IChatMessageDao;
   discoveryDao(): IDiscoveryDao;
