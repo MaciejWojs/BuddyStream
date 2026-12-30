@@ -5,5 +5,7 @@ import { idCodec } from '@/shared/domain/events/codecs';
 
 export const alertDomainEvents = {
   // All that an alert shows, so that only one instance has to read it.
-  'alert.raised': z.compile(z.object({ message: z.string(), nick: z.string(), streamerId: idCodec(UserId) }))
+  'alert.raised': z.compile(
+    z.object({ imageKey: z.string().nullable(), message: z.string(), nick: z.string(), streamerId: idCodec(UserId) })
+  )
 } as const satisfies Record<`alert.${string}`, z.ZodType>;

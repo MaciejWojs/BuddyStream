@@ -7,10 +7,12 @@ const styles = `
   body { margin: 0; background: transparent; font: 700 2.5rem/1.3 system-ui, sans-serif; }
   main { display: grid; place-items: center; min-height: 100vh; box-sizing: border-box; padding: 1rem; }
   .alert {
-    margin: 0; color: #fff; text-align: center; overflow-wrap: anywhere; animation: alert ${SHOWN_MS}ms both;
+    color: #fff; text-align: center; overflow-wrap: anywhere; animation: alert ${SHOWN_MS}ms both;
     /* Readable on any picture: a dark edge around the letters and a soft shadow behind them. */
     text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 8px #000, 0 0 8px #000, 0 3px 12px #000, 0 0 32px #000;
   }
+  .alert p { margin: 0; }
+  .alert img { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto 0.5rem; }
   .alert strong { color: #facc15; }
   @keyframes alert {
     0%, 100% { opacity: 0; translate: 0 1rem; }

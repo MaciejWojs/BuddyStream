@@ -9,7 +9,7 @@ export class AlertSettingsDaoTest implements IAlertSettingsDao {
 
   async change(defaults: AlertSettingsInsert, decide: (settings: AlertSettingsSelect) => AlertSettingsInsert) {
     const key = `${defaults.user_id}:${defaults.kind}`;
-    const current = this.rows.get(key) ?? { created_at: new Date(), updated_at: null, ...defaults };
+    const current = this.rows.get(key) ?? { created_at: new Date(), image_key: null, updated_at: null, ...defaults };
     this.rows.set(key, { ...current, ...decide(current), updated_at: new Date() });
     return current;
   }

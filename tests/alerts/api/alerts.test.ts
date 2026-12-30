@@ -11,7 +11,7 @@ async function openAlerts() {
   const { events, users } = appTest();
   const ada = account('ada', 'ada@example.com');
   await users.save(ada);
-  broadcastAlerts(events, alertEvents);
+  broadcastAlerts(events, alertEvents, 'http://assets');
   const { accessToken, client, cookie } = openStreaming();
   const response = await client.api.v1.alerts[':username'].events.$get({ param: { username: 'Ada' } });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -48,7 +48,7 @@ describe('/alerts/{username}', () => {
     const [event, data] = (await reader.read()).value!.split('\n');
     expect(event).toBe('event: alert');
     expect(JSON.parse(data!.replace('data: ', ''))).toEqual({
-      html: '<p class="alert"><strong>ada</strong> obserwuje kanał</p>'
+      html: '<div class="alert"><p><strong>ada</strong> obserwuje kanał</p></div>'
     });
 
     alertEvents.close();
@@ -70,8 +70,11 @@ describe('/users/me/alerts', () => {
     return {
       change: (json: { enabled: boolean; message: string }) =>
         alerts[':kind'].$put({ ...session, json, param: { kind: 'follow' } }),
+      changeImage: (image: File) =>
+        alerts[':kind'].image.$put({ ...session, form: { image }, param: { kind: 'follow' } }),
       list: async () => (await alerts.$get(session)).json(),
       reader,
+      removeImage: () => alerts[':kind'].image.$delete({ ...session, param: { kind: 'follow' } }),
       test: () => alerts[':kind'].test.$post({ ...session, param: { kind: 'follow' } })
     };
   }
@@ -79,19 +82,32 @@ describe('/users/me/alerts', () => {
   it('starts with the default ones, without alerts about bans', async () => {
     const { list } = await setup();
     expect(await list()).toEqual([
-      { enabled: true, kind: 'follow', message: '{nick} obserwuje kanał' },
-      { enabled: true, kind: 'moderator', message: '{nick} dołącza do moderatorów' },
-      { enabled: false, kind: 'ban', message: '{nick} dostaje blokadę na czacie' }
+      { enabled: true, image_key: null, kind: 'follow', message: '{nick} obserwuje kanał' },
+      { enabled: true, image_key: null, kind: 'moderator', message: '{nick} dołącza do moderatorów' },
+      { enabled: false, image_key: null, kind: 'ban', message: '{nick} dostaje blokadę na czacie' }
     ]);
   });
 
   it('changes what an alert says, and tests it also when it is turned off', async () => {
     const { change, list, reader, test } = await setup();
     expect(statusCode(await change({ enabled: false, message: ' Cześć, {nick}! ' }))).toBe(204);
-    expect(await list()).toContainEqual({ enabled: false, kind: 'follow', message: 'Cześć, {nick}!' });
+    expect(await list()).toContainEqual({ enabled: false, image_key: null, kind: 'follow', message: 'Cześć, {nick}!' });
 
     await test();
     expect((await reader.read()).value).toContain('Cześć, <strong>ada</strong>!');
+  });
+
+  it('shows the uploaded image until it is removed', async () => {
+    const { changeImage, reader, removeImage, test } = await setup();
+    const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+    const changed = await changeImage(new File([gif], 'a.gif'));
+    const { image_key } = (await changed.json()) as { image_key: string };
+    await test();
+    expect((await reader.read()).value).toContain(`<img src=\\"http://assets/${image_key}\\" alt=\\"\\"/>`);
+
+    expect(statusCode(await removeImage())).toBe(204);
+    await test();
+    expect((await reader.read()).value).not.toContain('<img');
   });
 
   it.each(['  ', 'x'.repeat(201)])('refuses the message %p', async (message) => {

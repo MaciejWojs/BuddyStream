@@ -7,6 +7,8 @@ import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.ope
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
 import {
+  alertImageBodySchema,
+  alertImagePayloadSchema,
   alertParamsSchema,
   alertSettingsBodySchema,
   alertSettingsPayloadSchema,
@@ -112,6 +114,51 @@ export const changeAlertSettingsRoute = createRoute({
   responses: {
     204: {
       description: 'Alerts changed'
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const changeAlertImageRoute = createRoute({
+  method: 'put',
+  path: '/me/alerts/{kind}/image',
+  tags: ['Alerts'],
+  summary: 'Change the image of alerts of a kind',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema,
+    body: {
+      required: true,
+      content: { 'multipart/form-data': { schema: alertImageBodySchema } }
+    }
+  },
+  responses: {
+    200: {
+      description: 'Image changed. A GIF keeps its animation',
+      content: { 'application/json': { schema: alertImagePayloadSchema } }
+    },
+    ...unauthorizedResponse,
+    ...domainValidationResponse,
+    ...internalServerErrorResponse
+  }
+});
+
+export const removeAlertImageRoute = createRoute({
+  method: 'delete',
+  path: '/me/alerts/{kind}/image',
+  tags: ['Alerts'],
+  summary: 'Remove the image of alerts of a kind',
+  security,
+  request: {
+    cookies: accessTokenCookieSchema,
+    params: alertParamsSchema
+  },
+  responses: {
+    204: {
+      description: 'Image removed'
     },
     ...unauthorizedResponse,
     ...domainValidationResponse,

@@ -6,7 +6,13 @@ import { AlertSettingsInsert, AlertSettingsSelect } from '../dao/IAlertSettings.
 
 export class AlertSettingsMapper {
   static toDomain(row: AlertSettingsSelect): AlertSettings {
-    return new AlertSettings(new UserId(row.user_id), row.kind, row.enabled, new AlertMessage(row.message));
+    return new AlertSettings(
+      new UserId(row.user_id),
+      row.kind,
+      row.enabled,
+      new AlertMessage(row.message),
+      row.image_key
+    );
   }
 
   static toPersistence(settings: AlertSettings): AlertSettingsInsert {
@@ -14,7 +20,8 @@ export class AlertSettingsMapper {
       user_id: settings.streamerId.value,
       kind: settings.kind,
       enabled: settings.enabled,
-      message: settings.message.value
+      message: settings.message.value,
+      image_key: settings.imageKey
     };
   }
 }
