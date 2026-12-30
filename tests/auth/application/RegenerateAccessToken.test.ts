@@ -49,6 +49,20 @@ describe('RegenerateAccessToken', () => {
     expect(await tokens.findByHash(RefreshTokenHash.create(secret))).not.toBeNull();
   });
 
+  it.each(['active', 'revoked'])('tells a blocked user why the %s token does not work', async (state) => {
+    const { tokens, regenerate, users } = appTest();
+    const user = account('ada', 'ada@example.com').block();
+    await users.save(user);
+    await tokens.save(activeToken(user.userId));
+    if (state === 'revoked') {
+      await tokens.revokeAll(user.userId);
+    }
+
+    await expect(regenerate.execute(RefreshTokenHash.create(secret))).rejects.toMatchObject({
+      code: 'auth.account.blocked'
+    });
+  });
+
   it('rejects a missing refresh token', async () => {
     const { regenerate } = appTest();
 

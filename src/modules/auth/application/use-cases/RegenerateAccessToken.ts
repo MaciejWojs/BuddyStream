@@ -17,12 +17,12 @@ export class RegenerateAccessToken {
 
   async execute(refreshTokenHash: RefreshTokenHash): Promise<{ accessToken: string; accessExpiresAt: Date }> {
     const refreshToken = await this.refreshTokenRepository.findByHash(refreshTokenHash);
-    if (!refreshToken?.isActive()) {
-      throw new AuthError('auth.refresh_token.invalid');
+    const user = refreshToken && (await this.userRepository.findById(refreshToken.userId));
+    // Before the token, which the block has revoked, so that the user learns why they were signed out.
+    if (user?.isBlocked) {
+      throw new AuthError('auth.account.blocked');
     }
-    // A login that was under way during the block may have left a session.
-    const user = await this.userRepository.findById(refreshToken.userId);
-    if (!user || user.isBlocked) {
+    if (!user || !refreshToken.isActive()) {
       throw new AuthError('auth.refresh_token.invalid');
     }
 
