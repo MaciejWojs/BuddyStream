@@ -55,7 +55,7 @@ it('raises an alert about a ban only when the streamer has turned it on', async 
   expect(raised).toEqual([]);
 
   const change = useCases.alerts.changeAlertSettings();
-  await change.execute(owner.userId, 'ban', true, new AlertMessage('Żegnaj, {nick}!'));
+  await change.execute(owner.userId, 'ban', true, new AlertMessage('Żegnaj, {nick}!'), 100);
   await ban();
   expect(raised).toEqual([[owner.userId.value, 'Żegnaj, {nick}!', 'bob']]);
 });
@@ -63,7 +63,7 @@ it('raises an alert about a ban only when the streamer has turned it on', async 
 it('raises no alert of a kind that the streamer has turned off', async () => {
   const { ada, bob, raised, useCases } = await setup();
   const change = useCases.alerts.changeAlertSettings();
-  await change.execute(ada.userId, 'moderator', false, new AlertMessage('{nick}'));
+  await change.execute(ada.userId, 'moderator', false, new AlertMessage('{nick}'), 100);
   await useCases.authorization.addModerator().execute(ada.userId, bob.username);
   expect(raised).toEqual([]);
 });

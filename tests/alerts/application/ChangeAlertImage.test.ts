@@ -43,7 +43,7 @@ it('keeps every frame of a GIF', async () => {
 
 it('replaces and removes the image together with its file, and keeps the message', async () => {
   const { change, find, media, streamerId, useCases } = setup();
-  await useCases.alerts.changeAlertSettings().execute(streamerId, 'follow', false, new AlertMessage('Cześć'));
+  await useCases.alerts.changeAlertSettings().execute(streamerId, 'follow', false, new AlertMessage('Cześć'), 50);
   await change(new Blob([GIF]));
   const key = (await change(new Blob([PNG])))!;
   expect(key).toEndWith('.webp');
@@ -51,7 +51,7 @@ it('replaces and removes the image together with its file, and keeps the message
 
   await change(null);
   expect(media.size).toBe(0);
-  expect(await find()).toMatchObject({ enabled: false, imageKey: null, message: { value: 'Cześć' } });
+  expect(await find()).toMatchObject({ enabled: false, imageKey: null, message: { value: 'Cześć' }, volume: 50 });
 });
 
 it('refuses a file that is not an image, and one that is too large', async () => {

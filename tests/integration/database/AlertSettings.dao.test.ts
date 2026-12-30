@@ -23,7 +23,8 @@ it(
       enabled: false,
       image_key: 'alerts/a.gif',
       message: 'Witaj',
-      sound_key: 'alerts/a.mp3'
+      sound_key: 'alerts/a.mp3',
+      volume: 500
     }));
     expect(before).toMatchObject(row);
 
@@ -33,7 +34,8 @@ it(
       enabled: false,
       image_key: 'alerts/a.gif',
       message: 'Witaj',
-      sound_key: 'alerts/a.mp3'
+      sound_key: 'alerts/a.mp3',
+      volume: 500
     });
   })
 );

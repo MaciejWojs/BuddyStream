@@ -12,7 +12,8 @@ export class AlertSettingsMapper {
       row.enabled,
       new AlertMessage(row.message),
       row.image_key,
-      row.sound_key
+      row.sound_key,
+      row.volume
     );
   }
 
@@ -23,7 +24,8 @@ export class AlertSettingsMapper {
       enabled: settings.enabled,
       message: settings.message.value,
       image_key: settings.imageKey,
-      sound_key: settings.soundKey
+      sound_key: settings.soundKey,
+      volume: settings.volume
     };
   }
 }

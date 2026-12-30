@@ -11,7 +11,8 @@ export const alertDomainEvents = {
       message: z.string(),
       nick: z.string(),
       soundKey: z.string().nullable(),
-      streamerId: idCodec(UserId)
+      streamerId: idCodec(UserId),
+      volume: z.number()
     })
   )
 } as const satisfies Record<`alert.${string}`, z.ZodType>;

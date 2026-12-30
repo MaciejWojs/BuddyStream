@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { usernameSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 
 import { alertKinds } from '../../domain/AlertKind';
@@ -13,7 +14,12 @@ export const alertSettingsBodySchema = z.compile(
     enabled: z.boolean(),
     message: z
       .string()
-      .openapi({ description: '`{nick}` is replaced with the name of the user', example: 'Cześć, {nick}!' })
+      .openapi({ description: '`{nick}` is replaced with the name of the user', example: 'Cześć, {nick}!' }),
+    volume: z
+      .int()
+      .min(0)
+      .max(APP_CONFIG.domain.limits.alerts.max_volume_percent)
+      .openapi({ description: 'Of the sound, in percent' })
   })
 );
 
@@ -24,7 +30,8 @@ export const alertSettingsPayloadSchema = z.compile(
       image_key: z.string().nullable(),
       kind: z.enum(alertKinds),
       message: z.string(),
-      sound_key: z.string().nullable()
+      sound_key: z.string().nullable(),
+      volume: z.number()
     })
   )
 );

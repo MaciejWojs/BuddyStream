@@ -15,7 +15,7 @@ export class RaiseAlert {
 
   /** A test is shown also when the streamer has this kind turned off. */
   async execute(streamerId: UserId, kind: AlertKind, userId: UserId, { isTest = false } = {}) {
-    const { enabled, imageKey, message, soundKey } = await this.alertSettingsRepository.find(streamerId, kind);
+    const { enabled, imageKey, message, soundKey, volume } = await this.alertSettingsRepository.find(streamerId, kind);
     if (!enabled && !isTest) {
       return;
     }
@@ -28,7 +28,8 @@ export class RaiseAlert {
       message: message.value,
       nick: user.username.value,
       soundKey,
-      streamerId
+      streamerId,
+      volume
     });
   }
 }

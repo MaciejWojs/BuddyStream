@@ -1,4 +1,4 @@
-import { boolean, pgTable, primaryKey, text, uuid, varchar } from 'drizzle-orm/pg-core';
+import { boolean, pgTable, primaryKey, smallint, text, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { alertKinds } from '@/modules/alerts/domain/AlertKind';
@@ -18,6 +18,8 @@ export const alertSettings = pgTable(
     message: varchar({ length: APP_CONFIG.database.limits.alerts.max_message_length }).notNull(),
     image_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
     sound_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
+    /** In percent. */
+    volume: smallint().default(APP_CONFIG.domain.limits.alerts.default_volume_percent).notNull(),
     ...timestamps
   },
   (table) => [primaryKey({ columns: [table.user_id, table.kind] })]
