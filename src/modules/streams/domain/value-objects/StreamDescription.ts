@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { textSchema } from '@/shared/schemas/base-types';
 
 import { StreamError } from '../errors/StreamErrors';
 
 const MAX_DESCRIPTION_LENGTH = APP_CONFIG.database.limits.streams.max_description_length;
 
-const descriptionSchema = z.compile(z.string().min(1).max(MAX_DESCRIPTION_LENGTH));
+const descriptionSchema = z.compile(textSchema.min(1).max(MAX_DESCRIPTION_LENGTH));
 
 export class StreamDescription {
   private readonly description: string;

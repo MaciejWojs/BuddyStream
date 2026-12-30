@@ -170,7 +170,7 @@ describe('/users/me/alerts', () => {
     expect(statusCode(await change({ enabled: true, message: 'Cześć', volume }))).toBe(422);
   });
 
-  it.each(['  ', 'x'.repeat(201)])('refuses the message %p', async (message) => {
+  it.each(['  ', 'a\0b', 'x'.repeat(201)])('refuses the message %p', async (message) => {
     const { change } = await setup();
     const response = await change({ enabled: true, message, volume: 100 });
     expect(statusCode(response)).toBe(422);
