@@ -4,7 +4,7 @@ import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.da
 import { type ChatMessageSelect } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 
 import { saveLive, saveMessage, saveUser } from './fixtures';
-import { rolledBack } from './setup';
+import { rolledBack } from './postgres';
 
 function log(messages: ChatMessageDao, id: string, actorId: string, type: 'deleted' | 'restored', at: Date) {
   return messages.change(id, (message: ChatMessageSelect) => ({

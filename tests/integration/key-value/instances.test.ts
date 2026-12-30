@@ -4,14 +4,12 @@ import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { RefreshTokenId } from '@/modules/auth/domain/value-objects/RefreshTokenId';
 import { chatAdmission } from '@/modules/chat/api/chatAdmission';
 
-import { startValkey, waitUntil } from './valkey';
+import { connect, waitUntil } from './valkey';
 
 describe('Two instances of the backend', () => {
-  const valkey = startValkey();
-
   it('count the messages of a user together', async () => {
     const now = () => 1_000;
-    const [first, second] = [chatAdmission(valkey.connect(), now), chatAdmission(valkey.connect(), now)];
+    const [first, second] = [chatAdmission(connect(), now), chatAdmission(connect(), now)];
     const allowed: boolean[] = [];
 
     for (const instance of [first, second, first, second, first, second]) {
@@ -30,7 +28,7 @@ describe('Two instances of the backend', () => {
       const events = new DomainEvents();
       events.on(type, () => void received.push(`${name} alone`));
       events.onEveryInstance(type, (payload) => void received.push([name, payload]));
-      await events.join(valkey.connect(), name);
+      await events.join(connect(), name);
       return events;
     };
     const first = await join('first');

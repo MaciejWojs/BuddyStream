@@ -7,7 +7,7 @@
     "format": "bun fmt",
     "format:check": "bun fmt --check",
     "test": "bun test --parallel --no-isolate",
-    "test:integration": "bun test --path-ignore-patterns= --preload ./tests/integration/database/setup.ts tests/integration",
+    "test:integration": "bun test --path-ignore-patterns= --preload ./tests/integration/setup.ts tests/integration",
     "typecheck": "bun check",
     "prepare": "husky",
     "db-diff": "mise exec -- atlas migrate diff --env local",

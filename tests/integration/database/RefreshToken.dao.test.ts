@@ -5,7 +5,7 @@ import { randomUUIDv7 } from 'bun';
 import { RefreshTokenDao } from '@/modules/auth/infrastructure/dao/RefreshToken.dao';
 
 import { saveUser } from './fixtures';
-import { rolledBack } from './setup';
+import { rolledBack } from './postgres';
 
 const HOUR_MS = 60 * 60_000;
 
