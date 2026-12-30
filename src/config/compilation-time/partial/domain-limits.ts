@@ -14,7 +14,7 @@ export const domainLimitsSchema = z.strictObject({
       max_sound_seconds: positiveInt,
       max_volume_percent: positiveInt,
       reconnect_ms: positiveInt,
-      shown_ms: positiveInt
+      shown_seconds: positiveInt
     }),
     images: z.strictObject({
       max_bytes: positiveInt,

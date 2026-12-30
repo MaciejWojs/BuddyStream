@@ -3,7 +3,7 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 const {
   max_sound_seconds: MAX_SOUND_SECONDS,
   reconnect_ms: RECONNECT_MS,
-  shown_ms: SHOWN_MS
+  shown_seconds: SHOWN_SECONDS
 } = APP_CONFIG.domain.limits.alerts;
 const LEAVING_MS = 400;
 // A few seconds more, for the file to load.
@@ -63,7 +63,7 @@ const script = `
     showing = true;
     while (waiting.length > 0) {
       stage.innerHTML = waiting.shift();
-      await Promise.all([wait(${SHOWN_MS}), playSound()]);
+      await Promise.all([wait(${SHOWN_SECONDS * 1000}), playSound()]);
       stage.firstElementChild.classList.add('leaving');
       await wait(${LEAVING_MS});
       stage.innerHTML = '';

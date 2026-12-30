@@ -40,7 +40,7 @@ async function prepareSound(sound: Blob) {
     throw new AlertError('alert.sound.too_long');
   }
   try {
-    return { content: withoutSoundMetadata(content, extension), extension };
+    return { content: withoutSoundMetadata(content, extension), extension, seconds: Math.ceil(format.duration) };
   } catch {
     throw new AlertError('alert.sound.invalid');
   }
@@ -54,22 +54,22 @@ export class ChangeAlertSound {
 
   /** `null` removes the sound. */
   async execute(streamerId: UserId, kind: AlertKind, sound: Blob | null) {
-    const soundKey = sound && (await this.store(streamerId, sound));
+    const stored = sound && (await this.store(streamerId, sound));
     const previous = await this.alertSettingsRepository.change(streamerId, kind, (settings) =>
-      settings.changeSound(soundKey)
+      settings.changeSound(stored)
     );
     if (previous.soundKey) {
       await this.mediaStorage.delete(previous.soundKey);
     }
-    return soundKey;
+    return stored?.key ?? null;
   }
 
   private async store(streamerId: UserId, sound: Blob) {
-    const { content, extension } = await prepareSound(sound);
+    const { content, extension, seconds } = await prepareSound(sound);
     const key = `${mediaKey('alerts', streamerId.value)}.${extension}`;
     await this.mediaStorage.upload(async (file) => {
       await file(key).write(content);
     });
-    return key;
+    return { key, seconds };
   }
 }

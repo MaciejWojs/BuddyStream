@@ -89,7 +89,7 @@ export const APP_CONFIG = defineConfig({
         max_volume_percent: 500,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
-        shown_ms: 6_000
+        shown_seconds: 6
       },
       images: {
         max_bytes: 10 * 1024 * 1024,

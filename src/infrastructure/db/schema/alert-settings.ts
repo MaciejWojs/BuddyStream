@@ -18,6 +18,7 @@ export const alertSettings = pgTable(
     message: varchar({ length: APP_CONFIG.database.limits.alerts.max_message_length }).notNull(),
     image_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
     sound_key: varchar({ length: APP_CONFIG.database.limits.shared.max_assets_key_length }),
+    sound_seconds: smallint(),
     /** In percent. */
     volume: smallint().default(APP_CONFIG.domain.limits.alerts.default_volume_percent).notNull(),
     ...timestamps
