@@ -76,6 +76,8 @@ export const APP_CONFIG = defineConfig({
     force_uuid_v7: true,
     limits: {
       alerts: {
+        /** Somebody could follow and unfollow all the time to be seen on the stream. */
+        follow_again_seconds: 24 * 60 * 60,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
         shown_ms: 6_000

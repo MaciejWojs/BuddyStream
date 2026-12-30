@@ -1,0 +1,26 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
+import { type ExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
+
+import { type RaiseAlert } from '../application/RaiseAlert';
+
+const FOLLOW_AGAIN_SECONDS = APP_CONFIG.domain.limits.alerts.follow_again_seconds;
+
+/** Says which events raise an alert. Only on the instance where they happened: `alert.raised` reaches the others. */
+export function raiseAlerts(events: DomainEvents, raiseAlert: RaiseAlert, store: ExpiringStore) {
+  // Not awaited: without a connection to Valkey it would keep the follower waiting.
+  events.on('follow.created', ({ followeeId, followerId }) => {
+    const raise = async () => {
+      const key = `alerts:follow:${followeeId.value}:${followerId.value}`;
+      if (await store.setIfAbsent(key, '1', FOLLOW_AGAIN_SECONDS)) {
+        await raiseAlert.execute(followeeId, 'follow', followerId);
+      }
+    };
+    void raise().catch((error: unknown) => {
+      console.error('Alert about a follower failed', error);
+    });
+  });
+  events.on('authorization.moderator.added', ({ streamerId, userId }) =>
+    raiseAlert.execute(streamerId, 'moderator', userId)
+  );
+}

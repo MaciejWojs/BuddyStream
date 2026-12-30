@@ -1,5 +1,6 @@
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { Follow } from '../../domain/entities/Follow';
 import { FollowError } from '../../domain/errors/FollowErrors';
@@ -9,7 +10,8 @@ import { FollowId } from '../../domain/value-objects/FollowId';
 export class FollowUser {
   constructor(
     private readonly followRepository: IFollowRepository,
-    private readonly userRepository: IUserRepository
+    private readonly userRepository: IUserRepository,
+    private readonly events: IDomainEvents
   ) {}
 
   async execute(followerId: UserId, followeeId: UserId): Promise<void> {
@@ -28,5 +30,6 @@ export class FollowUser {
     }
 
     await this.followRepository.save(follow);
+    await this.events.publish('follow.created', { followeeId, followerId });
   }
 }

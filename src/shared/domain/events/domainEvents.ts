@@ -4,6 +4,7 @@ import { alertDomainEvents } from '@/modules/alerts/domain/events/alert.domain-e
 import { authDomainEvents } from '@/modules/auth/domain/events/auth.domain-events';
 import { authorizationDomainEvents } from '@/modules/authorization/domain/events/authorization.domain-events';
 import { chatDomainEvents } from '@/modules/chat/domain/events/chat.domain-events';
+import { followDomainEvents } from '@/modules/follows/domain/events/follow.domain-events';
 import { streamDomainEvents } from '@/modules/streams/domain/events/stream.domain-events';
 
 export const domainEvents = {
@@ -11,6 +12,7 @@ export const domainEvents = {
   ...authDomainEvents,
   ...authorizationDomainEvents,
   ...chatDomainEvents,
+  ...followDomainEvents,
   ...streamDomainEvents
 } as const satisfies Record<string, z.ZodType>;
 

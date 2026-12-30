@@ -109,6 +109,7 @@ describe('DomainEvents between instances', () => {
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
     'alert.raised': { message: '{nick} obserwuje kanał', nick: 'bob', streamerId: new UserId() },
     'auth.session.ended': event,
+    'authorization.moderator.added': { streamerId: new UserId(), userId: new UserId() },
     'authorization.roles.changed': { userId: new UserId() },
     'chat.block.lifted': { channelId: new ChannelId(), streamId: new StreamId(), userId: new UserId() },
     'chat.block.placed': {
@@ -120,6 +121,7 @@ describe('DomainEvents between instances', () => {
     'chat.message.restored': { author, message },
     'chat.message.sent': { author, message },
     'chat.reactions.changed': { dislikes: 1, likes: 2, streamId: new StreamId() },
+    'follow.created': { followeeId: new UserId(), followerId: new UserId() },
     'stream.changed': {
       appearance: {
         description: new StreamDescription('Rozmowa'),
