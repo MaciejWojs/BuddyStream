@@ -83,9 +83,9 @@ describe('GET /search', () => {
     expect(await search('bob')).toEqual({ channels: [], recordings: [], streams: [] });
   });
 
-  it('refuses an empty query', async () => {
+  it.each([' ', 'a\0b'])('refuses the query %j', async (q) => {
     const { api } = await setup();
-    expect(statusCode(await api.search.$get({ query: { q: ' ' } }))).toBe(422);
+    expect(statusCode(await api.search.$get({ query: { q } }))).toBe(422);
   });
 });
 

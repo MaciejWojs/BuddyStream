@@ -1,12 +1,13 @@
 import { z } from '@hono/zod-openapi';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { textSchema } from '@/shared/schemas/base-types';
 
 const MAX_QUERY_LENGTH = APP_CONFIG.database.limits.streams.max_title_length;
 
 export const channelPageParamsSchema = z.compile(
   z.object({
-    username: z.string().openapi({
+    username: textSchema.openapi({
       param: {
         name: 'username',
         in: 'path'
@@ -18,8 +19,7 @@ export const channelPageParamsSchema = z.compile(
 
 export const searchQuerySchema = z.compile(
   z.object({
-    q: z
-      .string()
+    q: textSchema
       .trim()
       .min(1)
       .max(MAX_QUERY_LENGTH)

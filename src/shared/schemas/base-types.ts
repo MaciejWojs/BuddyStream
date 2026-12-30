@@ -11,6 +11,9 @@ const FORCE_UUID_V7 = APP_CONFIG.domain.force_uuid_v7;
 
 export const baseTypeRegistry = z.registry<{ id: string }>();
 
+/** PostgreSQL cannot store the NUL character. */
+export const textSchema = z.string().refine((text) => !text.includes('\0'), 'No NUL character');
+
 // It is a part of the address of the channel. Up to two _ may stand before the first letter, like in __Nick__.
 export const usernameSchema = z
   .compile(

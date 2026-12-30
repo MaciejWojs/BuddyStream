@@ -36,7 +36,7 @@ describe('ChatMessageBody', () => {
     expect(new ChatMessageBody('a'.repeat(MAX_LENGTH)).value).toHaveLength(MAX_LENGTH);
   });
 
-  it.each(['', ' \n ', 'a'.repeat(MAX_LENGTH + 1)])('rejects %p', (body) => {
+  it.each(['', ' \n ', 'a'.repeat(MAX_LENGTH + 1), 'a\0b'])('rejects %p', (body) => {
     expect(() => new ChatMessageBody(body)).toThrow(expect.objectContaining({ code: 'chat.message.body.invalid' }));
   });
 });

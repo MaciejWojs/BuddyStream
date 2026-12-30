@@ -40,6 +40,10 @@ describe.each([...texts, ...references])('$code', ({ type, max, code }) => {
   });
 });
 
+it.each(texts)('$code is thrown for the NUL character', ({ type, code }) => {
+  expect(() => new type('a\0b')).toThrow(expect.objectContaining({ code }));
+});
+
 describe('stream references', () => {
   it.each(references)('$code is thrown for whitespace inside', ({ type, code }) => {
     expect(() => new type('a b')).toThrow(expect.objectContaining({ code }));
