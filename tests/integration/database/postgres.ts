@@ -5,6 +5,8 @@ import { drizzle } from 'drizzle-orm/bun-sql';
 
 import { type DatabaseClient } from '@/infrastructure/db/client';
 
+import { containerName } from '../containerName';
+
 let container: StartedPostgreSqlContainer;
 let db: ReturnType<typeof connect>;
 
@@ -15,6 +17,7 @@ function connect(url: string) {
 // The version and the locale of the cluster. The image runs the migrations before it accepts connections.
 export async function startPostgres() {
   container = await new PostgreSqlContainer('postgres:19-alpine')
+    .withName(containerName('postgres'))
     .withEnvironment({ POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale=C' })
     .withCopyDirectoriesToContainer([{ source: 'atlas/migrations', target: '/docker-entrypoint-initdb.d' }])
     .start();

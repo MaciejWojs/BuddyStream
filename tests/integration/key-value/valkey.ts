@@ -2,6 +2,8 @@ import { type StartedValkeyContainer, ValkeyContainer } from '@testcontainers/va
 
 import { createKeyValueStore, type KeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 
+import { containerName } from '../containerName';
+
 // After a restart Docker would choose another one.
 const PORT = 16_379;
 
@@ -10,7 +12,10 @@ let container: StartedValkeyContainer;
 
 /** The version of the cluster. */
 export async function startValkey() {
-  container = await new ValkeyContainer('valkey/valkey:8.1').withExposedPorts({ container: 6379, host: PORT }).start();
+  container = await new ValkeyContainer('valkey/valkey:8.1')
+    .withName(containerName('valkey'))
+    .withExposedPorts({ container: 6379, host: PORT })
+    .start();
 }
 
 export async function stopValkey() {
