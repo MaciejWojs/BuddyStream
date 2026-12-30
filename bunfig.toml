@@ -3,7 +3,8 @@ preload = ["zod/compile"]
 [test]
 preload = ["./tests/setup.ts"]
 # Integration tests need Docker: `bun test:integration`.
-pathIgnorePatterns = ["tests/integration/**"]
+# The worker has its own: `cd media-worker && bun test`.
+pathIgnorePatterns = ["tests/integration/**", "media-worker/**"]
 [fmt]
 sortImports = true
 jsdoc = true
