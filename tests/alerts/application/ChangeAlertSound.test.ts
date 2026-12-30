@@ -78,3 +78,12 @@ it('refuses a file that is not a sound, and one that is too large', async () => 
   await expect(change(large)).rejects.toMatchObject({ code: 'alert.sound.too_large' });
   expect(media.size).toBe(0);
 });
+
+it('does not parse a file that is too large for an MP3 of 30 seconds', async () => {
+  const { change } = setup();
+  const mp3 = new Blob([MP3, Buffer.alloc(2 * 1024 * 1024, 0xff)]);
+  await expect(change(mp3)).rejects.toMatchObject({ code: 'alert.sound.too_long' });
+  await expect(change(new Blob([Buffer.alloc(2 * 1024 * 1024)]))).rejects.toMatchObject({
+    code: 'alert.sound.invalid'
+  });
+});
