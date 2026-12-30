@@ -11,7 +11,11 @@ const MAX_SOUND_MS = (MAX_SOUND_SECONDS + 5) * 1000;
 
 // The streamer can change all of it with the custom CSS of the source in OBS.
 const styles = `
-  body { margin: 0; background: transparent; font: 700 2.5rem/1.3 system-ui, sans-serif; }
+  body {
+    margin: 0; background: transparent; font: 700 2.5rem/1.3 system-ui, sans-serif;
+    /* Smaller in a small source, so that the longest alert fits also there. */
+    font-size: clamp(1rem, 6vmin, 2.5rem);
+  }
   main { display: grid; place-items: center; min-height: 100vh; box-sizing: border-box; padding: 1rem; }
   .alert {
     color: #fff; text-align: center; overflow-wrap: anywhere; animation: enter 400ms both;
