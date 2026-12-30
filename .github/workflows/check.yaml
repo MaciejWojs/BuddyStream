@@ -24,6 +24,10 @@ jobs:
       - name: Install deps
         run: bun install --frozen-lockfile
 
+      - name: Install deps of the media worker
+        working-directory: media-worker
+        run: bun install --frozen-lockfile
+
       - name: format check
         run: bun fmt --check
 
@@ -33,7 +37,15 @@ jobs:
       - name: Typecheck
         run: bun typecheck
 
+      - name: Typecheck the media worker
+        working-directory: media-worker
+        run: bun run typecheck
+
       - name: Audit production dependencies
+        run: bun audit --prod
+
+      - name: Audit production dependencies of the media worker
+        working-directory: media-worker
         run: bun audit --prod
 
       - name: Audit all dependencies
@@ -49,6 +61,10 @@ jobs:
 
       - name: Test
         run: bun run test
+
+      - name: Test the media worker
+        working-directory: media-worker
+        run: bun test
 
       - name: Integration test
         run: bun test:integration

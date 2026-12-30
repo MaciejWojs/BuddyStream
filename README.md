@@ -11,6 +11,7 @@ One Bun process serves HTTP and Socket.IO. Hono handles HTTP under `/api/v1`. So
 - PostgreSQL 18, Drizzle schema, [Atlas](https://atlasgo.io) migrations
 - Socket.IO on `@socket.io/bun-engine`
 - S3-compatible storage for avatars and stream thumbnails
+- Amazon SQS and `media-worker`, a separate application that makes the sizes of images
 - Optional [Valkey](https://valkey.io) for chat rate limits and fan-out across instances
 
 ## Requirements
@@ -36,6 +37,8 @@ Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `b
 | `S3_SECRET_ACCESS_KEY`            | yes             | Object storage credentials                                                   |
 | `S3_BUCKET`                       | yes             | Bucket for avatars and thumbnails                                            |
 | `S3_REGION`                       | yes             | Bucket region                                                                |
+| `IMAGE_JOBS_QUEUE_URL`            | yes             | SQS queue read by `media-worker`                                             |
+| `IMAGE_RESULTS_QUEUE_URL`         | yes             | SQS queue with its answers                                                   |
 | `S3_ENDPOINT`                     | no              | Custom S3 endpoint                                                           |
 | `ASSETS_URL`                      | no              | Public address of the bucket. Without it alerts in OBS have no files         |
 | `S3_SESSION_TOKEN`                | no              | Temporary credentials                                                        |

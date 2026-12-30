@@ -78,6 +78,9 @@ export function startRealtime(
   const sockets = socketServer.engine.handler();
   const viewerReports = startViewerReports(socketServer, useCases.statistics.reportViewers());
 
+  events.onEveryInstance('image.processed', (data) => {
+    userEvents.send([data.context.userId], { data, id: crypto.randomUUID(), type: 'image_processed' });
+  });
   events.onEveryInstance('auth.session.ended', ({ sessionId }) => {
     endedSessions.add(sessionId.value);
     socketServer.disconnectSession(sessionId.value);

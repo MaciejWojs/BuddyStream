@@ -6,7 +6,7 @@ const APPLICATION = 0xff;
 const GRAPHIC_CONTROL = 0xf9;
 
 /** They say how many times the animation repeats. Other applications keep there XMP or color profiles. */
-const LOOPS = ['NETSCAPE2.0', 'ANIMEXTS1.0'];
+const LOOPS = new Set(['NETSCAPE2.0', 'ANIMEXTS1.0']);
 
 function colorTableSize(flags: number) {
   return flags & 0x80 ? 3 * 2 ** ((flags & 0x07) + 1) : 0;
@@ -29,7 +29,7 @@ export function withoutGifMetadata(source: Uint8Array) {
     const isImage = gif[at] === IMAGE;
     const end = afterSubBlocks(isImage ? at + 11 + colorTableSize(gif.readUInt8(at + 9)) : at + 2);
     const label = gif[at + 1];
-    const isLoop = label === APPLICATION && LOOPS.includes(gif.toString('latin1', at + 3, at + 14));
+    const isLoop = label === APPLICATION && LOOPS.has(gif.toString('latin1', at + 3, at + 14));
     if (isImage || label === GRAPHIC_CONTROL || isLoop) {
       kept.push(gif.subarray(at, end));
     }

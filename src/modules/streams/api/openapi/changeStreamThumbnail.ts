@@ -7,7 +7,6 @@ import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.ope
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
 import { changeStreamThumbnailBodySchema, changeStreamThumbnailParamsSchema } from '../schemas/streams.requests.schema';
-import { streamThumbnailPayloadSchema } from '../schemas/streams.responses.schema';
 
 const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
 
@@ -35,13 +34,8 @@ export const changeStreamThumbnailRoute = createRoute({
     }
   },
   responses: {
-    200: {
-      description: 'Thumbnail changed',
-      content: {
-        'application/json': {
-          schema: streamThumbnailPayloadSchema
-        }
-      }
+    202: {
+      description: 'Image accepted. The thumbnail changes with the SSE event `image_processed`'
     },
     ...unauthorizedResponse,
     ...domainNotFoundResponse,

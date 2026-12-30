@@ -2,7 +2,6 @@ import { createRoute } from '@hono/zod-openapi';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.requests.schema';
-import { mePayloadSchema } from '@/modules/auth/api/schemas/auth.responses.schema';
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
@@ -34,13 +33,8 @@ export const changeAvatarRoute = createRoute({
     }
   },
   responses: {
-    200: {
-      description: 'Avatar changed',
-      content: {
-        'application/json': {
-          schema: mePayloadSchema
-        }
-      }
+    202: {
+      description: 'Image accepted. The avatar changes with the SSE event `image_processed`'
     },
     ...unauthorizedResponse,
     ...domainNotFoundResponse,

@@ -7,6 +7,7 @@ import { ChangeAlertSound } from './ChangeAlertSound';
 import { FindAlertStreamer } from './FindAlertStreamer';
 import { ListAlertSettings } from './ListAlertSettings';
 import { RaiseAlert } from './RaiseAlert';
+import { SaveAlertImage } from './SaveAlertImage';
 
 export class AlertUseCases {
   constructor(
@@ -15,7 +16,7 @@ export class AlertUseCases {
   ) {}
 
   changeAlertImage() {
-    return new ChangeAlertImage(this.repositories.alertSettingsRepository(), this.repositories.mediaStorage());
+    return new ChangeAlertImage(this.repositories.imageUploads());
   }
 
   changeAlertSettings() {
@@ -36,5 +37,9 @@ export class AlertUseCases {
 
   raiseAlert() {
     return new RaiseAlert(this.repositories.alertSettingsRepository(), this.repositories.userRepository(), this.events);
+  }
+
+  saveAlertImage() {
+    return new SaveAlertImage(this.repositories.alertSettingsRepository(), this.repositories.mediaStorage());
   }
 }

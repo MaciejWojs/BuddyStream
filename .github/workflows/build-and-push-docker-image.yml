@@ -1,4 +1,4 @@
-name: Publish buddy-stream-backend Docker image to GHCR
+name: Publish Docker images to GHCR
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
 
 env:
   IMAGE_NAME: buddy-stream-backend
+  WORKER_IMAGE_NAME: buddy-stream-media-worker
 
 jobs:
   verify:
@@ -63,6 +64,24 @@ jobs:
           labels: |
             runnumber=${{ github.run_id }}
 
+      - name: Extract Docker metadata of the media worker
+        id: worker_meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ env.WORKER_IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - name: Build and push the media worker
+        uses: docker/build-push-action@v7
+        with:
+          context: media-worker
+          push: true
+          tags: ${{ steps.worker_meta.outputs.tags }}
+          labels: |
+            runnumber=${{ github.run_id }}
+
       - name: Set image URL
         id: set_var
         run: |
@@ -100,6 +119,7 @@ jobs:
         run: |
           export TAG="${VERSION##*:}"
           yq eval-all -i '(. | select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "backend") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/backend.yaml
+          yq eval-all -i '(. | select(.kind == "Deployment") | .spec.template.spec.containers[] | select(.name == "media-worker") | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' cluster/apps/backend/media-worker.yaml
           for job in cluster/apps/backend/jobs/*.yaml; do
             yq eval-all -i '(. | select(.kind == "Job") | .spec.template.spec.containers[] | .image) |= sub(":[^:]+$"; ":" + strenv(TAG))' "$job"
           done

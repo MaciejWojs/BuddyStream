@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 
 import { createHttpApp } from './bootstrap/createHttpApp';
 import { seedDatabase } from './bootstrap/seedDatabase';
+import { startImageResults } from './bootstrap/startImageResults';
 import { startMetrics } from './bootstrap/startMetrics';
 import { startRealtime } from './bootstrap/startRealtime';
 import { startStreamSync } from './bootstrap/startStreamSync';
@@ -12,7 +13,7 @@ import { initalizeConfig } from './config';
 import { EnvProvider } from './config/runtime/EnvProvider';
 import { db } from './infrastructure/db/client';
 import { DomainEvents } from './infrastructure/events/DomainEvents';
-import { productionRepositories } from './infrastructure/factories/productionRepositories';
+import { imageQueues, productionRepositories } from './infrastructure/factories/productionRepositories';
 import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
 import { Metrics } from './infrastructure/metrics/Metrics';
 import { SystemHealth } from './modules/system/application/SystemHealth';
@@ -45,6 +46,7 @@ async function main() {
 
   const metricsServer = startMetrics(metrics, realtime.connections);
   const streamSync = startStreamSync(repositories, events);
+  const imageResults = startImageResults(repositories, events, imageQueues().results);
 
   const stop = async () => {
     system.markStopping();
@@ -56,7 +58,7 @@ async function main() {
     // Stops accepting connections at once and settles when the requests in progress are done.
     const drained = server.stop();
     realtime.stop();
-    await Promise.all([drained, streamSync.stop(), metricsServer?.stop()]);
+    await Promise.all([drained, streamSync.stop(), imageResults.stop(), metricsServer?.stop()]);
     await db.$client.close({ timeout: SHUTDOWN_TIMEOUT_MS / 1000 });
     process.exit(0);
   };

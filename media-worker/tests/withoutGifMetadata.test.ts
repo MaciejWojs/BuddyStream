@@ -1,6 +1,6 @@
 import { expect, it } from 'bun:test';
 
-import { withoutGifMetadata } from '@/shared/media/withoutGifMetadata';
+import { withoutGifMetadata } from '../src/withoutGifMetadata';
 
 const HEADER = Buffer.from('R0lGODlhAQABAIAAAAAAAP///w==', 'base64');
 const LOOP = Buffer.from('\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00', 'latin1');

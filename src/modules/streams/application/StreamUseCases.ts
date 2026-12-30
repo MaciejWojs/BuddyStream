@@ -12,6 +12,7 @@ import { EndStream } from './usecases/EndStream';
 import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
+import { SaveStreamThumbnail } from './usecases/SaveStreamThumbnail';
 import { SyncLiveStreams } from './usecases/SyncLiveStreams';
 import { SyncRecordings } from './usecases/SyncRecordings';
 import { TakeOffAir } from './usecases/TakeOffAir';
@@ -39,9 +40,12 @@ export class StreamUseCases {
     return new ChangeStreamThumbnail(
       this.repositories.streamRepository(),
       this.repositories.channelRepository(),
-      this.repositories.mediaStorage(),
-      this.events
+      this.repositories.imageUploads()
     );
+  }
+
+  saveStreamThumbnail() {
+    return new SaveStreamThumbnail(this.repositories.streamRepository(), this.events);
   }
 
   createStream() {

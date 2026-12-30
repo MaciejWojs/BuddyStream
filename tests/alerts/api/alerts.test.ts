@@ -132,10 +132,11 @@ describe('/users/me/alerts', () => {
   it('shows the uploaded image until it is removed', async () => {
     const { changeImage, reader, removeImage, test } = await setup();
     const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
-    const changed = await changeImage(new File([gif], 'a.gif'));
-    const { image_key } = (await changed.json()) as { image_key: string };
+    expect(statusCode(await changeImage(new File([gif], 'a.gif')))).toBe(202);
+    const { target } = appTest().imageJobs[0]!;
+    await appTest().finishImages();
     await test();
-    expect((await reader.read()).value).toContain(`<img src=\\"http://assets/${image_key}\\" alt=\\"\\"/>`);
+    expect((await reader.read()).value).toContain(`<img src=\\"http://assets/${target}-1024.webp\\" alt=\\"\\"/>`);
 
     expect(statusCode(await removeImage())).toBe(204);
     await test();

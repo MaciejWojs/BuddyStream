@@ -116,6 +116,10 @@ describe('DomainEvents between instances', () => {
       volume: 100
     },
     'auth.session.ended': event,
+    'image.processed': {
+      context: { alert: 'follow', kind: 'alert', userId: new UserId().value },
+      image: { key: 'alerts/a', placeholder: 'data:image/png;base64,' }
+    },
     'authorization.moderator.added': { streamerId: new UserId(), userId: new UserId() },
     'authorization.roles.changed': { userId: new UserId() },
     'chat.block.lifted': { channelId: new ChannelId(), streamId: new StreamId(), userId: new UserId() },
