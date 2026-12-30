@@ -80,10 +80,10 @@ Before adding a file, open a neighbouring one and copy its shape.
 bun fmt
 bun run lint
 bun run typecheck
-bun test
+bun run test
 ```
 
-The pre-commit hook runs lint, format, typecheck, `bun test` and `bun audit`. CI in `.github/workflows/check.yaml` runs the same checks and `bun test:integration`, the tests with the settings from `.env.example`. A new required variable has to be added there.
+The pre-commit hook runs lint, format, typecheck, `bun run test` and `bun audit`. CI in `.github/workflows/check.yaml` runs the same checks and `bun test:integration`, the tests with the settings from `.env.example`. A new required variable has to be added there.
 
 - Commits follow Conventional Commits, in English, one logical change each, signed and without attribution lines.
 - Changing a socket event or a response breaks the [frontend](https://github.com/MaciejWojs/BuddyStream-Frontend). Change both and mark the commit with `!`.

@@ -48,7 +48,7 @@ jobs:
         run: cp .env.example .env
 
       - name: Test
-        run: bun test
+        run: bun run test
 
       - name: Integration test
         run: bun test:integration
