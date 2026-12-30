@@ -3,6 +3,7 @@ import { SQSClient } from '@aws-sdk/client-sqs';
 
 import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type HashStore } from '@/infrastructure/key-value/HashStore';
+import { type ExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { SqsQueue } from '@/infrastructure/queue/SqsQueue';
 import { type ChatBlockCache } from '@/modules/chat/infrastructure/repository/CachedChatBlock.repository';
 import { createMediaStorageS3 } from '@/shared/media/MediaStorageS3';
@@ -15,7 +16,7 @@ import { RepositoryFactory } from './RepositoryFactory';
 
 const IVS_TIMEOUT_MS = 3_000;
 
-export function productionRepositories(cache?: ChatBlockCache & HashStore) {
+export function productionRepositories(cache?: ChatBlockCache & ExpiringStore & HashStore) {
   const { jobs } = imageQueues();
   return new RepositoryFactory(
     new DbDaoFactory(),

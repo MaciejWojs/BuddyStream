@@ -87,9 +87,13 @@ export const APP_CONFIG = defineConfig({
         max_sound_bytes: 12 * 1024 * 1024,
         max_sound_seconds: 30,
         max_volume_percent: 500,
+        /** An alert that waits longer is dropped. */
+        queued_seconds: 120,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
-        shown_ms: 6_000
+        shown_seconds: 6,
+        /** At most one alert about a follower, and one about a ban, for each streamer. The others are dropped. */
+        throttle_seconds: 30
       },
       images: {
         max_bytes: 10 * 1024 * 1024,

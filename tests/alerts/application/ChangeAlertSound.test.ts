@@ -54,6 +54,17 @@ it('replaces and removes the sound together with its file', async () => {
   expect((await find()).soundKey).toBeNull();
 });
 
+it('shows an alert until its sound ends, but not shorter than one without a sound', async () => {
+  const { change, find } = setup();
+  expect((await find()).shownSeconds).toBe(6);
+  await change(new Blob([silentWav(1)]));
+  expect((await find()).shownSeconds).toBe(6);
+  await change(new Blob([silentWav(20)]));
+  expect((await find()).shownSeconds).toBe(20);
+  await change(null);
+  expect((await find()).shownSeconds).toBe(6);
+});
+
 it('takes a sound of 30 seconds, but not a longer one', async () => {
   const { change } = setup();
   expect(await change(new Blob([silentWav(30)]))).toEndWith('.wav');

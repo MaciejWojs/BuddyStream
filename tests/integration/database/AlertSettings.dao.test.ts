@@ -24,6 +24,7 @@ it(
       image_key: 'alerts/a.gif',
       message: 'Witaj',
       sound_key: 'alerts/a.mp3',
+      sound_seconds: 30,
       volume: 500
     }));
     expect(before).toMatchObject(row);
@@ -35,6 +36,7 @@ it(
       image_key: 'alerts/a.gif',
       message: 'Witaj',
       sound_key: 'alerts/a.mp3',
+      sound_seconds: 30,
       volume: 500
     });
   })

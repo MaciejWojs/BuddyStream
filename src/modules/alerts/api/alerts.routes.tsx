@@ -18,12 +18,16 @@ import {
   changeAlertImageRoute,
   changeAlertSettingsRoute,
   changeAlertSoundRoute,
+  clearAlertQueueRoute,
+  findAlertQueueRoute,
   listAlertSettingsRoute,
   removeAlertImageRoute,
   removeAlertSoundRoute,
+  removeQueuedAlertRoute,
   testAlertRoute,
   watchAlertsRoute
 } from './openapi/alerts';
+import { wireAlertQueue } from './wireAlertQueue';
 
 type PageENV = ENV & { Variables: SecureHeadersVariables };
 
@@ -119,6 +123,25 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
       const command = useCases.alerts.raiseAlert();
       const streamerId = new UserId(session.sub);
       await command.execute(streamerId, c.req.valid('param').kind, streamerId, { isTest: true });
+      return c.body(null, 204);
+    })
+    .openapi(findAlertQueueRoute, async (c) => {
+      const session = requireSession(c);
+
+      const queue = await useCases.alerts.findAlertQueue().execute(new UserId(session.sub));
+      return c.json(wireAlertQueue(queue), 200);
+    })
+    .openapi(clearAlertQueueRoute, async (c) => {
+      const session = requireSession(c);
+
+      await useCases.alerts.clearAlertQueue().execute(new UserId(session.sub));
+      return c.body(null, 204);
+    })
+    .openapi(removeQueuedAlertRoute, async (c) => {
+      const session = requireSession(c);
+
+      const command = useCases.alerts.removeQueuedAlert();
+      await command.execute(new UserId(session.sub), c.req.valid('param').alertId);
       return c.body(null, 204);
     });
 

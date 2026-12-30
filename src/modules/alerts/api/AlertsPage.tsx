@@ -3,7 +3,7 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 const {
   max_sound_seconds: MAX_SOUND_SECONDS,
   reconnect_ms: RECONNECT_MS,
-  shown_ms: SHOWN_MS
+  shown_seconds: SHOWN_SECONDS
 } = APP_CONFIG.domain.limits.alerts;
 const LEAVING_MS = 400;
 // A few seconds more, for the file to load.
@@ -34,6 +34,9 @@ const script = `
   let connected = false;
   let audioContext;
 
+  // Ends the alert that is being shown.
+  let skip = () => {};
+
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   // The volume of the element itself ends at 100%. This way needs the CORS headers of the bucket.
@@ -63,7 +66,8 @@ const script = `
     showing = true;
     while (waiting.length > 0) {
       stage.innerHTML = waiting.shift();
-      await Promise.all([wait(${SHOWN_MS}), playSound()]);
+      const shown = Promise.all([wait(${SHOWN_SECONDS * 1000}), playSound()]);
+      await Promise.race([shown, new Promise((resolve) => { skip = resolve; })]);
       stage.firstElementChild.classList.add('leaving');
       await wait(${LEAVING_MS});
       stage.innerHTML = '';
@@ -82,6 +86,7 @@ const script = `
       waiting.push(JSON.parse(data).html);
       if (!showing) showAll();
     });
+    source.addEventListener('alert_skipped', () => skip());
     // It reconnects by itself, but not after an error status, such as during a deployment.
     source.addEventListener('error', () => {
       if (source.readyState === EventSource.CLOSED) setTimeout(connect, ${RECONNECT_MS});

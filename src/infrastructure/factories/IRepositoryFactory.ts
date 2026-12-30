@@ -1,3 +1,4 @@
+import { type IAlertQueue } from '@/modules/alerts/domain/repositories/IAlertQueue';
 import { type IAlertSettingsRepository } from '@/modules/alerts/domain/repositories/IAlertSettings.repository';
 import { type IRefreshTokenRepository } from '@/modules/auth/domain/repositories/IRefreshToken.repository';
 import { type IGlobalRoleRepository } from '@/modules/authorization/domain/repositories/IGlobalRole.repository';
@@ -22,6 +23,7 @@ import { type IMediaStorage } from '@/shared/media/IMediaStorage';
 import { type Broadcasting } from '@/shared/video/Broadcasting';
 
 export interface IRepositoryFactory {
+  alertQueue(): IAlertQueue;
   alertSettingsRepository(): IAlertSettingsRepository;
   /** Missing when IVS is not configured. */
   broadcasting(): Broadcasting | undefined;

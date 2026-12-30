@@ -13,6 +13,7 @@ export class AlertSettingsDaoTest implements IAlertSettingsDao {
       created_at: new Date(),
       image_key: null,
       sound_key: null,
+      sound_seconds: null,
       updated_at: null,
       volume: 100,
       ...defaults

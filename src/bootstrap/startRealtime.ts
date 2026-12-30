@@ -11,6 +11,7 @@ import { alertEvents, userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
 import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
+import { playAlerts } from '@/modules/alerts/api/playAlerts';
 import { raiseAlerts } from '@/modules/alerts/api/raiseAlerts';
 import { authAckEvents, authIncomingEvents } from '@/modules/auth/api/auth.events';
 import { registerAuthSocket } from '@/modules/auth/api/auth.socket';
@@ -53,7 +54,8 @@ export function startRealtime(
     },
     (...command) => metrics.socketCommandHandled(...command)
   );
-  broadcastAlerts(events, alertEvents, env.get('ASSETS_URL'));
+  broadcastAlerts(events, alertEvents, userEvents, env.get('ASSETS_URL'));
+  playAlerts(events, useCases.alerts.playNextAlert());
   raiseAlerts(events, useCases.alerts.raiseAlert(), repositories.channelRepository(), store ?? memoryExpiringStore());
   broadcastChat(events, socketServer);
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());

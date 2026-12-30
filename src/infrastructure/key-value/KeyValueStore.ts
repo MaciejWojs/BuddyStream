@@ -22,7 +22,7 @@ export class KeyValueStore implements IKeyValueStore {
   }
 
   async deleteField(key: string, field: string) {
-    await this.commands.hdel(key, field);
+    return (await this.commands.hdel(key, field)) > 0;
   }
 
   async expire(key: string, ttlSeconds: number) {
