@@ -1,7 +1,8 @@
 import { expect, it } from 'bun:test';
 
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
+import { alertSettings } from '@/infrastructure/db/schema/alert-settings';
 import { users } from '@/infrastructure/db/schema/users';
 import { AlertSettingsDao } from '@/modules/alerts/infrastructure/dao/AlertSettings.dao';
 
@@ -54,5 +55,30 @@ it(
     const [saved] = await settings.findByUserId(ada.id);
     await db.delete(users).where(eq(users.id, ada.id));
     expect(saved!.message).toBe('x'.repeat(8));
+  })
+);
+
+it(
+  'the migration to shorter messages cuts only those that are too long',
+  rolledBack(async (db) => {
+    const ada = await saveUser(db, 'ada');
+    await db.execute(sql`ALTER TABLE alert_settings ALTER COLUMN message TYPE varchar(200)`);
+    // The cut falls behind a space.
+    const long = `${'ż'.repeat(99)} ${'x'.repeat(100)}`;
+    await db.insert(alertSettings).values([
+      { ...defaults, kind: 'follow', message: long, user_id: ada.id },
+      { ...defaults, kind: 'moderator', message: 'y'.repeat(100), user_id: ada.id }
+    ]);
+
+    const migration = await Bun.file('atlas/migrations/20261230232432_shorter_alert_messages.sql').text();
+    for (const statement of migration.split(';\n').filter((text) => text.trim())) {
+      await db.execute(sql.raw(statement));
+    }
+
+    const saved = await new AlertSettingsDao(db).findByUserId(ada.id);
+    expect(Object.fromEntries(saved.map(({ kind, message }) => [kind, message]))).toEqual({
+      follow: 'ż'.repeat(99),
+      moderator: 'y'.repeat(100)
+    });
   })
 );

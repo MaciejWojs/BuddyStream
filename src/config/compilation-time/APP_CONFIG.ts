@@ -56,7 +56,8 @@ export const APP_CONFIG = defineConfig({
         max_email_length: 100
       },
       alerts: {
-        max_message_length: 200
+        /** With the longest name it still fits a small source in OBS, such as 400 by 300. */
+        max_message_length: 100
       },
       channels: {
         max_ivs_binding_length: 255
