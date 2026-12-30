@@ -72,7 +72,7 @@ Before adding a file, open a neighbouring one and copy its shape.
 
 - Module tests live in `tests/<module>/<layer>`. Doubles are classes in `tests/<module>/dao/*.dao.test.ts`. HTTP helpers and route tests also sit in `tests/api`. Shared doubles and infrastructure tests sit in `tests/shared` and `tests/infrastructure`.
 - `tests/setup.ts` calls `createAppTest()` before each test. `appTest()` returns that graph of use cases on in-memory doubles. Prefer it to mocking.
-- The doubles do not show races, constraints or SQL mistakes. SQL and constraints are tested in `tests/integration/database` on a PostgreSQL from Testcontainers, with the migrations from `atlas/migrations`. Only `bun test:integration` runs them. Wrap each test in `rolledBack`. Check races by hand, and realtime changes on two instances with Valkey.
+- The doubles do not show races, constraints or SQL mistakes. SQL and constraints are tested in `tests/integration/database` on a PostgreSQL from Testcontainers, with the migrations from `atlas/migrations`. Wrap each of them in `rolledBack`. The behaviour of Valkey is tested in `tests/integration/key-value`. Only `bun test:integration` runs both, and they do not replace the tests on doubles. Check races by hand, and realtime changes on two instances with Valkey.
 
 ## Before committing
 
