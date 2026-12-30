@@ -27,6 +27,10 @@ export const APP_CONFIG = defineConfig({
       scheme: 'RefreshTokenCookie',
       name: 'refreshToken',
       description: 'Refresh token for refreshing the access token'
+    },
+    sse: {
+      /** Below the 30 s after which Bun closes an idle connection, and the 60 s of a load balancer. */
+      heartbeat_ms: 15_000
     }
   },
   security: {
