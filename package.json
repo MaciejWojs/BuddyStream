@@ -44,7 +44,8 @@
     "@types/k6": "2.4.1",
     "@types/zxcvbn": "^4.4.5",
     "drizzle-seed": "1.0.0-rc.5",
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "testcontainers": "^12.2.4"
   },
   "trustedDependencies": []
 }
