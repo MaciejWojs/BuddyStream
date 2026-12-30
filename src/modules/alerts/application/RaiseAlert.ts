@@ -15,7 +15,7 @@ export class RaiseAlert {
 
   /** A test is shown also when the streamer has this kind turned off. */
   async execute(streamerId: UserId, kind: AlertKind, userId: UserId, { isTest = false } = {}) {
-    const { enabled, message } = await this.alertSettingsRepository.find(streamerId, kind);
+    const { enabled, imageKey, message } = await this.alertSettingsRepository.find(streamerId, kind);
     if (!enabled && !isTest) {
       return;
     }
@@ -23,6 +23,11 @@ export class RaiseAlert {
     if (!user) {
       throw new UserError('user.not_found');
     }
-    await this.events.publish('alert.raised', { message: message.value, nick: user.username.value, streamerId });
+    await this.events.publish('alert.raised', {
+      imageKey,
+      message: message.value,
+      nick: user.username.value,
+      streamerId
+    });
   }
 }

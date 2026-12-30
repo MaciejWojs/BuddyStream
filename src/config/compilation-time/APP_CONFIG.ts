@@ -81,6 +81,7 @@ export const APP_CONFIG = defineConfig({
       alerts: {
         /** Somebody could follow and unfollow all the time to be seen on the stream. */
         follow_again_seconds: 24 * 60 * 60,
+        max_image_bytes: 2 * 1024 * 1024,
         /** After an error status. After a lost connection the browser tries again by itself. */
         reconnect_ms: 10_000,
         shown_ms: 6_000

@@ -37,6 +37,7 @@ Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `b
 | `S3_BUCKET`                       | yes             | Bucket for avatars and thumbnails                                            |
 | `S3_REGION`                       | yes             | Bucket region                                                                |
 | `S3_ENDPOINT`                     | no              | Custom S3 endpoint                                                           |
+| `ASSETS_URL`                      | no              | Public address of the bucket. Without it alerts in OBS have no images        |
 | `S3_SESSION_TOKEN`                | no              | Temporary credentials                                                        |
 | `IVS_RECORDING_CONFIGURATION_ARN` | no              | Lets IVS record the new channels. Needs the bucket and the address below     |
 | `IVS_REGION`                      | no              | Region of Amazon IVS. Omitted, channels are created without video            |

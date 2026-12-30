@@ -35,6 +35,9 @@ function objectType(key: string) {
   if (key.endsWith('.webp')) {
     return 'image/webp';
   }
+  if (key.endsWith('.gif')) {
+    return 'image/gif';
+  }
   return 'application/octet-stream';
 }
 

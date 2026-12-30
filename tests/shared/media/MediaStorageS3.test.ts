@@ -18,11 +18,13 @@ describe('MediaStorageS3', () => {
     await storage.upload(async (file) => {
       file('avatars/user/file.png');
       file('avatars/user/file.webp');
+      file('alerts/user/file.gif');
     });
 
     expect(opened).toEqual([
       { path: 'avatars/user/file.png', type: 'image/png' },
-      { path: 'avatars/user/file.webp', type: 'image/webp' }
+      { path: 'avatars/user/file.webp', type: 'image/webp' },
+      { path: 'alerts/user/file.gif', type: 'image/gif' }
     ]);
   });
 

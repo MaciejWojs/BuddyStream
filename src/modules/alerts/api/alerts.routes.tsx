@@ -15,8 +15,10 @@ import { AlertMessage } from '../domain/value-objects/AlertMessage';
 import { AlertsPage } from './AlertsPage';
 import {
   alertsPageRoute,
+  changeAlertImageRoute,
   changeAlertSettingsRoute,
   listAlertSettingsRoute,
+  removeAlertImageRoute,
   testAlertRoute,
   watchAlertsRoute
 } from './openapi/alerts';
@@ -59,7 +61,12 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
 
       const settings = await useCases.alerts.listAlertSettings().execute(new UserId(session.sub));
       return c.json(
-        settings.map(({ enabled, kind, message }) => ({ enabled, kind, message: message.value })),
+        settings.map(({ enabled, imageKey, kind, message }) => ({
+          enabled,
+          image_key: imageKey,
+          kind,
+          message: message.value
+        })),
         200
       );
     })
@@ -70,6 +77,21 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
       const { kind } = c.req.valid('param');
       const command = useCases.alerts.changeAlertSettings();
       await command.execute(new UserId(session.sub), kind, enabled, new AlertMessage(message));
+      return c.body(null, 204);
+    })
+    .openapi(changeAlertImageRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { image } = c.req.valid('form');
+      const command = useCases.alerts.changeAlertImage();
+      const imageKey = await command.execute(new UserId(session.sub), c.req.valid('param').kind, image);
+      return c.json({ image_key: imageKey }, 200);
+    })
+    .openapi(removeAlertImageRoute, async (c) => {
+      const session = requireSession(c);
+
+      const command = useCases.alerts.changeAlertImage();
+      await command.execute(new UserId(session.sub), c.req.valid('param').kind, null);
       return c.body(null, 204);
     })
     .openapi(testAlertRoute, async (c) => {

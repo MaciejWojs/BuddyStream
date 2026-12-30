@@ -4,6 +4,7 @@ export const envSchema = z.compile(
   z
     .object({
       ACCESS_TOKEN_SECRET: z.string().min(15).max(64),
+      ASSETS_URL: z.url().optional(),
       CLIENT_ORIGIN: z.url(),
       IVS_RECORDING_CONFIGURATION_ARN: z.string().min(1).optional(),
       IVS_REGION: z.string().min(1).optional(),

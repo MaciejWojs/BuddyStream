@@ -18,5 +18,20 @@ export const alertSettingsBodySchema = z.compile(
 );
 
 export const alertSettingsPayloadSchema = z.compile(
-  z.array(z.object({ enabled: z.boolean(), kind: z.enum(alertKinds), message: z.string() }))
+  z.array(
+    z.object({
+      enabled: z.boolean(),
+      image_key: z.string().nullable(),
+      kind: z.enum(alertKinds),
+      message: z.string()
+    })
+  )
 );
+
+export const alertImageBodySchema = z.compile(
+  z.object({
+    image: z.file().openapi({ type: 'string', format: 'binary', description: 'Image or GIF up to 2 MB' })
+  })
+);
+
+export const alertImagePayloadSchema = z.compile(z.object({ image_key: z.string().nullable() }));

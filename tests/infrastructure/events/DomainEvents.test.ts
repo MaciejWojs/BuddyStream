@@ -107,7 +107,7 @@ describe('DomainEvents between instances', () => {
   };
   const deleted = new ChatMessage(message.id, message.streamId, message.authorId, message.body, at, at, at);
   const examples: { [K in DomainEventName]: DomainEvent<K> } = {
-    'alert.raised': { message: '{nick} obserwuje kanał', nick: 'bob', streamerId: new UserId() },
+    'alert.raised': { imageKey: null, message: '{nick} obserwuje kanał', nick: 'bob', streamerId: new UserId() },
     'auth.session.ended': event,
     'authorization.moderator.added': { streamerId: new UserId(), userId: new UserId() },
     'authorization.roles.changed': { userId: new UserId() },

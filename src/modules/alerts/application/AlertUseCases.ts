@@ -1,6 +1,7 @@
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
+import { ChangeAlertImage } from './ChangeAlertImage';
 import { ChangeAlertSettings } from './ChangeAlertSettings';
 import { FindAlertStreamer } from './FindAlertStreamer';
 import { ListAlertSettings } from './ListAlertSettings';
@@ -11,6 +12,10 @@ export class AlertUseCases {
     private readonly repositories: IRepositoryFactory,
     private readonly events: IDomainEvents
   ) {}
+
+  changeAlertImage() {
+    return new ChangeAlertImage(this.repositories.alertSettingsRepository(), this.repositories.mediaStorage());
+  }
 
   changeAlertSettings() {
     return new ChangeAlertSettings(this.repositories.alertSettingsRepository());

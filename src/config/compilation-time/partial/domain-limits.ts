@@ -8,6 +8,7 @@ export const domainLimitsSchema = z.strictObject({
   limits: z.strictObject({
     alerts: z.strictObject({
       follow_again_seconds: positiveInt,
+      max_image_bytes: positiveInt,
       reconnect_ms: positiveInt,
       shown_ms: positiveInt
     }),

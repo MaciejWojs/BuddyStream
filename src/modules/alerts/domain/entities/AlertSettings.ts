@@ -15,15 +15,20 @@ export class AlertSettings {
     readonly streamerId: UserId,
     readonly kind: AlertKind,
     readonly enabled: boolean,
-    readonly message: AlertMessage
+    readonly message: AlertMessage,
+    readonly imageKey: string | null
   ) {}
 
   static default(streamerId: UserId, kind: AlertKind) {
     const { enabled, message } = defaults[kind];
-    return new AlertSettings(streamerId, kind, enabled, message);
+    return new AlertSettings(streamerId, kind, enabled, message, null);
   }
 
   change(enabled: boolean, message: AlertMessage) {
-    return new AlertSettings(this.streamerId, this.kind, enabled, message);
+    return new AlertSettings(this.streamerId, this.kind, enabled, message, this.imageKey);
+  }
+
+  changeImage(imageKey: string | null) {
+    return new AlertSettings(this.streamerId, this.kind, this.enabled, this.message, imageKey);
   }
 }

@@ -18,12 +18,21 @@ it(
     const row = { ...defaults, user_id: ada.id };
     await settings.change({ ...row, kind: 'ban' }, (current) => current);
     await settings.change({ ...row, user_id: bob.id }, (current) => current);
-    const before = await settings.change(row, (current) => ({ ...current, enabled: false, message: 'Witaj' }));
+    const before = await settings.change(row, (current) => ({
+      ...current,
+      enabled: false,
+      image_key: 'alerts/a.gif',
+      message: 'Witaj'
+    }));
     expect(before).toMatchObject(row);
 
     const saved = await settings.findByUserId(ada.id);
     expect(saved).toHaveLength(2);
-    expect(saved.find(({ kind }) => kind === 'follow')).toMatchObject({ enabled: false, message: 'Witaj' });
+    expect(saved.find(({ kind }) => kind === 'follow')).toMatchObject({
+      enabled: false,
+      image_key: 'alerts/a.gif',
+      message: 'Witaj'
+    });
   })
 );
 

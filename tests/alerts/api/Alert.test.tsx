@@ -8,5 +8,5 @@ it.each([
   ['Mamy to', 'Mamy to'],
   ['<script>alert(1)</script>', '&lt;script&gt;alert(1)&lt;/script&gt;']
 ])('shows %s', (message, html) => {
-  expect(String(<Alert message={message} nick="ada" />)).toBe(`<p class="alert">${html}</p>`);
+  expect(String(<Alert message={message} nick="ada" />)).toBe(`<div class="alert"><p>${html}</p></div>`);
 });
