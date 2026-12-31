@@ -14,6 +14,7 @@ import { ChatBlockDaoTest } from '../../chat/dao/ChatBlock.dao.test';
 import { ChatMessageDaoTest } from '../../chat/dao/ChatMessage.dao.test';
 import { DiscoveryDaoTest } from '../../discovery/dao/Discovery.dao.test';
 import { FollowDaoTest } from '../../follows/dao/Follow.dao.test';
+import { NotificationDaoTest } from '../../notifications/dao/Notification.dao.test';
 import { StatisticsDaoTest } from '../../statistics/dao/Statistics.dao.test';
 import { StreamDaoTest } from '../../streams/dao/Stream.dao.test';
 import { UserDaoTest } from '../../users/dao/User.dao.test';
@@ -34,6 +35,8 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   private globalRoles: GlobalRoleDaoTest | undefined;
 
   private globalUserRoles: GlobalUserRoleDaoTest | undefined;
+
+  private notifications: NotificationDaoTest | undefined;
 
   private permissions: PermissionDaoTest | undefined;
 
@@ -91,6 +94,16 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   globalUserRoleDao() {
     this.globalUserRoles ??= new GlobalUserRoleDaoTest(this.globalRolePermissionDao(), this.permissionDao());
     return this.globalUserRoles;
+  }
+
+  notificationDao() {
+    this.notifications ??= new NotificationDaoTest(
+      this.channelDao(),
+      this.followDao(),
+      this.streamDao(),
+      this.userDao()
+    );
+    return this.notifications;
   }
 
   permissionDao() {

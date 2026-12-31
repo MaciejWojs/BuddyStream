@@ -28,6 +28,10 @@ export const domainLimitsSchema = z.strictObject({
         thumbnails: positiveInt.array()
       })
     }),
+    notifications: z.strictObject({
+      max_listed: positiveInt,
+      stored_seconds: positiveInt
+    }),
     recordings: z.strictObject({
       first_search_ms: positiveInt,
       last_search_ms: positiveInt,

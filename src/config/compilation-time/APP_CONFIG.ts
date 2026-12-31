@@ -111,6 +111,10 @@ export const APP_CONFIG = defineConfig({
         /** In pixels, from the smallest. The frontend has the same list in `app/utils/images.ts`. */
         widths: { alerts: [256, 1024], avatars: [64, 256, 512], thumbnails: [320, 640, 1280] }
       },
+      notifications: {
+        max_listed: 50,
+        stored_seconds: 30 * 24 * 60 * 60
+      },
       recordings: {
         /** They are ready about 95 s after the signal is lost. */
         first_search_ms: 60_000,

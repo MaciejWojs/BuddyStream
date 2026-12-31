@@ -31,14 +31,6 @@ export class FollowDao implements IFollowDao {
     return follow ?? null;
   }
 
-  async findFollowerIds(followeeId: string) {
-    const rows = await this.db
-      .select({ id: followers.follower_id })
-      .from(followers)
-      .where(eq(followers.followee_id, followeeId));
-    return rows.map((row) => row.id);
-  }
-
   async save(follow: FollowInsert) {
     const [row] = await this.db.insert(followers).values(follow).onConflictDoNothing().returning();
     return row ?? null;

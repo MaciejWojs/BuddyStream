@@ -86,6 +86,7 @@ export function createAppTest() {
     messageEdits: dao.chatMessageDao().edits,
     messageEvents: dao.chatMessageDao().events,
     messages: repositories.chatMessageRepository(),
+    notifications: dao.notificationDao(),
     regenerate: useCases.auth.regenerateAccessToken(),
     registerUser: useCases.auth.registerUser(),
     reactToStream: useCases.chat.reactToStream(),

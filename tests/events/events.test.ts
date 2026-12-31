@@ -8,7 +8,7 @@ import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { Follow } from '@/modules/follows/domain/entities/Follow';
 import { FollowId } from '@/modules/follows/domain/value-objects/FollowId';
-import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
+import { NotificationRepository } from '@/modules/notifications/infrastructure/repository/Notification.repository';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
@@ -131,7 +131,9 @@ describe('GET /events', () => {
     const { markStreamLive, publishStream, repositories } = appTest();
     await repositories.followRepository().save(new Follow(new FollowId(), new UserId(), owner, new Date(), null));
     const stream = await readyStream(owner);
-    const followers = spyOn(FollowRepository.prototype, 'findFollowerIds').mockRejectedValue(new Error('unavailable'));
+    const notifications = spyOn(NotificationRepository.prototype, 'addForFollowers').mockRejectedValue(
+      new Error('unavailable')
+    );
     const logged = spyOn(console, 'error').mockImplementation(() => {});
     try {
       await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
@@ -140,7 +142,7 @@ describe('GET /events', () => {
       expect(published.isOnAir).toBe(true);
       expect(logged).toHaveBeenCalledTimes(1);
     } finally {
-      followers.mockRestore();
+      notifications.mockRestore();
       logged.mockRestore();
     }
   });

@@ -14,6 +14,7 @@ import { type IChatMessageRepository } from '@/modules/chat/domain/repositories/
 import { type IChatReactionRepository } from '@/modules/chat/domain/repositories/IChatReaction.repository';
 import { type IDiscoveryRepository } from '@/modules/discovery/domain/repositories/IDiscovery.repository';
 import { type IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
+import { type INotificationRepository } from '@/modules/notifications/domain/repositories/INotification.repository';
 import { type IStatisticsRepository } from '@/modules/statistics/domain/repositories/IStatistics.repository';
 import { type IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
 import { type IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
@@ -38,6 +39,7 @@ export interface IRepositoryFactory {
   globalUserRoleRepository(): IGlobalUserRoleRepository;
   imageUploads(): ImageUploads;
   mediaStorage(): IMediaStorage;
+  notificationRepository(): INotificationRepository;
   permissionRepository(): IPermissionRepository;
   refreshTokenRepository(): IRefreshTokenRepository;
   statisticsRepository(): IStatisticsRepository;

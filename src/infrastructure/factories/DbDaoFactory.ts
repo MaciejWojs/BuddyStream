@@ -13,6 +13,7 @@ import { ChatBlockDao } from '@/modules/chat/infrastructure/dao/ChatBlock.dao';
 import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.dao';
 import { DiscoveryDao } from '@/modules/discovery/infrastructure/dao/Discovery.dao';
 import { FollowDao } from '@/modules/follows/infrastructure/dao/Follow.dao';
+import { NotificationDao } from '@/modules/notifications/infrastructure/dao/Notification.dao';
 import { StatisticsDao } from '@/modules/statistics/infrastructure/dao/Statistics.dao';
 import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
 import { UserDao } from '@/modules/users/infrastructure/dao/User.dao';
@@ -56,6 +57,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   globalUserRoleDao() {
     return new GlobalUserRoleDao(this.db);
+  }
+
+  notificationDao() {
+    return new NotificationDao(this.db);
   }
 
   permissionDao() {
