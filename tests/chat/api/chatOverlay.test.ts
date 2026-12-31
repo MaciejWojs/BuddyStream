@@ -1,7 +1,9 @@
 import { expect, it, spyOn } from 'bun:test';
 
 import { chatOverlayEvents } from '@/infrastructure/sse/UserEvents';
+import { AuthorizationSeed } from '@/modules/authorization/application/seed/AuthorizationSeed';
 import { broadcastChatOverlay } from '@/modules/chat/api/chatOverlayBroadcast';
+import { ChatBlockDuration } from '@/modules/chat/domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 
@@ -14,7 +16,7 @@ async function openOverlay(username = 'ada') {
   const { events, useCases } = appTest();
   const findChatStreamer = useCases.chat.findChatStreamer();
   const reads = spyOn(findChatStreamer, 'execute');
-  broadcastChatOverlay(events, chatOverlayEvents, findChatStreamer);
+  broadcastChatOverlay(events, chatOverlayEvents, findChatStreamer, useCases.chat.findLiveChat());
   const { accessToken, client, cookie } = openStreaming();
   const response = await client.api.v1.chat[':username'].events.$get({ param: { username } });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -75,6 +77,54 @@ it('starts with the recent messages and follows the chat until the stream ends',
   expect(reads).toHaveBeenCalledTimes(1);
 });
 
+it('says who has been blocked and for how long', async () => {
+  const { author, blockChatUser, owner, stream, unblockChatUser } = await liveMessage();
+  const { read } = await openOverlay();
+  await read();
+  expect(await read()).toEqual([': ping']);
+  const block = (seconds: number) =>
+    blockChatUser.execute(stream.channelId, author.userId, new ChatBlockDuration(seconds), owner.userId);
+  const id = `block-${author.userId.value}`;
+
+  for (const [seconds, length] of [
+    [30, '30 sek.'],
+    [600, '10 min'],
+    [5400, '1,5 godz.'],
+    [86_400, '1 dzień']
+  ] as const) {
+    await block(seconds);
+    const [type, { html }] = await read();
+    expect(type).toBe('chat_message');
+    expect(html).toContain(`id="${id}"`);
+    expect(html.replaceAll('\u00A0', ' ')).toContain(`<strong>bob</strong><span>blokada na czacie na ${length}</span>`);
+  }
+
+  await unblockChatUser.execute(stream.channelId, author.userId, owner.userId);
+  expect(await read()).toEqual(['chat_block_lifted', { id }]);
+});
+
+it('says who has become a moderator, but only during a stream', async () => {
+  const { author, events, owner, repositories, stream, useCases } = await liveMessage();
+  await new AuthorizationSeed(repositories).execute();
+  const eve = account('eve', 'eve@example.com');
+  await appTest().users.save(eve);
+  const { read } = await openOverlay();
+  await read();
+  expect(await read()).toEqual([': ping']);
+
+  await useCases.authorization.addModerator().execute(owner.userId, author.username);
+  const [type, { html, isNew }] = await read();
+  expect([type, isNew]).toEqual(['chat_message', true]);
+  expect(html).toContain('<strong>bob</strong><span>dołącza do moderatorów</span>');
+
+  await repositories.streamRepository().change(stream.id, (current) => current.markEnded(new Date(), false));
+  await events.publish('stream.ended', { endedAt: new Date(), streamId: stream.id });
+  await useCases.authorization.addModerator().execute(owner.userId, eve.username);
+  await events.publish('chat.overlay.tested', { body: new ChatMessageBody('Próba'), streamer: owner.summarize() });
+  expect((await read())[0]).toBe('chat_ended');
+  expect((await read())[1].isTest).toBe(true);
+});
+
 it('gets nothing from the chat of somebody else', async () => {
   const { author, sendChatMessage, stream } = await liveMessage();
   const { read, reader } = await openOverlay('bob');
@@ -89,7 +139,7 @@ it('reads nothing while no page is open', async () => {
   const { events, useCases } = appTest();
   const findChatStreamer = useCases.chat.findChatStreamer();
   const reads = spyOn(findChatStreamer, 'execute');
-  broadcastChatOverlay(events, { connections: 0, send() {} }, findChatStreamer);
+  broadcastChatOverlay(events, { connections: 0, send() {} }, findChatStreamer, useCases.chat.findLiveChat());
 
   await events.publish('stream.ended', { endedAt: new Date(), streamId: new StreamId() });
   expect(reads).not.toHaveBeenCalled();

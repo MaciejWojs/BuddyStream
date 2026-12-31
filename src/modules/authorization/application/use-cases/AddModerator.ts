@@ -28,7 +28,7 @@ export class AddModerator {
       throw new AuthorizationError('role.assignment.user_not_found');
     }
     await this.assignStreamerRole.execute(streamerId, user.userId, role.id);
-    await this.events.publish('authorization.moderator.added', { streamerId, userId: user.userId });
+    await this.events.publish('authorization.moderator.added', { streamerId, user: user.summarize() });
     return user;
   }
 }

@@ -5,8 +5,10 @@ import { type UserSummary } from '@/modules/users/domain/userSummary';
 import { type UserEvent } from '@/shared/events/UserEvent';
 
 import { type FindChatStreamer } from '../application/usecases/FindChatStreamer';
+import { type FindLiveChat } from '../application/usecases/FindLiveChat';
 import { ChatMessage } from '../domain/entities/ChatMessage';
 import { OverlayMessage } from './OverlayMessage';
+import { blockElementId, BlockNotice, ModeratorNotice } from './OverlayNotice';
 
 type SentMessage = { author: UserSummary; message: ChatMessage };
 
@@ -23,7 +25,8 @@ export function showMessage({ author, message }: SentMessage, isNew = false): Us
 export function broadcastChatOverlay(
   events: DomainEvents,
   pages: Pick<UserEvents, 'connections' | 'send'>,
-  findChatStreamer: Pick<FindChatStreamer, 'execute'>
+  findChatStreamer: Pick<FindChatStreamer, 'execute'>,
+  findLiveChat: Pick<FindLiveChat, 'execute'>
 ) {
   // It never changes, so one read for each stream is enough.
   const streamers = new Map<string, Promise<string>>();
@@ -56,6 +59,31 @@ export function broadcastChatOverlay(
   events.onEveryInstance('chat.message.deleted', ({ message: { id, streamId } }) =>
     send(streamId, () => ({ data: { id: id.value }, id: crypto.randomUUID(), type: 'chat_message_removed' }))
   );
+  events.onEveryInstance('chat.block.placed', ({ block, streamId, user }) =>
+    send(streamId, () => ({
+      data: { html: String(<BlockNotice block={block} user={user} />), isNew: true, isTest: false },
+      id: crypto.randomUUID(),
+      type: 'chat_message'
+    }))
+  );
+  events.onEveryInstance('chat.block.lifted', ({ streamId, userId }) =>
+    send(streamId, () => ({ data: { id: blockElementId(userId) }, id: crypto.randomUUID(), type: 'chat_block_lifted' }))
+  );
+  events.onEveryInstance('authorization.moderator.added', async ({ streamerId, user }) => {
+    if (pages.connections === 0) {
+      return;
+    }
+    // Otherwise it would wait on the page for the next stream.
+    const isLive = await findLiveChat.execute(streamerId);
+    if (isLive) {
+      const html = String(<ModeratorNotice user={user} />);
+      pages.send([streamerId.value], {
+        data: { html, isNew: true, isTest: false },
+        id: crypto.randomUUID(),
+        type: 'chat_message'
+      });
+    }
+  });
   events.onEveryInstance('stream.ended', async ({ streamId }) => {
     await send(streamId, () => ({ data: {}, id: crypto.randomUUID(), type: 'chat_ended' }));
     streamers.delete(streamId.value);

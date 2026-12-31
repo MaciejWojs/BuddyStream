@@ -7,6 +7,7 @@ import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { BlockChatUser } from './usecases/BlockChatUser';
 import { EditChatMessage } from './usecases/EditChatMessage';
 import { FindChatStreamer } from './usecases/FindChatStreamer';
+import { FindLiveChat } from './usecases/FindLiveChat';
 import { GetChatAccess } from './usecases/GetChatAccess';
 import { GetStreamChannel } from './usecases/GetStreamChannel';
 import { JoinChat } from './usecases/JoinChat';
@@ -90,8 +91,12 @@ export class ChatUseCases {
     );
   }
 
+  findLiveChat() {
+    return new FindLiveChat(this.repositories.channelRepository(), this.access());
+  }
+
   listOverlayMessages() {
-    return new ListOverlayMessages(this.repositories.channelRepository(), this.access(), this.listRecentChatMessages());
+    return new ListOverlayMessages(this.findLiveChat(), this.listRecentChatMessages());
   }
 
   listRecentChatMessages() {

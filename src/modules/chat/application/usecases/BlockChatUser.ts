@@ -20,7 +20,8 @@ export class BlockChatUser {
   async execute(channelId: ChannelId, userId: UserId, duration: ChatBlockDuration, actorId: UserId) {
     const ownerId = await this.access.channelOwner(channelId);
     await this.access.authorize(actorId, ownerId, 'chat.block');
-    if (!(await this.userRepository.findById(userId))) {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
       throw new ChatError('chat.user.not_found');
     }
 
@@ -36,7 +37,7 @@ export class BlockChatUser {
     const block = new ChatBlock(channelId, userId, actorId, duration.since(now), now);
     await this.chatBlockRepository.save(block);
     if (streamId) {
-      await this.events.publish('chat.block.placed', { block, streamId });
+      await this.events.publish('chat.block.placed', { block, streamId, user: user.summarize() });
     }
     return block;
   }
