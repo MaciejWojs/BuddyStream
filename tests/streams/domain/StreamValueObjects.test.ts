@@ -4,7 +4,6 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { DurationMs } from '@/modules/streams/domain/value-objects/DurationMs';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { LikesCount } from '@/modules/streams/domain/value-objects/LikesCount';
-import { MediaConvertJobId } from '@/modules/streams/domain/value-objects/MediaConvertJobId';
 import { RecordingKey } from '@/modules/streams/domain/value-objects/RecordingKey';
 import { RecordingStatus, recordingStatuses } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
@@ -21,8 +20,7 @@ const texts = [
 const references = [
   { type: ThumbnailKey, max: shared.max_assets_key_length, code: 'stream.thumbnail_key.invalid' },
   { type: IvsStreamId, max: streams.max_external_ref_length, code: 'stream.ivs_stream_id.invalid' },
-  { type: RecordingKey, max: streams.max_external_ref_length, code: 'stream.recording_key.invalid' },
-  { type: MediaConvertJobId, max: streams.max_external_ref_length, code: 'stream.mediaconvert_job_id.invalid' }
+  { type: RecordingKey, max: streams.max_external_ref_length, code: 'stream.recording_key.invalid' }
 ];
 
 describe.each([...texts, ...references])('$code', ({ type, max, code }) => {

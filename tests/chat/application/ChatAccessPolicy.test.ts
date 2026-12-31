@@ -60,7 +60,6 @@ function streamOf(channelId: ChannelId, status: StreamStatus) {
     null,
     null,
     null,
-    null,
     StreamPeriod.create(startedAt, null, startedAt),
     createdAt,
     null

@@ -4,7 +4,6 @@ import { Stream } from '../../domain/entities/Stream';
 import { DurationMs } from '../../domain/value-objects/DurationMs';
 import { IvsStreamId } from '../../domain/value-objects/IvsStreamId';
 import { LikesCount } from '../../domain/value-objects/LikesCount';
-import { MediaConvertJobId } from '../../domain/value-objects/MediaConvertJobId';
 import { RecordingKey } from '../../domain/value-objects/RecordingKey';
 import { RecordingStatus } from '../../domain/value-objects/RecordingStatus';
 import { StreamDescription } from '../../domain/value-objects/StreamDescription';
@@ -31,7 +30,6 @@ export class StreamMapper {
       stream.recording_status ? RecordingStatus.from(stream.recording_status) : null,
       stream.recording_published_at,
       stream.duration_ms === null ? null : new DurationMs(stream.duration_ms),
-      stream.mediaconvert_job_id ? new MediaConvertJobId(stream.mediaconvert_job_id) : null,
       StreamPeriod.create(stream.started_at, stream.ended_at, stream.published_at),
       stream.created_at,
       stream.updated_at
@@ -53,7 +51,6 @@ export class StreamMapper {
       recording_status: stream.recordingStatus?.value ?? null,
       recording_published_at: stream.recordingPublishedAt,
       duration_ms: stream.durationMs?.value ?? null,
-      mediaconvert_job_id: stream.mediaConvertJobId?.value ?? null,
       started_at: stream.period.startedAt,
       published_at: stream.period.publishedAt,
       ended_at: stream.period.endedAt,
