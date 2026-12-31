@@ -4,6 +4,8 @@ import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 import { streamPayloadSchema } from '@/modules/streams/api/schemas/streams.responses.schema';
 import { uuidSchema } from '@/shared/scheamas/UUID';
 
+import { publishingSchema } from './publishing.schema';
+
 export const channelPayloadSchema = z.compile(
   z
     .object({
@@ -44,6 +46,7 @@ const ownStreamPayloadSchema = z
 const ownChannelSchema = z
   .object({
     ...channelPayloadSchema.shape,
+    publishing: publishingSchema,
     updatedAt: timestampSchema.nullable().openapi({
       description: 'Changes with the stream key'
     }),

@@ -14,7 +14,16 @@ export class AnnounceStream {
     private readonly events: IDomainEvents
   ) {}
 
-  async execute(stream: Stream): Promise<void> {
+  /** Never throws, because the stream is public either way. */
+  async execute(stream: Stream) {
+    try {
+      await this.announce(stream);
+    } catch (error) {
+      console.error('stream announcement failed', stream.id.value, error);
+    }
+  }
+
+  private async announce(stream: Stream) {
     const channel = await this.channelRepository.findById(stream.channelId);
     const { publishedAt } = stream.period;
     if (!channel || !publishedAt) {

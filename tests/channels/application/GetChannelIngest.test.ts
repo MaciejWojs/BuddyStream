@@ -28,7 +28,7 @@ describe('GetChannelIngest', () => {
 
   it('rejects a channel created without video', async () => {
     const { channels, getChannelIngest } = appTest();
-    const channel = new Channel(new ChannelId(), new UserId(), null, new Date(), null);
+    const channel = Channel.create(new ChannelId(), new UserId(), null);
     await channels.save(channel);
 
     await expect(getChannelIngest.execute(channel.ownerId, channel.id)).rejects.toEqual(

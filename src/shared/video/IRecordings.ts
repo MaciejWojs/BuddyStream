@@ -7,8 +7,8 @@ export interface IRecordings {
   /** Deletes all files of the recording. */
   delete(key: string): Promise<void>;
   /**
-   * The recording of the broadcast that started then, without the part from before `publishedAt`. A broadcast that
-   * never was public is whole. `null` until IVS finishes it.
+   * The recording of the broadcast that started then, without the part from before `publishedAt`, or whole when it is
+   * `null`. Gives `null` until IVS finishes it.
    */
   find(channelArn: string, startedAt: Date, publishedAt: Date | null): Promise<FoundRecording | 'failed' | null>;
   /** HLS address for the player. */

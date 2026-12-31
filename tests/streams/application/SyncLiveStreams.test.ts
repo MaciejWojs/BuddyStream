@@ -197,6 +197,28 @@ describe('SyncLiveStreams', () => {
     expect(video.sessions).toEqual([]);
   });
 
+  it('shows a stream to everybody from its start when the owner wants it', async () => {
+    const { channels, events, signal, stream, streams, syncLiveStreams, useCases, video } = await broadcast();
+    const { ownerId } = (await channels.findById(stream.channelId))!;
+    const announced: string[] = [];
+    events.on('stream.started', ({ streamId }) => {
+      announced.push(streamId.value);
+    });
+    await useCases.channels.changePublishing().execute(ownerId, { recordings: false, streams: true });
+    signal(true);
+
+    await Promise.all([syncLiveStreams.execute(), useCases.streams.syncLiveStreams()!.execute()]);
+    expect((await streams.findById(stream.id))?.period.publishedAt).toEqual(start);
+    expect(announced).toEqual([stream.id.value]);
+
+    await streams.change(stream.id, (current) => current.markEnded(after(60)));
+    video.sessions = [{ ...video.sessions[0]!, id: 'st-2', startedAt: after(100) }];
+    await syncLiveStreams.execute();
+    const next = await streams.findActiveByChannelId(stream.channelId);
+    expect(next?.isOnAir).toBe(true);
+    expect(announced).toEqual([stream.id.value, next!.id.value]);
+  });
+
   it('leaves a public stream live', async () => {
     const { signal, stored, stream, streams, syncLiveStreams } = await broadcast();
     signal(true);

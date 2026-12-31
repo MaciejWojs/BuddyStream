@@ -13,7 +13,14 @@ function repository() {
 }
 
 function channel(ownerId = new UserId(), ivs: IvsBinding | null = null) {
-  return new Channel(new ChannelId(), ownerId, ivs, new Date('2026-01-01T00:00:00.000Z'), null);
+  return new Channel(
+    new ChannelId(),
+    ownerId,
+    ivs,
+    { recordings: false, streams: false },
+    new Date('2026-01-01T00:00:00.000Z'),
+    null
+  );
 }
 
 function binding(arn: string) {

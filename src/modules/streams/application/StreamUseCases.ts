@@ -12,8 +12,11 @@ import { CreateStream } from './usecases/CreateStream';
 import { DeleteRecording } from './usecases/DeleteRecording';
 import { EndStream } from './usecases/EndStream';
 import { GetStream } from './usecases/GetStream';
+import { KeepPrivate } from './usecases/KeepPrivate';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
+import { PublishReadyRecording } from './usecases/PublishReadyRecording';
+import { PublishStartedStream } from './usecases/PublishStartedStream';
 import { PublishStream } from './usecases/PublishStream';
 import { SaveStreamThumbnail } from './usecases/SaveStreamThumbnail';
 import { StartStream } from './usecases/StartStream';
@@ -27,6 +30,15 @@ export class StreamUseCases {
     private readonly events: IDomainEvents,
     private readonly requireGlobalPermission: RequireGlobalPermission
   ) {}
+
+  private announceStream() {
+    return new AnnounceStream(
+      this.repositories.channelRepository(),
+      this.repositories.followRepository(),
+      this.repositories.userRepository(),
+      this.events
+    );
+  }
 
   cancelStream() {
     return new CancelStream(this.repositories.streamRepository(), this.repositories.channelRepository());
@@ -100,12 +112,7 @@ export class StreamUseCases {
     return new PublishStream(
       this.repositories.streamRepository(),
       this.repositories.channelRepository(),
-      new AnnounceStream(
-        this.repositories.channelRepository(),
-        this.repositories.followRepository(),
-        this.repositories.userRepository(),
-        this.events
-      )
+      this.announceStream()
     );
   }
 
@@ -118,7 +125,9 @@ export class StreamUseCases {
           new StartStream(
             this.repositories.streamRepository(),
             this.markStreamLive(),
-            this.repositories.userRepository()
+            this.repositories.userRepository(),
+            new PublishStartedStream(this.repositories.streamRepository(), this.announceStream()),
+            new KeepPrivate()
           ),
           this.markStreamEnded(),
           this.takeOffAir(),
@@ -131,7 +140,13 @@ export class StreamUseCases {
     const recordings = this.repositories.broadcasting()?.recordings;
     return (
       recordings &&
-      new SyncRecordings(this.repositories.streamRepository(), this.repositories.channelRepository(), recordings)
+      new SyncRecordings(
+        this.repositories.streamRepository(),
+        this.repositories.channelRepository(),
+        recordings,
+        new PublishReadyRecording(this.repositories.streamRepository()),
+        new KeepPrivate()
+      )
     );
   }
 
