@@ -1,7 +1,9 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { connectScript } from '@/shared/api/overlay/connectScript';
+import { type Language } from '@/shared/language';
 
 const { max_sound_seconds: MAX_SOUND_SECONDS, shown_seconds: SHOWN_SECONDS } = APP_CONFIG.domain.limits.alerts;
+const TITLES: Record<Language, string> = { en: 'Alerts', pl: 'Alerty' };
 const LEAVING_MS = 400;
 // A few seconds more, for the file to load.
 const MAX_SOUND_MS = (MAX_SOUND_SECONDS + 5) * 1000;
@@ -86,12 +88,12 @@ const script = `
 `;
 
 /** Opened by OBS as a browser source, over the picture of the stream. */
-export function AlertsPage({ nonce }: { nonce?: string }) {
+export function AlertsPage({ language, nonce }: { language: Language; nonce?: string }) {
   return (
-    <html lang="pl">
+    <html lang={language}>
       <head>
         <meta charset="utf-8" />
-        <title>Alerty</title>
+        <title>{TITLES[language]}</title>
         <style dangerouslySetInnerHTML={{ __html: styles }} />
       </head>
       <body>

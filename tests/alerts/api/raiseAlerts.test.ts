@@ -36,7 +36,7 @@ it('raises an alert about a new follower, but not when they follow again', async
   await useCases.follows.followUser().execute(bob.userId, ada.userId);
   await Bun.sleep(0);
 
-  expect(raised).toEqual([[ada.userId.value, '{nick} obserwuje kanał', 'bob']]);
+  expect(raised).toEqual([[ada.userId.value, '{nick} is now following', 'bob']]);
 });
 
 it('raises an alert about a new moderator', async () => {
@@ -44,7 +44,7 @@ it('raises an alert about a new moderator', async () => {
   await useCases.authorization.addModerator().execute(ada.userId, bob.username);
   await Bun.sleep(0);
 
-  expect(raised).toEqual([[ada.userId.value, '{nick} dołącza do moderatorów', 'bob']]);
+  expect(raised).toEqual([[ada.userId.value, '{nick} is now a moderator', 'bob']]);
 });
 
 it('raises an alert about a ban only when the streamer has turned it on', async () => {

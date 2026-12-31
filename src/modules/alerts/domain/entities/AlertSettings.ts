@@ -1,8 +1,10 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
+import { languages } from '@/shared/language';
 
 import { AlertKind } from '../AlertKind';
-import { AlertMessage, NICK } from '../value-objects/AlertMessage';
+import { defaultMessages } from '../defaultMessages';
+import { AlertMessage } from '../value-objects/AlertMessage';
 
 const {
   default_volume_percent: DEFAULT_VOLUME,
@@ -10,12 +12,8 @@ const {
   shown_seconds: SHOWN_SECONDS
 } = APP_CONFIG.domain.limits.alerts;
 
-const defaults: Record<AlertKind, { enabled: boolean; message: AlertMessage }> = {
-  // Being shown on the stream may be just what a banned user wants.
-  ban: { enabled: false, message: new AlertMessage(`${NICK} dostaje blokadę na czacie`) },
-  follow: { enabled: true, message: new AlertMessage(`${NICK} obserwuje kanał`) },
-  moderator: { enabled: true, message: new AlertMessage(`${NICK} dołącza do moderatorów`) }
-};
+// Being shown on the stream may be just what a banned user wants.
+const enabledKinds: Record<AlertKind, boolean> = { ban: false, follow: true, moderator: true };
 
 export class AlertSettings {
   constructor(
@@ -32,8 +30,8 @@ export class AlertSettings {
   ) {}
 
   static default(streamerId: UserId, kind: AlertKind) {
-    const { enabled, message } = defaults[kind];
-    return new AlertSettings(streamerId, kind, enabled, message, null, null, DEFAULT_VOLUME, null);
+    const message = new AlertMessage(defaultMessages[kind][languages[0]]);
+    return new AlertSettings(streamerId, kind, enabledKinds[kind], message, null, null, DEFAULT_VOLUME, null);
   }
 
   change(enabled: boolean, message: AlertMessage, volume: number) {

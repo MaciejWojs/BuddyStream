@@ -1,5 +1,8 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { connectScript } from '@/shared/api/overlay/connectScript';
+import { type Language } from '@/shared/language';
+
+import { chatOverlayTexts } from './chatOverlayTexts';
 
 const { history_size: HISTORY_SIZE, test_message_seconds: TEST_MESSAGE_SECONDS } = APP_CONFIG.domain.limits.chat;
 
@@ -24,7 +27,7 @@ const styles = `
 `;
 
 // The HTML comes from OverlayMessage, which escapes what the users have written.
-const script = `
+const createScript = (language: Language) => `
   const list = document.querySelector('ol');
   ${connectScript}
 
@@ -51,7 +54,7 @@ const script = `
       const message = document.getElementById(id);
       if (!message) return;
       message.classList.add('removed');
-      message.querySelector('span').textContent = 'Wiadomość została usunięta';
+      message.querySelector('span').textContent = '${chatOverlayTexts[language].removed}';
     },
     chat_block_lifted: ({ id }) => document.getElementById(id)?.remove(),
     chat_ended: () => list.replaceChildren(),
@@ -59,17 +62,17 @@ const script = `
 `;
 
 /** Opened by OBS as a browser source, over the picture of the stream. */
-export function ChatOverlayPage({ nonce }: { nonce?: string }) {
+export function ChatOverlayPage({ language, nonce }: { language: Language; nonce?: string }) {
   return (
-    <html lang="pl">
+    <html lang={language}>
       <head>
         <meta charset="utf-8" />
-        <title>Czat</title>
+        <title>{chatOverlayTexts[language].title}</title>
         <style dangerouslySetInnerHTML={{ __html: styles }} />
       </head>
       <body>
         <ol role="log" />
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: createScript(language) }} />
       </body>
     </html>
   );

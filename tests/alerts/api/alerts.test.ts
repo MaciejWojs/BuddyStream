@@ -9,13 +9,13 @@ import { appTest } from '../../appTestContext';
 import { account } from '../../authorization/application/fixtures';
 import { silentWav } from '../silentWav';
 
-async function openAlerts() {
+async function openAlerts(lang?: string) {
   const { events, users } = appTest();
   const ada = account('ada', 'ada@example.com');
   await users.save(ada);
   broadcastAlerts(events, alertEvents, userEvents, 'http://assets');
   const { accessToken, client, cookie } = openStreaming();
-  const response = await client.api.v1.alerts[':username'].events.$get({ param: { username: 'Ada' } });
+  const response = await client.api.v1.alerts[':username'].events.$get({ param: { username: 'Ada' }, query: { lang } });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   expect((await reader.read()).value).toBe(': ping\n\n');
   const session = cookie(await accessToken(ada.userId.value));
@@ -25,7 +25,10 @@ async function openAlerts() {
 describe('/alerts/{username}', () => {
   it('is a page that only the studio can embed, and that runs only its own script', async () => {
     await appTest().users.save(account('ada', 'ada@example.com'));
-    const response = await openStreaming().client.api.v1.alerts[':username'].$get({ param: { username: 'ada' } });
+    const response = await openStreaming().client.api.v1.alerts[':username'].$get({
+      param: { username: 'ada' },
+      query: {}
+    });
 
     expect(response.headers.get('content-type')).toStartWith('text/html');
     const policy = response.headers.get('content-security-policy')!;
@@ -38,8 +41,8 @@ describe('/alerts/{username}', () => {
   it('does not exist for an unknown user', async () => {
     const alerts = openStreaming().client.api.v1.alerts[':username'];
     const param = { username: 'nobody' };
-    expect(statusCode(await alerts.$get({ param }))).toBe(404);
-    expect(statusCode(await alerts.events.$get({ param }))).toBe(404);
+    expect(statusCode(await alerts.$get({ param, query: {} }))).toBe(404);
+    expect(statusCode(await alerts.events.$get({ param, query: {} }))).toBe(404);
   });
 
   it('gets the test alert of its streamer, until the instance stops', async () => {
@@ -50,11 +53,29 @@ describe('/alerts/{username}', () => {
     const [event, data] = (await reader.read()).value!.split('\n');
     expect(event).toBe('event: alert');
     expect(JSON.parse(data!.replace('data: ', ''))).toEqual({
-      html: '<div class="alert"><p><strong>ada</strong> obserwuje kanał</p></div>'
+      html: '<div class="alert"><p><strong>ada</strong> is now following</p></div>'
     });
 
     alertEvents.close();
     expect((await reader.read()).done).toBe(true);
+  });
+
+  it('translates only the messages that the streamer has not changed', async () => {
+    const { client, reader, session } = await openAlerts('pl');
+    const { alerts } = client.api.v1.users.me;
+    const follow = { ...session, param: { kind: 'follow' as const } };
+    await alerts[':kind'].test.$post(follow);
+    expect((await reader.read()).value).toContain('</strong> obserwuje kanał');
+
+    const read = async (lang: string) => {
+      const settings = await (await alerts.$get({ ...session, query: { lang } })).json();
+      return Array.isArray(settings) && settings[0]?.message;
+    };
+    // Saved in one language, it is still the default one.
+    await alerts[':kind'].$put({ ...follow, json: { enabled: true, message: '{nick} obserwuje kanał', volume: 100 } });
+    expect([await read('pl'), await read('en')]).toEqual(['{nick} obserwuje kanał', '{nick} is now following']);
+    await alerts[':kind'].$put({ ...follow, json: { enabled: true, message: 'Cześć, {nick}!', volume: 100 } });
+    expect(await read('en')).toBe('Cześć, {nick}!');
   });
 
   it('sends a test alert only for a signed-in user', async () => {
@@ -77,7 +98,7 @@ describe('/users/me/alerts', () => {
         alerts[':kind'].image.$put({ ...session, form: { image }, param: { kind: 'follow' } }),
       changeSound: (sound: File) =>
         alerts[':kind'].sound.$put({ ...session, form: { sound }, param: { kind: 'follow' } }),
-      list: async () => (await alerts.$get(session)).json(),
+      list: async () => (await alerts.$get({ ...session, query: {} })).json(),
       reader,
       removeImage: () => alerts[':kind'].image.$delete({ ...session, param: { kind: 'follow' } }),
       removeSound: () => alerts[':kind'].sound.$delete({ ...session, param: { kind: 'follow' } }),
@@ -97,7 +118,7 @@ describe('/users/me/alerts', () => {
         enabled: true,
         image_key: null,
         kind: 'follow',
-        message: '{nick} obserwuje kanał',
+        message: '{nick} is now following',
         sound_key: null,
         volume: 100
       },
@@ -105,7 +126,7 @@ describe('/users/me/alerts', () => {
         enabled: true,
         image_key: null,
         kind: 'moderator',
-        message: '{nick} dołącza do moderatorów',
+        message: '{nick} is now a moderator',
         sound_key: null,
         volume: 100
       },
@@ -113,7 +134,7 @@ describe('/users/me/alerts', () => {
         enabled: false,
         image_key: null,
         kind: 'ban',
-        message: '{nick} dostaje blokadę na czacie',
+        message: '{nick} has been blocked from the chat',
         sound_key: null,
         volume: 100
       }
@@ -194,7 +215,7 @@ describe('/users/me/alerts/queue', () => {
     for (const kind of ['follow', 'moderator', 'ban', 'follow'] as const) {
       await alerts[':kind'].test.$post({ ...session, param: { kind } });
     }
-    expect((await reader.read()).value).toContain('obserwuje kanał');
+    expect((await reader.read()).value).toContain('is now following');
     const { playing, waiting } = await list();
     expect(playing).toEqual({ id: expect.any(String), kind: 'follow', nick: 'ada' });
     expect(waiting.map(({ kind }) => kind)).toEqual(['moderator', 'ban', 'follow']);
@@ -205,7 +226,7 @@ describe('/users/me/alerts/queue', () => {
     // A second click does not skip the next one.
     expect(statusCode(await skip(playing!.id))).toBe(204);
     expect((await reader.read()).value).toContain('event: alert_skipped');
-    expect((await reader.read()).value).toContain('dołącza do moderatorów');
+    expect((await reader.read()).value).toContain('is now a moderator');
     expect(await list()).toEqual({ playing: waiting[0]!, waiting: [waiting[2]!] });
 
     expect(statusCode(await alerts.queue.$delete(session))).toBe(204);

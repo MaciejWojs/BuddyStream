@@ -7,7 +7,7 @@ export const connectScript = `
   let connected = false;
 
   function connect(handlers) {
-    const source = new EventSource(location.pathname + '/events');
+    const source = new EventSource(location.pathname + '/events' + location.search);
     // OBS keeps the page open for hours. The connection was lost, perhaps to a deployment that has changed the page.
     source.addEventListener('open', () => {
       if (connected) location.reload();

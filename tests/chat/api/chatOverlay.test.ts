@@ -3,22 +3,24 @@ import { expect, it, spyOn } from 'bun:test';
 import { chatOverlayEvents } from '@/infrastructure/sse/UserEvents';
 import { AuthorizationSeed } from '@/modules/authorization/application/seed/AuthorizationSeed';
 import { broadcastChatOverlay } from '@/modules/chat/api/chatOverlayBroadcast';
+import { chatOverlayTexts } from '@/modules/chat/api/chatOverlayTexts';
 import { ChatBlockDuration } from '@/modules/chat/domain/value-objects/ChatBlockDuration';
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { type Language } from '@/shared/language';
 
 import { openStreaming, statusCode, userId } from '../../api/streamingClient';
 import { appTest } from '../../appTestContext';
 import { account } from '../../authorization/application/fixtures';
 import { liveMessage } from '../application/fixtures';
 
-async function openOverlay(username = 'ada') {
+async function openOverlay(username = 'ada', lang = 'pl') {
   const { events, useCases } = appTest();
   const findChatStreamer = useCases.chat.findChatStreamer();
   const reads = spyOn(findChatStreamer, 'execute');
   broadcastChatOverlay(events, chatOverlayEvents, findChatStreamer, useCases.chat.findLiveChat());
   const { accessToken, client, cookie } = openStreaming();
-  const response = await client.api.v1.chat[':username'].events.$get({ param: { username } });
+  const response = await client.api.v1.chat[':username'].events.$get({ param: { username }, query: { lang } });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   const read = async () => {
     const { value } = await reader.read();
@@ -31,12 +33,40 @@ async function openOverlay(username = 'ada') {
 it('is a page that only the studio can embed', async () => {
   await appTest().users.save(account('ada', 'ada@example.com'));
   const chat = openStreaming().client.api.v1.chat[':username'];
-  const page = await chat.$get({ param: { username: 'ada' } });
+  const page = await chat.$get({ param: { username: 'ada' }, query: {} });
 
   expect(statusCode(page)).toBe(200);
   expect(page.headers.get('content-security-policy')).toContain('frame-ancestors http://localhost:3001');
-  expect(statusCode(await chat.$get({ param: { username: 'nobody' } }))).toBe(404);
-  expect(statusCode(await chat.events.$get({ param: { username: 'nobody' } }))).toBe(404);
+  expect(statusCode(await chat.$get({ param: { username: 'nobody' }, query: {} }))).toBe(404);
+  expect(statusCode(await chat.events.$get({ param: { username: 'nobody' }, query: {} }))).toBe(404);
+});
+
+it.each([
+  ['en', {}, ''],
+  ['pl', { lang: 'pl' }, ''],
+  ['pl', { lang: 'pl' }, 'language=en'],
+  ['pl', {}, 'language=pl'],
+  ['en', { lang: 'de' }, 'language=fr']
+])('is in %s with the address %o and the cookie "%s"', async (language, query, cookie) => {
+  await appTest().users.save(account('ada', 'ada@example.com'));
+  const chat = openStreaming().client.api.v1.chat[':username'];
+  const page = await chat.$get({ param: { username: 'ada' }, query }, { headers: { cookie } });
+
+  const html = await page.text();
+  expect(html).toContain(`<html lang="${language}">`);
+  expect(html).toContain(chatOverlayTexts[language as Language].removed);
+  expect(page.headers.has('set-cookie')).toBe(false);
+});
+
+it('tells each page in its own language', async () => {
+  const { author, blockChatUser, owner, stream } = await liveMessage();
+  const { read } = await openOverlay('ada', 'en');
+  await read();
+  await read();
+  await blockChatUser.execute(stream.channelId, author.userId, new ChatBlockDuration(5400), owner.userId);
+
+  const [, { html }] = await read();
+  expect(html.replaceAll('\u00A0', ' ')).toContain('<span>blocked from the chat for 1.5 hr</span>');
 });
 
 it('starts with the recent messages and follows the chat until the stream ends', async () => {
