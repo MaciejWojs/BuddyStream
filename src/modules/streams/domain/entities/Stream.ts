@@ -30,6 +30,8 @@ export class Stream {
     readonly ivsStreamId: IvsStreamId | null,
     readonly recordingKey: RecordingKey | null,
     readonly recordingStatus: RecordingStatus | null,
+    /** Until then only the owner sees the recording. */
+    readonly recordingPublishedAt: Date | null,
     readonly durationMs: DurationMs | null,
     readonly mediaConvertJobId: MediaConvertJobId | null,
     readonly period: StreamPeriod,
@@ -44,6 +46,7 @@ export class Stream {
       title,
       description,
       StreamStatus.READY,
+      null,
       null,
       null,
       null,
@@ -111,6 +114,7 @@ export class Stream {
       changes.ivsStreamId === undefined ? this.ivsStreamId : changes.ivsStreamId,
       changes.recordingKey === undefined ? this.recordingKey : changes.recordingKey,
       changes.recordingStatus === undefined ? this.recordingStatus : changes.recordingStatus,
+      changes.recordingPublishedAt === undefined ? this.recordingPublishedAt : changes.recordingPublishedAt,
       changes.durationMs === undefined ? this.durationMs : changes.durationMs,
       changes.mediaConvertJobId === undefined ? this.mediaConvertJobId : changes.mediaConvertJobId,
       changes.period ?? this.period,
@@ -124,7 +128,12 @@ export class Stream {
     return this.copy({ recordingStatus: RecordingStatus.FAILED });
   }
 
-  /** `recorded` says that a recording will appear later. Only a public stream gets one. */
+  hideRecording() {
+    this.requireRecording();
+    return this.copy({ recordingPublishedAt: null });
+  }
+
+  /** `recorded` says that a recording will appear later. */
   markEnded(endedAt: Date, recorded = false) {
     const { publishedAt, startedAt } = this.period;
     if (this.status !== StreamStatus.LIVE || !startedAt) {
@@ -134,7 +143,7 @@ export class Stream {
     const earliestEnd = publishedAt ?? startedAt;
     return this.copy({
       status: StreamStatus.ENDED,
-      recordingStatus: recorded && publishedAt ? RecordingStatus.PROCESSING : this.recordingStatus,
+      recordingStatus: recorded ? RecordingStatus.PROCESSING : this.recordingStatus,
       // IVS and this server have different clocks, and the signal may be lost before the stream becomes public.
       period: StreamPeriod.create(startedAt, endedAt < earliestEnd ? earliestEnd : endedAt, publishedAt)
     });
@@ -166,9 +175,28 @@ export class Stream {
     });
   }
 
+  publishRecording(publishedAt: Date) {
+    this.requireRecording();
+    return this.copy({ recordingPublishedAt: this.recordingPublishedAt ?? publishedAt });
+  }
+
+  /** Forgets the recording, also one that has failed. The stream stays with its chat and statistics. */
+  removeRecording() {
+    if (this.recordingStatus === null || this.recordingStatus === RecordingStatus.PROCESSING) {
+      throw new StreamError('stream.recording.not_found');
+    }
+    return this.copy({ durationMs: null, recordingKey: null, recordingPublishedAt: null, recordingStatus: null });
+  }
+
   private requireProcessing() {
     if (this.recordingStatus !== RecordingStatus.PROCESSING) {
       throw new StreamError('stream.recording.not_processing');
+    }
+  }
+
+  private requireRecording() {
+    if (this.recordingStatus !== RecordingStatus.READY) {
+      throw new StreamError('stream.recording.not_found');
     }
   }
 }

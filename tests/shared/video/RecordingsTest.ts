@@ -5,6 +5,12 @@ export class RecordingsTest implements IRecordings {
 
   readonly retentionDays = 30;
 
+  readonly deleted: string[] = [];
+
+  async delete(key: string) {
+    this.deleted.push(key);
+  }
+
   async find() {
     return this.found;
   }

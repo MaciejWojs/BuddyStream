@@ -24,6 +24,11 @@ const isLive = and(
   isNotNull(streams.published_at)
 );
 
+const isPublicRecording = isNotNull(streams.recording_published_at);
+
+// A stream that never was public can still have a public recording.
+const recordedFrom = sql<Date>`coalesce(${streams.published_at}, ${streams.started_at})`.mapWith(streams.started_at);
+
 export class DiscoveryDao implements IDiscoveryDao {
   constructor(private readonly db: DatabaseClient) {
     this.db = db;
@@ -63,14 +68,35 @@ export class DiscoveryDao implements IDiscoveryDao {
     return stream ?? null;
   }
 
-  async findRecording(id: string, since: Date) {
-    const [recording] = await this.selectRecordings(since, eq(streams.id, id));
+  async findOwnRecordings(ownerId: string, since: Date) {
+    return this.db
+      .select({
+        durationMs: streams.duration_ms,
+        id: streams.id,
+        publishedAt: streams.recording_published_at,
+        startedAt: recordedFrom,
+        status: streams.recording_status,
+        thumbnailKey: streams.thumbnail_key,
+        thumbnailPlaceholder: streams.thumbnail_placeholder,
+        title: streams.title
+      })
+      .from(streams)
+      .innerJoin(channels, eq(channels.id, streams.channel_id))
+      .where(and(eq(channels.owner_id, ownerId), isNotNull(streams.recording_status), gt(streams.started_at, since)))
+      .orderBy(desc(streams.started_at));
+  }
+
+  async findRecording(id: string, since: Date, viewerId?: string) {
+    const isVisible =
+      viewerId === undefined ? isPublicRecording : or(isPublicRecording, eq(channels.owner_id, viewerId));
+    const [recording] = await this.selectRecordings(since, eq(streams.id, id), isVisible);
     return recording ?? null;
   }
 
   async findRecordings({ limit, ownerId, query, since }: Parameters<IDiscoveryDao['findRecordings']>[0]) {
     return this.selectRecordings(
       since,
+      isPublicRecording,
       ownerId === undefined ? undefined : eq(channels.owner_id, ownerId),
       query === undefined ? undefined : isAbout(query)
     )
@@ -104,7 +130,12 @@ export class DiscoveryDao implements IDiscoveryDao {
 
   private selectRecordings(since: Date, ...conditions: (SQL | undefined)[]) {
     return this.db
-      .select({ ...this.streamFields(), durationMs: streams.duration_ms, key: streams.recording_key })
+      .select({
+        ...this.streamFields(),
+        durationMs: streams.duration_ms,
+        key: streams.recording_key,
+        startedAt: recordedFrom
+      })
       .from(streams)
       .innerJoin(channels, eq(channels.id, streams.channel_id))
       .innerJoin(users, eq(users.id, channels.owner_id))

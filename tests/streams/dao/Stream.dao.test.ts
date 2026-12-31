@@ -89,6 +89,7 @@ export class StreamDaoTest implements IStreamDao {
       mediaconvert_job_id: data.mediaconvert_job_id ?? null,
       started_at: data.started_at ?? null,
       published_at: data.published_at ?? null,
+      recording_published_at: data.recording_published_at ?? null,
       ended_at: data.ended_at ?? null,
       created_at: data.created_at ?? new Date(),
       updated_at: data.updated_at ?? null

@@ -25,6 +25,7 @@ const row = {
   mediaconvert_job_id: 'job-1',
   started_at: null,
   published_at: null,
+  recording_published_at: null,
   ended_at: null,
   created_at: new Date('2026-01-01T00:00:00.000Z'),
   updated_at: null
@@ -87,11 +88,32 @@ describe('Stream', () => {
     });
   });
 
-  it('waits for a recording only when it was public', () => {
+  it('waits for a recording also when it never was public', () => {
     const live = StreamMapper.toDomain({ ...row, recording_status: null, started_at: startedAt, status: 'live' });
 
-    expect(live.markEnded(now, true).recordingStatus).toBeNull();
-    expect(live.publish(startedAt).markEnded(now, true).recordingStatus?.value).toBe('processing');
+    expect(live.markEnded(now).recordingStatus).toBeNull();
+    expect(live.markEnded(now, true).recordingStatus?.value).toBe('processing');
+  });
+
+  it('publishes and hides only a recording that is ready', () => {
+    const ready = StreamMapper.toDomain({ ...row, recording_status: 'ready' });
+    const published = ready.publishRecording(startedAt);
+
+    expect(published.publishRecording(now).recordingPublishedAt).toEqual(startedAt);
+    expect(published.hideRecording().recordingPublishedAt).toBeNull();
+    expect(() => StreamMapper.toDomain(row).publishRecording(now)).toThrow(
+      expect.objectContaining({ code: 'stream.recording.not_found' })
+    );
+  });
+
+  it('removes a recording that is ready or has failed', () => {
+    for (const recording_status of ['ready', 'failed'] as const) {
+      const removed = StreamMapper.toDomain({ ...row, recording_status }).removeRecording();
+      expect(removed).toMatchObject({ durationMs: null, recordingKey: null, recordingStatus: null });
+    }
+    expect(() => StreamMapper.toDomain(row).removeRecording()).toThrow(
+      expect.objectContaining({ code: 'stream.recording.not_found' })
+    );
   });
 
   it.each(['ready', 'ended'])('does not end from %s', (status) => {

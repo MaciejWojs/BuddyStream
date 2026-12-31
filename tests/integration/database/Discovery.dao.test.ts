@@ -78,9 +78,16 @@ describe('DiscoveryDao', () => {
     rolledBack(async (db) => {
       const discovery = new DiscoveryDao(db);
       const { channel, owner } = await saveLive(db, 'ada');
-      const recording = (title: string, day: number, recording_status: 'processing' | 'ready') =>
+      const since = new Date(Date.UTC(2026, 11, 5));
+      const recording = (
+        title: string,
+        day: number,
+        recording_status: 'processing' | 'ready',
+        recording_published_at: Date | null = since
+      ) =>
         saveStream(db, channel.id, {
           published_at: new Date(Date.UTC(2026, 11, day)),
+          recording_published_at,
           recording_status,
           started_at: new Date(Date.UTC(2026, 11, day)),
           status: 'ended',
@@ -90,12 +97,34 @@ describe('DiscoveryDao', () => {
       await recording('older', 10, 'ready');
       await recording('newer', 11, 'ready');
       await recording('not ready', 12, 'processing');
-      const since = new Date(Date.UTC(2026, 11, 5));
+      const hidden = await recording('private', 13, 'ready', null);
 
       const list = await discovery.findRecordings({ limit: 10, ownerId: owner.id, since });
 
       expect(list.map(({ title }) => title)).toEqual(['newer', 'older']);
       expect(await discovery.findRecording(old.id, since)).toBeNull();
+      expect(await discovery.findRecording(hidden.id, since)).toBeNull();
+      expect(await discovery.findRecording(hidden.id, since, channel.id)).toBeNull();
+      expect(await discovery.findRecording(hidden.id, since, owner.id)).not.toBeNull();
+      const own = await discovery.findOwnRecordings(owner.id, since);
+      expect(own.map(({ title }) => title)).toEqual(['private', 'not ready', 'newer', 'older']);
+    })
+  );
+
+  it(
+    'takes the start of the signal for a recording of a stream that never was public',
+    rolledBack(async (db) => {
+      const started_at = new Date(Date.UTC(2026, 11, 13));
+      const { owner } = await saveLive(db, 'ada', {
+        published_at: null,
+        recording_status: 'ready',
+        started_at,
+        status: 'ended'
+      });
+
+      const [own] = await new DiscoveryDao(db).findOwnRecordings(owner.id, new Date(0));
+
+      expect(own?.startedAt).toEqual(started_at);
     })
   );
 });

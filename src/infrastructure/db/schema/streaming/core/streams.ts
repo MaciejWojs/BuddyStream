@@ -47,6 +47,8 @@ export const streams = pgTable(
     ivs_stream_id: varchar({ length: MAX_EXTERNAL_REF_LENGTH }),
     recording_key: varchar({ length: MAX_EXTERNAL_REF_LENGTH }),
     recording_status: streamRecordingStatus(),
+    /** Until then only the owner sees the recording. */
+    recording_published_at: timestamp({ withTimezone: true }),
     duration_ms: integer(),
     mediaconvert_job_id: varchar({ length: MAX_EXTERNAL_REF_LENGTH }),
     started_at: timestamp({ withTimezone: true }),

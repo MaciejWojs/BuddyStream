@@ -11,6 +11,9 @@ const MINUTE_MS = 60_000;
 // channel starts at least 30 s later, because only then the previous one has ended.
 const MAX_START_DIFFERENCE_MS = 15_000;
 
+/** How many parts of a key lead to the folder of one recording. */
+const RECORDING_DEPTH = 10;
+
 const startedSchema = z.object({ recording_started_at: z.coerce.date() });
 
 const endedSchema = z.compile(
@@ -40,7 +43,18 @@ export class RecordingsS3 implements IRecordings {
     this.retentionDays = config.retentionDays;
   }
 
-  async find(channelArn: string, startedAt: Date, publishedAt: Date) {
+  async delete(key: string) {
+    const bucket = new S3Client(await this.config.options());
+    const prefix = `${key.split('/').slice(0, RECORDING_DEPTH).join('/')}/`;
+    let more: boolean | undefined;
+    do {
+      const { contents = [], isTruncated } = await bucket.list({ prefix });
+      await Promise.all(contents.map((file) => bucket.delete(file.key)));
+      more = isTruncated;
+    } while (more);
+  }
+
+  async find(channelArn: string, startedAt: Date, publishedAt: Date | null) {
     const bucket = new S3Client(await this.config.options());
     for (const minute of [startedAt, new Date(startedAt.getTime() - MINUTE_MS)]) {
       const { commonPrefixes } = await bucket.list({ delimiter: '/', prefix: getPrefix(channelArn, minute) });
@@ -48,7 +62,7 @@ export class RecordingsS3 implements IRecordings {
         const started = startedSchema.parse(await bucket.file(`${prefix}events/recording-started.json`).json());
         const recordedFrom = started.recording_started_at.getTime();
         if (Math.abs(recordedFrom - startedAt.getTime()) <= MAX_START_DIFFERENCE_MS) {
-          return this.read(bucket, prefix, publishedAt.getTime() - recordedFrom);
+          return this.read(bucket, prefix, publishedAt ? publishedAt.getTime() - recordedFrom : 0);
         }
       }
     }

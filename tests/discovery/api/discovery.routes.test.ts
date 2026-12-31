@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, setSystemTime } from 'bun:test';
 
 import { DurationMs } from '@/modules/streams/domain/value-objects/DurationMs';
 import { RecordingKey } from '@/modules/streams/domain/value-objects/RecordingKey';
-import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { openStreaming, statusCode } from '../../api/streamingClient';
+import { appTest } from '../../appTestContext';
 import { liveMessage } from '../../chat/application/fixtures';
 
 async function setup() {
@@ -94,7 +94,7 @@ describe('GET /search', () => {
   });
 });
 
-describe('GET /recordings', () => {
+describe('recordings', () => {
   const endedAt = new Date('2026-01-01T01:00:00.000Z');
 
   afterEach(() => {
@@ -111,19 +111,65 @@ describe('GET /recordings', () => {
         current.addRecording(new RecordingKey('path/master.m3u8'), new DurationMs(3_600_000))
       );
     const list = async () => (await api.recordings.$get()).json();
-    const get = (id: StreamId) => api.recordings[':streamId'].$get({ param: { streamId: id.value } });
-    return { ...context, add, get, list };
+    const param = { streamId: stream.id.value };
+    const get = async (user?: UserId) => {
+      const cookie = user && `accessToken=${(await context.session(user)).cookie.accessToken}`;
+      return api.recordings[':streamId'].$get({ param }, { headers: cookie ? { cookie } : {} });
+    };
+    const show = async (user: UserId, isPublic = true) => {
+      const session = await context.session(user);
+      return statusCode(
+        await api.streams[':streamId'].recording.$patch({ ...session, json: { public: isPublic }, param })
+      );
+    };
+    const remove = async (user: UserId) =>
+      statusCode(await api.streams[':streamId'].recording.$delete({ ...(await context.session(user)), param }));
+    const listOwn = async (user: UserId) => (await api.users.me.recordings.$get(await context.session(user))).json();
+    return { ...context, add, get, list, listOwn, remove, show };
   }
 
-  it('shows a recording everywhere once it is ready', async () => {
-    const { add, api, get, list, stream } = await recorded();
-    expect(await list()).toEqual([]);
-    expect(statusCode(await get(stream.id))).toBe(404);
+  it('shows a recording only to its owner until they publish it', async () => {
+    const { add, api, author, get, list, listOwn, owner, show, stream } = await recorded();
+    const search = async () => (await api.search.$get({ query: { q: 'wiecz' } })).json();
+    expect(await listOwn(owner.userId)).toMatchObject([{ id: stream.id.value, status: 'processing' }]);
+    expect(await show(owner.userId)).toBe(404);
 
     await add();
+    expect(await listOwn(owner.userId)).toMatchObject([{ durationMs: 3_600_000, publishedAt: null, status: 'ready' }]);
+    expect(await listOwn(author.userId)).toEqual([]);
+    expect(await list()).toEqual([]);
+    expect(await search()).toMatchObject({ recordings: [] });
+    expect(statusCode(await get())).toBe(404);
+    expect(statusCode(await get(author.userId))).toBe(404);
+    expect(statusCode(await get(owner.userId))).toBe(200);
+    expect(await show(author.userId)).toBe(404);
+
+    expect(await show(owner.userId)).toBe(204);
+    expect(await list()).toHaveLength(1);
+    expect(await show(owner.userId, false)).toBe(204);
+    expect(await list()).toEqual([]);
+  });
+
+  it('deletes a recording with its files, only for its owner', async () => {
+    const { add, author, get, listOwn, owner, remove } = await recorded();
+    const { recordings } = appTest();
+    expect(await remove(owner.userId)).toBe(404);
+    await add();
+    expect(await remove(author.userId)).toBe(404);
+
+    expect(await remove(owner.userId)).toBe(204);
+    expect(recordings.deleted).toEqual(['path/master.m3u8']);
+    expect(await listOwn(owner.userId)).toEqual([]);
+    expect(statusCode(await get(owner.userId))).toBe(404);
+  });
+
+  it('shows a public recording everywhere', async () => {
+    const { add, api, get, list, owner, show, stream } = await recorded();
+    await add();
+    await show(owner.userId);
     const recording = { durationMs: 3_600_000, followers: 1, id: stream.id.value, owner: { username: 'ada' } };
     expect(await list()).toMatchObject([recording]);
-    expect(await (await get(stream.id)).json()).toMatchObject({
+    expect(await (await get()).json()).toMatchObject({
       ...recording,
       playbackUrl: 'https://recordings.example/path/master.m3u8'
     });
@@ -138,11 +184,13 @@ describe('GET /recordings', () => {
   });
 
   it('hides a recording before the storage deletes it', async () => {
-    const { add, get, list, stream } = await recorded();
+    const { add, get, list, listOwn, owner, show } = await recorded();
     await add();
+    await show(owner.userId);
 
     setSystemTime(new Date('2026-01-30T01:00:00.000Z'));
     expect(await list()).toEqual([]);
-    expect(statusCode(await get(stream.id))).toBe(404);
+    expect(await listOwn(owner.userId)).toEqual([]);
+    expect(statusCode(await get())).toBe(404);
   });
 });
