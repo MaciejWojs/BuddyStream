@@ -20,7 +20,7 @@ export const envSchema = z.compile(
       S3_REGION: z.string().min(1),
       S3_SECRET_ACCESS_KEY: z.string().min(1),
       S3_SESSION_TOKEN: z.string().min(1).optional(),
-      SEED_ENABLED: z.stringbool({ falsy: ['false', '0'], truthy: ['true', '1'] }).default(false),
+      SEED_SAMPLE_PASSWORD: z.string().min(1).optional(),
       STREAM_KEY_SECRET: z.hex().length(64).optional(),
       VALKEY_URL: z.url().optional()
     })

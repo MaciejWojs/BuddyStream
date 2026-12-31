@@ -18,7 +18,7 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 - OBS connects again as long as its stream key works. The owner ends a stream only in OBS. Whoever ends it with the permission `stream.end` replaces the key (`TakeOffAir`), and OBS cannot come back. The same happens to a stream that stays private longer than `max_private_seconds`.
 - A repeated `POST` with the same `Idempotency-Key` has one effect (`idempotency`). It is not mounted on `/auth`, because its responses set cookies. The other methods set a value or remove something. A chat message has the `id` chosen by its author instead.
 - `Metrics` holds what Prometheus reads. Labels take only values from a short, fixed list, such as the pattern of a route, never an id.
-- `AuthorizationSeed` is not run at process start, but by `bun run db-seed` with `SEED_ENABLED=true`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database.
+- `AuthorizationSeed` is not run at process start, but by `bun run db-seed`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database. `SampleSeed` runs after it only with `SEED_SAMPLE_PASSWORD`.
 
 ## Architecture
 

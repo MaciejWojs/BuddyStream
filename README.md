@@ -44,7 +44,7 @@ Copy `.env.example` to `.env` and change what you need. `.env` is gitignored. `b
 | `S3_SESSION_TOKEN`                | no              | Temporary credentials                                                        |
 | `IVS_RECORDING_CONFIGURATION_ARN` | no              | Lets IVS record the new channels. Needs the bucket and the address below     |
 | `IVS_REGION`                      | no              | Region of Amazon IVS. Omitted, channels are created without video            |
-| `SEED_ENABLED`                    | no              | `true` or `1` lets `db-seed` write to the database. Defaults to `false`      |
+| `SEED_SAMPLE_PASSWORD`            | no              | With it `db-seed` adds sample accounts, all with this password               |
 | `STREAM_KEY_SECRET`               | with IVS        | 64 hex characters (`openssl rand -hex 32`) that encrypt the stream keys      |
 | `VALKEY_URL`                      | no              | Shared rate limit and realtime fan-out. Omitted, both stay in process memory |
 | `METRICS_PORT`                    | no              | Port of `/metrics` for Prometheus. Omitted, there are no metrics             |
@@ -68,7 +68,7 @@ docker run -d --name buddystream-db -p 127.0.0.1:5432:5432 -v buddystream-db:/va
   -e POSTGRES_USER=buddystream -e POSTGRES_PASSWORD=buddystream -e POSTGRES_DB=buddystream postgres:18.6-alpine
 ```
 
-`db-seed` needs `SEED_ENABLED=true`. Without its roles nobody can register.
+`db-seed` adds the roles, without which nobody can register. With `SEED_SAMPLE_PASSWORD` it also adds three streamers, six viewers, their streams and chats. Their names are in `src/bootstrap/sampleData.ts`. They have no video, and where IVS is configured their live streams soon end.
 
 - API reference: http://localhost:3000/api/v1/docs/scalar
 - OpenAPI document: http://localhost:3000/api/v1/docs
