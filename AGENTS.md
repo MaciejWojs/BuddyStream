@@ -15,7 +15,7 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 - `BlockUser` blocks a whole account: it ends the sessions and takes the user off the air. A chat block is something else and belongs to one channel.
 - The global role `admin` is given only in the database.
 - Creating a channel also creates its IVS channel, when IVS is configured. The stream key is stored encrypted and only the channel owner can read or replace it. Clients never start a stream: every instance asks IVS every 5 s (`SyncLiveStreams`) and ends a stream after 30 s without a signal. The owner may cancel a stream that is `ready` and end one that is `live` (`EndStream`).
-- OBS connects again as long as its stream key works. The owner keeps the key when ending a stream, so OBS has to be stopped too. Whoever ends it with the permission `stream.end` also replaces the key (`TakeOffAir`), and OBS cannot come back.
+- OBS connects again as long as its stream key works. The owner ends a stream only in OBS. Whoever ends it with the permission `stream.end` replaces the key (`TakeOffAir`), and OBS cannot come back.
 - A repeated `POST` with the same `Idempotency-Key` has one effect (`idempotency`). It is not mounted on `/auth`, because its responses set cookies. The other methods set a value or remove something. A chat message has the `id` chosen by its author instead.
 - `Metrics` holds what Prometheus reads. Labels take only values from a short, fixed list, such as the pattern of a route, never an id.
 - `AuthorizationSeed` is not run at process start, but by `bun run db-seed` with `SEED_ENABLED=true`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database.

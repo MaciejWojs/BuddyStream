@@ -72,20 +72,6 @@ describe('GET /users/me/permissions', () => {
 });
 
 describe('POST /streams/{streamId}/end', () => {
-  it('lets the owner end the stream and keep the key', async () => {
-    const { ada, end, ended, goLive, key, status, stream, video } = await setup();
-    await goLive();
-    const before = await key();
-
-    expect(statusCode(await end(ada))).toBe(204);
-
-    expect(await status()).toBe('ended');
-    expect(ended).toEqual([stream.id.value]);
-    expect(video.sessions).toEqual([]);
-    expect(await key()).toBe(before);
-    expect(statusCode(await end(ada))).toBe(409);
-  });
-
   it('takes the key away when an administrator ends the stream', async () => {
     const { end, ended, goLive, key, root, status, stream, video } = await setup();
     await goLive();
@@ -99,31 +85,32 @@ describe('POST /streams/{streamId}/end', () => {
     expect(await key()).not.toBe(before);
   });
 
-  it('refuses everybody else', async () => {
-    const { bob, end, goLive, status } = await setup();
+  it('refuses everybody else, also the owner', async () => {
+    const { ada, bob, end, goLive, status } = await setup();
     await goLive();
 
-    const response = await end(bob);
-
-    expect(statusCode(response)).toBe(403);
-    expect(await response.json()).toMatchObject({ code: 'permission.denied' });
+    for (const user of [ada, bob]) {
+      const response = await end(user);
+      expect(statusCode(response)).toBe(403);
+      expect(await response.json()).toMatchObject({ code: 'permission.denied' });
+    }
     expect(await status()).toBe('live');
   });
 
   it('refuses to end a stream that has not started', async () => {
-    const { ada, end } = await setup();
+    const { root, end } = await setup();
 
-    expect(statusCode(await end(ada))).toBe(409);
+    expect(statusCode(await end(root))).toBe(409);
   });
 
-  it('leaves the stream live when IVS fails, so that the owner can try again', async () => {
-    const { ada, end, goLive, status, video } = await setup();
+  it('leaves the stream live when IVS fails, so that they can try again', async () => {
+    const { root, end, goLive, status, video } = await setup();
     await goLive();
     spyOn(console, 'error').mockImplementation(() => {});
-    spyOn(video, 'stopStream').mockRejectedValueOnce(new Error('IVS is down'));
+    spyOn(video, 'replaceStreamKey').mockRejectedValueOnce(new Error('IVS is down'));
 
-    expect(statusCode(await end(ada))).toBe(500);
+    expect(statusCode(await end(root))).toBe(500);
     expect(await status()).toBe('live');
-    expect(statusCode(await end(ada))).toBe(204);
+    expect(statusCode(await end(root))).toBe(204);
   });
 });
