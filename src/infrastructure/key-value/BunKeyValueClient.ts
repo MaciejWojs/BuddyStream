@@ -9,22 +9,11 @@ const clientOptions = {
 } satisfies RedisOptions;
 
 export class BunKeyValueClient implements IKeyValueClient {
-  private readonly channels = new Map<string, Set<KeyValueMessageHandler>>();
-
-  private opening = false;
-
   private reconnecting = false;
-
-  private restoring = false;
 
   private stopped = false;
 
   constructor(private readonly client: RedisClient) {
-    this.client.onconnect = () => {
-      if (!this.restoring && !this.opening) {
-        void this.restore();
-      }
-    };
     this.client.onclose = () => {
       void this.reconnect();
     };
@@ -107,40 +96,16 @@ export class BunKeyValueClient implements IKeyValueClient {
     }
   }
 
-  private async restore() {
-    this.restoring = true;
-    try {
-      for (const [channel, listeners] of this.channels) {
-        // Bun forgets the subscription on the server but keeps the listener, so subscribing again would add a second one.
-        await this.client.unsubscribe(channel);
-        for (const listener of listeners) {
-          await this.client.subscribe(channel, listener);
-        }
-      }
-    } finally {
-      this.restoring = false;
-    }
-  }
-
   set(key: string, value: string, ...options: string[]) {
     return this.command(() => this.client.set(key, value, ...options));
   }
 
-  async subscribe(channel: string, listener: KeyValueMessageHandler) {
-    const listeners = this.channels.get(channel) ?? new Set<KeyValueMessageHandler>();
-    listeners.add(listener);
-    this.channels.set(channel, listeners);
-    this.opening = true;
-    try {
-      await this.ensureConnected();
-      return await this.client.subscribe(channel, listener);
-    } finally {
-      this.opening = false;
-    }
+  /** After a lost connection Bun subscribes again by itself. */
+  subscribe(channel: string, listener: KeyValueMessageHandler) {
+    return this.command(() => this.client.subscribe(channel, listener));
   }
 
   async unsubscribe(channel: string) {
-    this.channels.delete(channel);
     if (!this.client.connected) {
       return;
     }
