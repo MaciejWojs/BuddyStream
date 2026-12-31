@@ -33,6 +33,12 @@ export const APP_CONFIG = defineConfig({
       heartbeat_ms: 15_000
     }
   },
+  system: {
+    health_timeout_ms: 2_000,
+    ivs_timeout_ms: 3_000,
+    /** Below the 30 s after which Kubernetes kills the container. */
+    shutdown_timeout_ms: 10_000
+  },
   security: {
     hash_algorithm: 'argon2id',
     jwt_algorithm: 'HS256',
@@ -100,12 +106,44 @@ export const APP_CONFIG = defineConfig({
         max_bytes: 10 * 1024 * 1024,
         /** Decoding takes up to 4 bytes of memory for each pixel, however small the file is. */
         max_pixels: 50_000_000,
+        /** After the queue with the results could not be read. */
+        retry_ms: 5_000,
         /** In pixels, from the smallest. The frontend has the same list in `app/utils/images.ts`. */
         widths: { alerts: [256, 1024], avatars: [64, 256, 512], thumbnails: [320, 640, 1280] }
       },
+      recordings: {
+        /** They are ready about 95 s after the signal is lost. */
+        first_search_ms: 60_000,
+        /** Then it is not coming, for example because the channel is older than the recordings. */
+        last_search_ms: 30 * 60_000,
+        /** How many of the newest ones a page shows. */
+        max_listed: 50,
+        /**
+         * IVS starts to record about 2 s before the start of the broadcast that it reports. The next broadcast of the
+         * same channel starts at least `streams.reconnect_ms` later, because only then the previous one has ended.
+         */
+        max_start_difference_ms: 15_000
+      },
+      search: {
+        max_channels: 20
+      },
+      statistics: {
+        history_minutes: 60,
+        months: 12,
+        /** An instance that has not reported for this long is gone, or has no viewers left. */
+        report_fresh_ms: 15_000,
+        report_interval_ms: 5_000,
+        /** Counted from the last report. */
+        report_stored_seconds: 24 * 60 * 60,
+        top_chatters: 5,
+        watch_interval_ms: 5_000
+      },
       streams: {
         /** IVS charges for the video also when nobody can watch it. */
-        max_private_seconds: 30 * 60
+        max_private_seconds: 30 * 60,
+        /** OBS may lose the connection for a moment and come back. */
+        reconnect_ms: 30_000,
+        sync_interval_ms: 5_000
       },
       users: {
         min_username_length: 3,
@@ -129,6 +167,8 @@ export const APP_CONFIG = defineConfig({
         extends_per_second: 5
       },
       chat: {
+        /** How long an answer can stay in the cache if a write to it fails. */
+        cached_block_seconds: 60,
         history_size: 50,
         max_block_seconds: 14 * 24 * 60 * 60,
         min_block_seconds: 10,
@@ -139,6 +179,8 @@ export const APP_CONFIG = defineConfig({
           react: 5,
           send: 5
         },
+        /** Counted from the last reaction. */
+        reactions_stored_seconds: 24 * 60 * 60,
         /** How long the page for OBS shows a message that is only a test. */
         test_message_seconds: 10
       }

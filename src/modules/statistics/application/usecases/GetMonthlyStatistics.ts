@@ -1,9 +1,10 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { IStatisticsRepository } from '../../domain/repositories/IStatistics.repository';
 
-const MONTHS = 12;
+const MONTHS = APP_CONFIG.domain.limits.statistics.months;
 
 /** How long the streams of the user were in each of the last months, from the latest. */
 export class GetMonthlyStatistics {

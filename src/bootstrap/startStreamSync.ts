@@ -1,16 +1,19 @@
 import { setTimeout } from 'node:timers/promises';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
-
-const INTERVAL_MS = 5_000;
 
 /**
  * Asks IVS again and again which channels are live, and S3 for the finished recordings. Every instance does it and the
  * row lock picks the one that acts.
  */
-export function startStreamSync(repositories: IRepositoryFactory, events: IDomainEvents, intervalMs = INTERVAL_MS) {
+export function startStreamSync(
+  repositories: IRepositoryFactory,
+  events: IDomainEvents,
+  intervalMs: number = APP_CONFIG.domain.limits.streams.sync_interval_ms
+) {
   const { streams } = new UseCaseFactory(repositories, events);
   const sync = streams.syncLiveStreams();
   const syncRecordings = streams.syncRecordings();

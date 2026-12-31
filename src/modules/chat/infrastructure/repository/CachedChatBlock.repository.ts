@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -10,8 +11,7 @@ import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repos
 
 export type ChatBlockCache = Pick<IKeyValueStore, 'get' | 'set' | 'setIfAbsent'>;
 
-/** How long an answer can stay in the cache if a write to it fails. */
-const MAX_TTL_SECONDS = 60;
+const MAX_TTL_SECONDS = APP_CONFIG.domain.limits.chat.cached_block_seconds;
 const NOT_BLOCKED = '-';
 
 const cachedBlockSchema = z.compile(

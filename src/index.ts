@@ -10,6 +10,7 @@ import { startMetrics } from './bootstrap/startMetrics';
 import { startRealtime } from './bootstrap/startRealtime';
 import { startStreamSync } from './bootstrap/startStreamSync';
 import { initalizeConfig } from './config';
+import { APP_CONFIG } from './config/compilation-time/APP_CONFIG';
 import { EnvProvider } from './config/runtime/EnvProvider';
 import { db } from './infrastructure/db/client';
 import { DomainEvents } from './infrastructure/events/DomainEvents';
@@ -17,9 +18,6 @@ import { imageQueues, productionRepositories } from './infrastructure/factories/
 import { createKeyValueStore } from './infrastructure/key-value/KeyValueStore';
 import { Metrics } from './infrastructure/metrics/Metrics';
 import { SystemHealth } from './modules/system/application/SystemHealth';
-
-// Below the 30 s after which Kubernetes kills the container.
-const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 async function main() {
   initalizeConfig();
@@ -53,13 +51,13 @@ async function main() {
     setTimeout(() => {
       console.error('Shutdown timed out');
       process.exit(1);
-    }, SHUTDOWN_TIMEOUT_MS);
+    }, APP_CONFIG.system.shutdown_timeout_ms);
 
     // Stops accepting connections at once and settles when the requests in progress are done.
     const drained = server.stop();
     realtime.stop();
     await Promise.all([drained, streamSync.stop(), imageResults.stop(), metricsServer?.stop()]);
-    await db.$client.close({ timeout: SHUTDOWN_TIMEOUT_MS / 1000 });
+    await db.$client.close({ timeout: APP_CONFIG.system.shutdown_timeout_ms / 1000 });
     process.exit(0);
   };
   process.once('SIGTERM', stop);

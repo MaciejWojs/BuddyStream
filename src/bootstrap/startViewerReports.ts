@@ -1,17 +1,16 @@
 import { setTimeout } from 'node:timers/promises';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type SocketServer } from '@/infrastructure/ws/SocketServer';
 import { type ReportViewers } from '@/modules/statistics/application/usecases/ReportViewers';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 
-const INTERVAL_MS = 5_000;
-
 /** Every instance reports the viewers connected to it. */
 export function startViewerReports(
   sockets: Pick<SocketServer, 'usersByRoom'>,
   reportViewers: ReportViewers,
-  intervalMs = INTERVAL_MS
+  intervalMs: number = APP_CONFIG.domain.limits.statistics.report_interval_ms
 ) {
   const instanceId = crypto.randomUUID();
   const stopped = new AbortController();

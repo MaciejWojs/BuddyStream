@@ -21,14 +21,35 @@ export const domainLimitsSchema = z.strictObject({
     images: z.strictObject({
       max_bytes: positiveInt,
       max_pixels: positiveInt,
+      retry_ms: positiveInt,
       widths: z.strictObject({
         alerts: positiveInt.array(),
         avatars: positiveInt.array(),
         thumbnails: positiveInt.array()
       })
     }),
+    recordings: z.strictObject({
+      first_search_ms: positiveInt,
+      last_search_ms: positiveInt,
+      max_listed: positiveInt,
+      max_start_difference_ms: positiveInt
+    }),
+    search: z.strictObject({
+      max_channels: positiveInt
+    }),
+    statistics: z.strictObject({
+      history_minutes: positiveInt,
+      months: positiveInt,
+      report_fresh_ms: positiveInt,
+      report_interval_ms: positiveInt,
+      report_stored_seconds: positiveInt,
+      top_chatters: positiveInt,
+      watch_interval_ms: positiveInt
+    }),
     streams: z.strictObject({
-      max_private_seconds: positiveInt
+      max_private_seconds: positiveInt,
+      reconnect_ms: positiveInt,
+      sync_interval_ms: positiveInt
     }),
     users: z.strictObject({
       min_username_length: positiveInt,
@@ -52,6 +73,7 @@ export const domainLimitsSchema = z.strictObject({
       extends_per_second: positiveInt
     }),
     chat: z.strictObject({
+      cached_block_seconds: positiveInt,
       history_size: positiveInt,
       max_block_seconds: positiveInt,
       min_block_seconds: positiveInt,
@@ -62,6 +84,7 @@ export const domainLimitsSchema = z.strictObject({
         react: positiveInt,
         send: positiveInt
       }),
+      reactions_stored_seconds: positiveInt,
       test_message_seconds: positiveInt
     })
   })
