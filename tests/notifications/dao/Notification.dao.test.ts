@@ -5,6 +5,7 @@ import {
 
 import { type ChannelDaoTest } from '../../channels/dao/Channel.dao.test';
 import { type FollowDaoTest } from '../../follows/dao/Follow.dao.test';
+import { type UserSettingsDaoTest } from '../../settings/dao/UserSettings.dao.test';
 import { type StreamDaoTest } from '../../streams/dao/Stream.dao.test';
 import { type UserDaoTest } from '../../users/dao/User.dao.test';
 
@@ -16,6 +17,7 @@ export class NotificationDaoTest implements INotificationDao {
   constructor(
     private readonly channels: ChannelDaoTest,
     private readonly follows: FollowDaoTest,
+    private readonly settings: UserSettingsDaoTest,
     private readonly streams: StreamDaoTest,
     private readonly users: UserDaoTest
   ) {}
@@ -24,6 +26,7 @@ export class NotificationDaoTest implements INotificationDao {
     const known = new Set(this.rows.filter((row) => row.streamId === streamId).map((row) => row.recipientId));
     const added = this.follows.rows
       .filter((row) => row.followee_id === followeeId && !known.has(row.follower_id))
+      .filter((row) => this.settings.rows.get(row.follower_id)?.notifies_streams !== false)
       .map((row) => row.follower_id);
     this.rows.push(...added.map((recipientId) => ({ createdAt: new Date(), readAt: null, recipientId, streamId })));
     return added;

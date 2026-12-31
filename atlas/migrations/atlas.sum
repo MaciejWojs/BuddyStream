@@ -1,4 +1,4 @@
-h1:LURBv7ch0wl56yUazhMSrhSukRwRrLHyCtNsyH1GaCs=
+h1:fw5+Efa/Zp5XCYZoOu5TbuXLU9BpEnr1PE3NeY801UQ=
 20261105153247.sql h1:YpbisGr54HAFcLYTGoH9CcFpx2QqKDe/J/0xhotHC4g=
 20261111180835_widen_password_hash.sql h1:PDmUBh8q9tan6Jdq3+aReJq37dXXQhYFKSdqO6cp++4=
 20261218195654_chat_blocks.sql h1:amxFVpvZirvlS59jwx0TXl6sxSdD+cX9XG7qjlS0sDY=
@@ -16,3 +16,4 @@ h1:LURBv7ch0wl56yUazhMSrhSukRwRrLHyCtNsyH1GaCs=
 20261231142134_publishing_settings.sql h1:cLVXa+qcgouHEs+Ks/SFtPqYI00Z8nABAJX6UyWmfd0=
 20261231211831_drop_outbox.sql h1:ri25DBrzsTyNW6D6cJT8guzZ0lZdUZZz6zQvjNd+cN8=
 20261231212033_stored_notifications.sql h1:zk4E95h+IBab5s6mbwnhSbTrtO9/26UK4YqFonzE9i4=
+20261231224951_user_settings.sql h1:JDPWloWyy52iV8r5cVLnpWgyxiUR/i48KNIefnaAcO0=

@@ -26,8 +26,10 @@ export function createAuthRouter(useCases: UseCaseFactory) {
     .openapi(meRoute, async (c) => {
       const session = requireSession(c);
       const userId = new UserId(session.sub);
-      const command = useCases.users.getUserInformation();
-      const user = await command.execute(userId);
+      const [user, settings] = await Promise.all([
+        useCases.users.getUserInformation().execute(userId),
+        useCases.settings.getUserSettings().execute(userId)
+      ]);
 
       return c.json(
         {
@@ -36,6 +38,7 @@ export function createAuthRouter(useCases: UseCaseFactory) {
           email: user.email.value,
           avatar_key: user.avatarKey,
           avatar_placeholder: user.avatarPlaceholder,
+          settings,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt
         },

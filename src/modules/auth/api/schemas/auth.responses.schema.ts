@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { settingsPayloadSchema } from '@/modules/settings/api/settings.schema';
 import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { emailSchema, jwtSchema, timestampSchema, usernameSchema } from './auth.shared.shema';
@@ -51,6 +52,11 @@ export const mePayloadSchema = z.compile(
       updatedAt: timestampSchema.nullable()
     })
     .openapi('User')
+);
+
+/** Also with the settings, so that the client does not ask for them separately. */
+export const sessionUserPayloadSchema = z.compile(
+  mePayloadSchema.extend({ settings: settingsPayloadSchema }).openapi('SessionUser')
 );
 
 export type MePayload = z.infer<typeof mePayloadSchema>;

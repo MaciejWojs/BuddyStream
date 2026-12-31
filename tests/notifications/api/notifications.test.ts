@@ -25,6 +25,7 @@ async function setup() {
 
   return {
     ada: ada!,
+    bob: bob!,
     eve: eve!,
     list: async (user = bob!) => {
       const response = await client.api.v1.notifications.$get(await as(user));
@@ -83,6 +84,14 @@ describe('/notifications', () => {
       ['Poranek', false],
       ['Wieczór', true]
     ]);
+  });
+
+  it('leaves out who has turned them off', async () => {
+    const { bob, list, startStream } = await setup();
+    await appTest().useCases.settings.changeUserSettings().execute(bob.userId, { notifiesStreams: false });
+    await startStream('Wieczór');
+
+    expect(await list()).toEqual([]);
   });
 
   it('forgets the old ones', async () => {

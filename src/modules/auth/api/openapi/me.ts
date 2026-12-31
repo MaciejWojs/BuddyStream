@@ -6,7 +6,7 @@ import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.ope
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
 
 import { accessTokenCookieSchema } from '../schemas/auth.requests.schema';
-import { mePayloadSchema } from '../schemas/auth.responses.schema';
+import { sessionUserPayloadSchema } from '../schemas/auth.responses.schema';
 
 const accessTokenCookieScheme = APP_CONFIG.http.accessTokenCookie.scheme;
 
@@ -28,7 +28,7 @@ export const meRoute = createRoute({
       description: 'Authenticated user information retrieved successfully',
       content: {
         'application/json': {
-          schema: mePayloadSchema
+          schema: sessionUserPayloadSchema
         }
       }
     },
