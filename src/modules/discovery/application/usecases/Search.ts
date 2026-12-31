@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { IViewerCountRepository } from '@/modules/statistics/domain/repositories/IViewerCount.repository';
 import { type IRecordings } from '@/shared/video/IRecordings';
 
@@ -5,7 +6,7 @@ import { IDiscoveryRepository } from '../../domain/repositories/IDiscovery.repos
 import { getOldestStart, MAX_RECORDINGS } from '../recordings';
 import { withViewers } from '../withViewers';
 
-const MAX_CHANNELS = 20;
+const MAX_CHANNELS = APP_CONFIG.domain.limits.search.max_channels;
 
 export class Search {
   constructor(

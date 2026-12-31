@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type IRecordings } from '@/shared/video/IRecordings';
@@ -9,10 +10,7 @@ import { DurationMs } from '../../domain/value-objects/DurationMs';
 import { RecordingKey } from '../../domain/value-objects/RecordingKey';
 import { type IAutoPublish } from '../IAutoPublish';
 
-// Recordings are ready about 95 s after the signal is lost.
-const FIRST_SEARCH_MS = 60_000;
-/** Then it is not coming, for example because the channel is older than the recordings. */
-const LAST_SEARCH_MS = 30 * 60_000;
+const LIMITS = APP_CONFIG.domain.limits.recordings;
 
 /** Finds the recordings of the streams that have ended. */
 export class SyncRecordings {
@@ -26,7 +24,7 @@ export class SyncRecordings {
 
   async execute() {
     const waiting = await this.streamRepository.findWithoutRecording();
-    const streams = waiting.filter((stream) => getAge(stream) >= FIRST_SEARCH_MS);
+    const streams = waiting.filter((stream) => getAge(stream) >= LIMITS.first_search_ms);
     if (streams.length === 0) {
       return;
     }
@@ -50,7 +48,7 @@ export class SyncRecordings {
     const wasPrivate = publishedAt && startedAt && publishedAt > startedAt;
     const found =
       arn && startedAt ? await this.recordings.find(arn, startedAt, wasPrivate ? publishedAt : null) : 'failed';
-    if (found === 'failed' || (!found && getAge(stream) >= LAST_SEARCH_MS)) {
+    if (found === 'failed' || (!found && getAge(stream) >= LIMITS.last_search_ms)) {
       await this.streamRepository.change(stream.id, (current) => current.failRecording());
     } else if (found) {
       const [key, duration] = [new RecordingKey(found.key), new DurationMs(found.durationMs)];

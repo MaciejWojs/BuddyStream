@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type HashStore } from '@/infrastructure/key-value/HashStore';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -8,8 +9,7 @@ import {
   IChatReactionRepository
 } from '../../domain/repositories/IChatReaction.repository';
 
-/** Counted from the last reaction. */
-const TTL_SECONDS = 24 * 60 * 60;
+const TTL_SECONDS = APP_CONFIG.domain.limits.chat.reactions_stored_seconds;
 
 /** One hash per stream, from the user to the reaction, so changing it is a single write. */
 export class ChatReactionRepository implements IChatReactionRepository {

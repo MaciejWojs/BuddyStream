@@ -6,12 +6,14 @@ import { databaseLimitsSchema } from './partial/database-limits';
 import { domainLimitsSchema } from './partial/domain-limits';
 import { httpSchema } from './partial/http';
 import { securitySchema } from './partial/security';
+import { systemSchema } from './partial/system';
 
 export const configSchema = z
   .strictObject({
     core: coreSchema,
     http: httpSchema,
     security: securitySchema,
+    system: systemSchema,
     database: z.strictObject({
       limits: databaseLimitsSchema
     }),
@@ -99,6 +101,13 @@ export const configSchema = z
         code: 'custom',
         message: 'max token hash length cannot be shorter than a SHA-256 hex digest',
         path: ['database', 'limits', 'max_token_hash_length']
+      });
+    }
+    if (config.domain.limits.recordings.max_start_difference_ms >= config.domain.limits.streams.reconnect_ms) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'a recording could be taken for the one of the next stream',
+        path: ['domain', 'limits', 'recordings', 'max_start_difference_ms']
       });
     }
     if (config.http.basePath.length > 1 && config.http.basePath.endsWith('/')) {

@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { streamSSE } from 'hono/streaming';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { userEvents } from '@/infrastructure/sse/UserEvents';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -12,7 +13,7 @@ import { getMonthlyStatisticsRoute } from './openapi/getMonthlyStatistics';
 import { watchLiveStatisticsRoute } from './openapi/watchLiveStatistics';
 import { wireStatistics } from './statistics.wire';
 
-const INTERVAL_MS = 5_000;
+const INTERVAL_MS = APP_CONFIG.domain.limits.statistics.watch_interval_ms;
 
 export function createStatisticsRouter(useCases: UseCaseFactory) {
   const statisticsRouter = new OpenAPIHono<ENV>({ defaultHook })

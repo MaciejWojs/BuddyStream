@@ -1,6 +1,7 @@
 import { IvsClient } from '@aws-sdk/client-ivs';
 import { SQSClient } from '@aws-sdk/client-sqs';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type HashStore } from '@/infrastructure/key-value/HashStore';
 import { type ExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
@@ -13,8 +14,6 @@ import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 
 import { DbDaoFactory } from './DbDaoFactory';
 import { RepositoryFactory } from './RepositoryFactory';
-
-const IVS_TIMEOUT_MS = 3_000;
 
 export function productionRepositories(cache?: ChatBlockCache & ExpiringStore & HashStore) {
   const { jobs } = imageQueues();
@@ -53,7 +52,7 @@ function broadcasting() {
   const client = new IvsClient({
     region,
     // Without the second option a late answer is only logged.
-    requestHandler: { requestTimeout: IVS_TIMEOUT_MS, throwOnRequestTimeout: true }
+    requestHandler: { requestTimeout: APP_CONFIG.system.ivs_timeout_ms, throwOnRequestTimeout: true }
   });
   return {
     keys: new StreamKeyCipher(secret),

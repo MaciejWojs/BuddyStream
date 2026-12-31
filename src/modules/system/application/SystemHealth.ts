@@ -1,8 +1,8 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+
 import { SystemState } from './SystemState';
 
 type HealthCheck = () => Promise<unknown>;
-
-const CHECK_TIMEOUT_MS = 2000;
 
 /**
  * Whether this instance should get traffic. Register here only what every request needs: a failed check takes the
@@ -13,7 +13,7 @@ export class SystemHealth {
 
   constructor(
     private readonly checks: Record<string, HealthCheck> = {},
-    private readonly timeoutMs = CHECK_TIMEOUT_MS
+    private readonly timeoutMs: number = APP_CONFIG.system.health_timeout_ms
   ) {}
 
   markReady() {

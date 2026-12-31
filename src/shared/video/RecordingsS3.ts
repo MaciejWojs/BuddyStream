@@ -1,15 +1,15 @@
 import { S3Client, type S3Options } from 'bun';
 import { z } from 'zod';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+
 import { type IRecordings } from './IRecordings';
 import { skipSegments } from './skipSegments';
 
 const PUBLIC_PLAYLIST = 'public.m3u8';
 const PLAYLIST_TYPE = 'application/vnd.apple.mpegurl';
 const MINUTE_MS = 60_000;
-// IVS starts to record about 2 s before the start of the broadcast that it reports. The next broadcast of the same
-// channel starts at least 30 s later, because only then the previous one has ended.
-const MAX_START_DIFFERENCE_MS = 15_000;
+const MAX_START_DIFFERENCE_MS = APP_CONFIG.domain.limits.recordings.max_start_difference_ms;
 
 /** How many parts of a key lead to the folder of one recording. */
 const RECORDING_DEPTH = 10;

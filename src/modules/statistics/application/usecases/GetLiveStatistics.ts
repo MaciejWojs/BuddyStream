@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
@@ -6,8 +7,7 @@ import { MINUTE_MS, startOfMinute } from '../../domain/minutes';
 import { IStatisticsRepository } from '../../domain/repositories/IStatistics.repository';
 import { IViewerCountRepository } from '../../domain/repositories/IViewerCount.repository';
 
-const HISTORY_MINUTES = 60;
-const TOP_CHATTERS = 5;
+const { history_minutes: HISTORY_MINUTES, top_chatters: TOP_CHATTERS } = APP_CONFIG.domain.limits.statistics;
 
 export type LiveStatistics = NonNullable<Awaited<ReturnType<GetLiveStatistics['execute']>>>;
 

@@ -1,5 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type IRepositoryFactory } from '@/infrastructure/factories/IRepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type SqsQueue } from '@/infrastructure/queue/SqsQueue';
@@ -8,7 +9,7 @@ import { imageResultSchema } from '@/shared/media/imageJobs';
 
 import { finishImage } from './finishImage';
 
-const RETRY_MS = 5_000;
+const RETRY_MS = APP_CONFIG.domain.limits.images.retry_ms;
 
 /**
  * Takes what the worker has done. Any instance may get it, not only the one that asked: the domain event then reaches

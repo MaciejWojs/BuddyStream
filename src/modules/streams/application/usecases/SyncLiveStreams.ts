@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type ILiveVideo, type VideoSession } from '@/shared/video/ILiveVideo';
@@ -10,8 +11,7 @@ import { MarkStreamEnded } from './MarkStreamEnded';
 import { StartStream } from './StartStream';
 import { TakeOffAir } from './TakeOffAir';
 
-// OBS may lose the connection for a moment and come back.
-const RECONNECT_TIME_MS = 30_000;
+const RECONNECT_TIME_MS = APP_CONFIG.domain.limits.streams.reconnect_ms;
 
 /**
  * Starts and ends the streams according to what IVS receives, and ends those that stay private for too long. Keep one

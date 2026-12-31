@@ -1,13 +1,11 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type HashStore } from '@/infrastructure/key-value/HashStore';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 
 import { startOfMinute } from '../../domain/minutes';
 import { IViewerCountRepository } from '../../domain/repositories/IViewerCount.repository';
 
-/** An instance that has not reported for this long is gone, or has no viewers left. */
-const FRESH_MS = 15_000;
-/** Counted from the last report. */
-const TTL_SECONDS = 24 * 60 * 60;
+const { report_fresh_ms: FRESH_MS, report_stored_seconds: TTL_SECONDS } = APP_CONFIG.domain.limits.statistics;
 
 /** Two hashes per stream: from the instance to its last report, and from the minute to all the viewers. */
 export class ViewerCountRepository implements IViewerCountRepository {
