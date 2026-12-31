@@ -89,7 +89,7 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   }
 
   globalUserRoleDao() {
-    this.globalUserRoles ??= new GlobalUserRoleDaoTest();
+    this.globalUserRoles ??= new GlobalUserRoleDaoTest(this.globalRolePermissionDao(), this.permissionDao());
     return this.globalUserRoles;
   }
 

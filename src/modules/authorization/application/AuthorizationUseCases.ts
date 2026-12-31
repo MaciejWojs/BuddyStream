@@ -109,11 +109,7 @@ export class AuthorizationUseCases {
   }
 
   listGlobalPermissions() {
-    return new ListGlobalPermissions(
-      this.getGlobalUserRoles(),
-      this.repositories.permissionRepository(),
-      this.repositories.globalRolePermissionRepository()
-    );
+    return new ListGlobalPermissions(this.repositories.globalUserRoleRepository());
   }
 
   listModerators() {

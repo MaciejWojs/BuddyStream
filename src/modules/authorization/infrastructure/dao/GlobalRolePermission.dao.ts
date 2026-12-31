@@ -35,14 +35,6 @@ export class GlobalRolePermissionDao implements IGlobalRolePermissionDao {
     return granted.length > 0;
   }
 
-  async listPermissionIds(globalRoleId: string) {
-    const rows = await this.db
-      .select({ permission_id: globalRolePermissions.permission_id })
-      .from(globalRolePermissions)
-      .where(eq(globalRolePermissions.global_role_id, globalRoleId));
-    return rows.map((row) => row.permission_id);
-  }
-
   async revoke(globalRoleId: string, permissionId: string) {
     const removed = await this.db
       .delete(globalRolePermissions)

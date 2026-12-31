@@ -2,6 +2,8 @@ import { and, eq } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { globalUserRoles } from '@/infrastructure/db/schema/roles-and-permissions/effective-roles/global_user_roles';
+import { permissions } from '@/infrastructure/db/schema/roles-and-permissions/permissions';
+import { globalRolePermissions } from '@/infrastructure/db/schema/roles-and-permissions/relation/global_role_permissions';
 
 import { IGlobalUserRoleDao } from './IGlobalUserRole.dao';
 
@@ -20,6 +22,17 @@ export class GlobalUserRoleDao implements IGlobalUserRoleDao {
       .onConflictDoNothing()
       .returning({ id: globalUserRoles.id });
     return granted.length > 0;
+  }
+
+  async listPermissionCodes(userId: string) {
+    const rows = await this.db
+      .selectDistinct({ code: permissions.code })
+      .from(globalUserRoles)
+      .innerJoin(globalRolePermissions, eq(globalRolePermissions.global_role_id, globalUserRoles.global_role_id))
+      .innerJoin(permissions, eq(permissions.id, globalRolePermissions.permission_id))
+      .where(eq(globalUserRoles.user_id, userId))
+      .orderBy(permissions.code);
+    return rows.map((row) => row.code);
   }
 
   async listRoleIds(userId: string) {
