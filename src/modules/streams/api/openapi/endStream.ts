@@ -20,7 +20,7 @@ export const endStreamRoute = createRoute({
   tags: ['Streams'],
   summary: 'End a live stream',
   description:
-    'Disconnects the broadcasting program. Somebody else needs `stream.end`, and then the key of the channel is replaced too, so that the program cannot connect again.',
+    'Needs `stream.end`. Disconnects the broadcasting program and replaces the key of the channel, so that the program cannot connect again.',
   security: [
     {
       [accessTokenCookieScheme]: []

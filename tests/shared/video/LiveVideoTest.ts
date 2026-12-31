@@ -31,11 +31,7 @@ export class LiveVideoTest implements ILiveVideo {
       throw new Error('no such channel');
     }
     channel.streamKey = `${channel.streamKey}_new`;
-    await this.stopStream(channelArn);
-    return channel.streamKey;
-  }
-
-  async stopStream(channelArn: string) {
     this.sessions = this.sessions.filter((session) => session.channelArn !== channelArn);
+    return channel.streamKey;
   }
 }

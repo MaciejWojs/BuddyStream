@@ -18,6 +18,4 @@ export interface ILiveVideo {
   findLiveSessions(): Promise<VideoSession[]>;
   /** Disconnects whoever broadcasts now, because the old key may have leaked. Safe to repeat after a failure. */
   replaceStreamKey(channelArn: string): Promise<string>;
-  /** Disconnects the broadcasting program. It can connect again, because the key still works. */
-  stopStream(channelArn: string): Promise<void>;
 }

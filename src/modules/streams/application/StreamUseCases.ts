@@ -59,9 +59,7 @@ export class StreamUseCases {
       this.repositories.streamRepository(),
       this.repositories.channelRepository(),
       this.requireGlobalPermission,
-      this.markStreamEnded(),
-      this.takeOffAir(),
-      this.repositories.broadcasting()
+      this.takeOffAir()
     );
   }
 
