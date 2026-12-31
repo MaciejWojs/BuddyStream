@@ -36,9 +36,9 @@ alias in-cluster-network='docker run --rm -u $(id -u) -e HOME=/tmp -v "$PWD:/app
 The access tokens last 15 minutes, so run `load:prepare` before every longer test.
 
 ```sh
-in-cluster-network oven/bun:1.4.5-slim bun run load:prepare
+in-cluster-network oven/bun:1.5-alpine bun run load:prepare
 in-cluster-network grafana/k6:2.4.0 run load/viewers.ts
-in-cluster-network oven/bun:1.4.5-slim bun run load:notifications
+in-cluster-network oven/bun:1.5-alpine bun run load:notifications
 in-cluster-network -e KIND=login -e LEVELS=2,5,10 grafana/k6:2.4.0 run load/api.ts
 ```
 
