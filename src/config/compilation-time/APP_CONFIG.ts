@@ -138,7 +138,9 @@ export const APP_CONFIG = defineConfig({
           moderate: 10,
           react: 5,
           send: 5
-        }
+        },
+        /** How long the page for OBS shows a message that is only a test. */
+        test_message_seconds: 10
       }
     }
   }

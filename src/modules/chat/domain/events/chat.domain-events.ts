@@ -64,6 +64,7 @@ export const chatDomainEvents = {
   'chat.message.edited': messageEvent,
   'chat.message.restored': authoredMessageEvent,
   'chat.message.sent': authoredMessageEvent,
+  'chat.overlay.tested': z.compile(z.object({ body: bodyCodec, streamer: userSummaryCodec })),
   'chat.reactions.changed': z.compile(
     z.object({ dislikes: z.int().nonnegative(), likes: z.int().nonnegative(), streamId: idCodec(StreamId) })
   )

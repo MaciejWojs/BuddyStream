@@ -7,7 +7,7 @@ import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { memoryExpiringStore } from '@/infrastructure/key-value/memoryExpiringStore';
 import { type Metrics } from '@/infrastructure/metrics/Metrics';
-import { alertEvents, userEvents } from '@/infrastructure/sse/UserEvents';
+import { alertEvents, chatOverlayEvents, userEvents } from '@/infrastructure/sse/UserEvents';
 import { showSocketEvents } from '@/infrastructure/ws/showSocketEvents';
 import { SocketServer } from '@/infrastructure/ws/SocketServer';
 import { broadcastAlerts } from '@/modules/alerts/api/alertBroadcast';
@@ -20,6 +20,7 @@ import { chatAckEvents, chatIncomingEvents, chatOutgoingEvents } from '@/modules
 import { type ChatSocketDeps, registerChatSocket } from '@/modules/chat/api/chat.socket';
 import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmission';
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
+import { broadcastChatOverlay } from '@/modules/chat/api/chatOverlayBroadcast';
 import { announceChatPermissions } from '@/modules/chat/api/chatPermissions';
 import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
@@ -58,6 +59,7 @@ export function startRealtime(
   playAlerts(events, useCases.alerts.playNextAlert());
   raiseAlerts(events, useCases.alerts.raiseAlert(), repositories.channelRepository(), store ?? memoryExpiringStore());
   broadcastChat(events, socketServer);
+  broadcastChatOverlay(events, chatOverlayEvents, useCases.chat.findChatStreamer());
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);
   const chatDeps: ChatSocketDeps = {
@@ -92,7 +94,10 @@ export function startRealtime(
 
   return {
     /** The open connections of this instance. */
-    connections: () => ({ chat: socketServer.connections, sse: userEvents.connections + alertEvents.connections }),
+    connections: () => ({
+      chat: socketServer.connections,
+      sse: userEvents.connections + alertEvents.connections + chatOverlayEvents.connections
+    }),
     handleRequest(request: Request, server: Bun.Server<WebSocketData>) {
       return socketServer.engine.handleRequest(request, server);
     },
@@ -105,6 +110,7 @@ export function startRealtime(
       socketServer.close();
       userEvents.close();
       alertEvents.close();
+      chatOverlayEvents.close();
     },
     websocket: sockets.websocket
   };
