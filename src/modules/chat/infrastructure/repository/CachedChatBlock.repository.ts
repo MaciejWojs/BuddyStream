@@ -4,7 +4,7 @@ import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { type IKeyValueStore } from '@/infrastructure/key-value/IKeyValueStore';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { ChatBlock } from '../../domain/entities/ChatBlock';
 import { IChatBlockRepository } from '../../domain/repositories/IChatBlock.repository';

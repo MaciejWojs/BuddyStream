@@ -23,7 +23,3 @@ export const changeAvatarBodySchema = z.compile(
     })
   })
 );
-
-export type ChangeUsernameInput = z.infer<typeof changeUsernameBodySchema>;
-export type ChangeEmailInput = z.infer<typeof changeEmailBodySchema>;
-export type ChangeAvatarInput = z.infer<typeof changeAvatarBodySchema>;

@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const followParamsSchema = z.compile(
   z.object({
@@ -13,5 +13,3 @@ export const followParamsSchema = z.compile(
     })
   })
 );
-
-export type FollowParams = z.infer<typeof followParamsSchema>;

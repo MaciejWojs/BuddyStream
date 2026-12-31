@@ -1,7 +1,7 @@
 import { randomUUIDv7 } from 'bun';
 
 import { IdError } from '../domain/errors/IdError';
-import { uuidSchema } from '../scheamas/UUID';
+import { uuidSchema } from '../schemas/base-types';
 
 export class BaseUUID {
   constructor(private readonly id: string = randomUUIDv7()) {
