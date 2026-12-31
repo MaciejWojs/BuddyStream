@@ -73,7 +73,9 @@ function recordings(client: IvsClient, region: string) {
     // The same credentials as for IVS. The ones for the images may belong to a local S3.
     options: async () => {
       const { accessKeyId, secretAccessKey, sessionToken } = await client.config.credentials();
-      return { accessKeyId, bucket, region, secretAccessKey, sessionToken };
+      // Otherwise Bun takes `S3_ENDPOINT`, which may be a local S3 for the images.
+      const endpoint = `https://s3.${region}.amazonaws.com`;
+      return { accessKeyId, bucket, endpoint, region, secretAccessKey, sessionToken };
     },
     retentionDays: env.get('RECORDINGS_RETENTION_DAYS'),
     url: url.replace(/\/$/, '')
