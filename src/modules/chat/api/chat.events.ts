@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
 import { type DomainEventName } from '@/shared/domain/events/domainEvents';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { chatReactions } from '../domain/repositories/IChatReaction.repository';
 

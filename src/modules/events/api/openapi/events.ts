@@ -12,7 +12,7 @@ export const eventsRoute = createRoute({
   tags: ['Events'],
   summary: 'Server-Sent Events of the signed-in user',
   description:
-    'Events: `stream_started` and `notification`. The server ends the response when the access token expires, so the client has to refresh it and connect again.',
+    'Events: `stream_started`, `image_processed` and `alert_queue`. The server ends the response when the access token expires, so the client has to refresh it and connect again.',
   security: [
     {
       [APP_CONFIG.http.accessTokenCookie.scheme]: []

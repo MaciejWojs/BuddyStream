@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { emailSchema, jwtSchema, timestampSchema, usernameSchema } from './auth.shared.shema';
 
@@ -53,8 +53,4 @@ export const mePayloadSchema = z.compile(
     .openapi('User')
 );
 
-export type RegisterPayload = z.infer<typeof registerPayloadSchema>;
-export type LoginPayload = z.infer<typeof loginPayloadSchema>;
-export type RefreshPayload = z.infer<typeof refreshPayloadSchema>;
-export type LogoutPayload = z.infer<typeof logoutPayloadSchema>;
 export type MePayload = z.infer<typeof mePayloadSchema>;

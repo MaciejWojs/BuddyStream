@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi';
 
 import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 import { streamPayloadSchema } from '@/modules/streams/api/schemas/streams.responses.schema';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { publishingSchema } from './publishing.schema';
 

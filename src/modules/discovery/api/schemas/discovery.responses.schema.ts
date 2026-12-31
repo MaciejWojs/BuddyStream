@@ -4,7 +4,7 @@ import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 import { recordingStatuses } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const channelSummaryPayloadSchema = z
   .object({

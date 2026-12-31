@@ -3,7 +3,7 @@ import { z } from '@hono/zod-openapi';
 import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 import { streamStatuses } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const streamPayloadSchema = z.compile(
   z

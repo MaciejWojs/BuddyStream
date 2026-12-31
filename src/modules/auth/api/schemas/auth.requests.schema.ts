@@ -37,7 +37,3 @@ export const accessTokenCookieSchema = z.compile(
     })
   })
 );
-
-export type RegisterInput = z.infer<typeof registerBodySchema>;
-export type LoginInput = z.infer<typeof loginBodySchema>;
-export type RefreshInput = z.infer<typeof refreshTokenCookieSchema>;

@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 import { publishingSchema } from './publishing.schema';
 

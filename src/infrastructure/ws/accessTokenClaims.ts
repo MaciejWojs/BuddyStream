@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const accessTokenClaimsSchema = z.compile(
   z.object({

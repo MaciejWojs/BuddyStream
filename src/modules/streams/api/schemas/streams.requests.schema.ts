@@ -1,6 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const createStreamParamsSchema = z.compile(
   z.object({
@@ -68,8 +68,3 @@ export const changeStreamThumbnailBodySchema = z.compile(
     })
   })
 );
-
-export type CreateStreamParams = z.infer<typeof createStreamParamsSchema>;
-export type CreateStreamInput = z.infer<typeof createStreamBodySchema>;
-export type ChangeStreamThumbnailParams = z.infer<typeof changeStreamThumbnailParamsSchema>;
-export type ChangeStreamThumbnailInput = z.infer<typeof changeStreamThumbnailBodySchema>;

@@ -2,7 +2,7 @@ import { z } from '@hono/zod-openapi';
 
 import { usernameSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
 import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
-import { uuidSchema } from '@/shared/scheamas/UUID';
+import { uuidSchema } from '@/shared/schemas/base-types';
 
 export const addModeratorBodySchema = z.compile(z.object({ username: usernameSchema }));
 
