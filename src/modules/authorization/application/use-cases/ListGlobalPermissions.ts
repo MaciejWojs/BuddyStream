@@ -1,21 +1,13 @@
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
-import { IGlobalRolePermissionRepository } from '../../domain/repositories/IGlobalRolePermission.repository';
-import { IPermissionRepository } from '../../domain/repositories/IPermission.repository';
-import { GetGlobalUserRoles } from './GetGlobalUserRoles';
+import { IGlobalUserRoleRepository } from '../../domain/repositories/IGlobalUserRole.repository';
 
-/** The codes that the user has on the whole platform, without repeats. */
+/** The codes that the user has on the whole platform. */
 export class ListGlobalPermissions {
-  constructor(
-    private readonly getGlobalUserRoles: GetGlobalUserRoles,
-    private readonly permissionRepository: IPermissionRepository,
-    private readonly globalRolePermissionRepository: IGlobalRolePermissionRepository
-  ) {}
+  constructor(private readonly globalUserRoleRepository: IGlobalUserRoleRepository) {}
 
   async execute(userId: UserId) {
-    const roles = await this.getGlobalUserRoles.execute(userId);
-    const ids = await Promise.all(roles.map((role) => this.globalRolePermissionRepository.listPermissionIds(role.id)));
-    const permissions = await Promise.all(ids.flat().map((id) => this.permissionRepository.findById(id)));
-    return [...new Set(permissions.flatMap((permission) => permission?.code.value ?? []))].sort();
+    const codes = await this.globalUserRoleRepository.listPermissionCodes(userId);
+    return codes.map((code) => code.value);
   }
 }

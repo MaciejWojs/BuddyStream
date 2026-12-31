@@ -1,6 +1,7 @@
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { IGlobalUserRoleRepository } from '../../domain/repositories/IGlobalUserRole.repository';
+import { PermissionCode } from '../../domain/value-objects/permissions/PermissionCode';
 import { GlobalRoleId } from '../../domain/value-objects/roles/GlobalRoleId';
 import { type IGlobalUserRoleDao } from '../dao/IGlobalUserRole.dao';
 
@@ -9,6 +10,11 @@ export class GlobalUserRoleRepository implements IGlobalUserRoleRepository {
 
   async grant(userId: UserId, globalRoleId: GlobalRoleId) {
     return this.globalUserRoleDao.grant(userId.value, globalRoleId.value);
+  }
+
+  async listPermissionCodes(userId: UserId) {
+    const codes = await this.globalUserRoleDao.listPermissionCodes(userId.value);
+    return codes.map((code) => new PermissionCode(code));
   }
 
   async listRoleIds(userId: UserId) {

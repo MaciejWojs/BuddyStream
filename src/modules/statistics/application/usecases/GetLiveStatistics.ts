@@ -22,7 +22,10 @@ export class GetLiveStatistics {
   /** `null` when the user has no stream that others can watch. */
   async execute(ownerId: UserId) {
     const channel = await this.channelRepository.findByOwnerId(ownerId);
-    const stream = channel && (await this.streamRepository.findActiveByChannelId(channel.id));
+    if (!channel) {
+      return null;
+    }
+    const stream = await this.streamRepository.findActiveByChannelId(channel.id);
     if (!stream?.isOnAir || !stream.period.publishedAt) {
       return null;
     }

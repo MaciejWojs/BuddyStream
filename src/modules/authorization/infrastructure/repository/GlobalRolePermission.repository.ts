@@ -14,11 +14,6 @@ export class GlobalRolePermissionRepository implements IGlobalRolePermissionRepo
     return this.globalRolePermissionDao.grant(globalRoleId.value, permissionId.value);
   }
 
-  async listPermissionIds(globalRoleId: GlobalRoleId) {
-    const ids = await this.globalRolePermissionDao.listPermissionIds(globalRoleId.value);
-    return ids.map((id) => new PermissionId(id));
-  }
-
   async revoke(globalRoleId: GlobalRoleId, permissionId: PermissionId) {
     return this.globalRolePermissionDao.revoke(globalRoleId.value, permissionId.value);
   }
