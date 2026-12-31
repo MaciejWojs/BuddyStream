@@ -50,10 +50,11 @@ export async function follow(db: DatabaseClient, followerId: string, followeeId:
   await db.insert(followers).values({ followee_id: followeeId, follower_id: followerId });
 }
 
-/** A user with a channel and a live stream. */
+/** A user with a channel and a live stream that everybody can watch. */
 export async function saveLive(db: DatabaseClient, username: string, row: Row<typeof streams.$inferInsert> = {}) {
   const owner = await saveUser(db, username);
   const channel = await saveChannel(db, owner.id);
-  const stream = await saveStream(db, channel.id, { started_at: new Date(), status: 'live', ...row });
+  const now = new Date();
+  const stream = await saveStream(db, channel.id, { published_at: now, started_at: now, status: 'live', ...row });
   return { channel, owner, stream };
 }

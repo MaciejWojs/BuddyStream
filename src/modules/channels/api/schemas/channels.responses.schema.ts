@@ -23,7 +23,16 @@ export type ChannelPayload = z.infer<typeof channelPayloadSchema>;
 const ownStreamPayloadSchema = z
   .object({
     ...streamPayloadSchema.shape,
-    startedAt: timestampSchema.nullable(),
+    playbackUrl: z.string().nullable().openapi({
+      description:
+        'HLS address for the Amazon IVS player. Present only while the stream is live, also before it is public'
+    }),
+    publishedAt: timestampSchema.nullable().openapi({
+      description: 'When everybody could start to watch it. `null` while only the owner sees it'
+    }),
+    startedAt: timestampSchema.nullable().openapi({
+      description: 'When the video started to arrive'
+    }),
     thumbnail_key: z.string().nullable(),
     thumbnail_placeholder: z.string().nullable()
   })

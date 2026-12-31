@@ -49,10 +49,12 @@ describe('StatisticsDao', () => {
     rolledBack(async (db) => {
       const { channel } = await saveLive(db, 'ada');
       const ended = (start: string, end: string) =>
-        saveStream(db, channel.id, { ended_at: new Date(end), started_at: new Date(start), status: 'ended' });
+        saveStream(db, channel.id, { ended_at: new Date(end), published_at: new Date(start), status: 'ended' });
       await ended('2026-11-30T23:30:00Z', '2026-12-01T00:30:00Z');
       await ended('2026-12-05T12:00:00Z', '2026-12-05T15:00:00Z');
       await ended('2026-11-30T22:30:00Z', '2026-11-30T22:40:00Z');
+
+      await saveStream(db, channel.id, { ended_at: new Date(), started_at: new Date(), status: 'ended' });
 
       const months = await new StatisticsDao(db).findMonths(channel.id, 12);
 

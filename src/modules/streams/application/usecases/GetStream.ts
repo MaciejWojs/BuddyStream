@@ -19,9 +19,10 @@ export class GetStream {
 
   async execute(streamId: StreamId) {
     const stream = await this.streamRepository.findById(streamId);
-    const channel = stream && (await this.channelRepository.findById(stream.channelId));
+    const channel = stream?.isPublic && (await this.channelRepository.findById(stream.channelId));
     const owner = channel && (await this.userRepository.findById(channel.ownerId));
-    if (!owner) {
+    // The same answer for a private stream, so that nobody learns about it.
+    if (!stream || !channel || !owner) {
       throw new StreamError('stream.not_found');
     }
     const isLive = stream.status === StreamStatus.LIVE;

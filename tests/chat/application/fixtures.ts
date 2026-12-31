@@ -1,5 +1,4 @@
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
-import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
 
@@ -19,11 +18,7 @@ export async function liveMessage() {
     new StreamTitle('Wieczór'),
     new StreamDescription('Rozmowa')
   );
-  const stream = await context.markStreamLive.execute(
-    created.id,
-    new Date('2026-01-01T00:00:00.000Z'),
-    new IvsStreamId('st-1a2b3c')
-  );
+  const stream = await context.goLive(created.id, new Date('2026-01-01T00:00:00.000Z'));
   const sent = await context.sendChatMessage.execute(author.userId, stream.id, new ChatMessageBody('Pierwsza'));
   return { ...context, author, owner, sent, stream };
 }

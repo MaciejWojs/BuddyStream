@@ -41,6 +41,7 @@ async function createStream(name: string) {
 async function goLive(index: number) {
   const { owner, stream } = await createStream(`streamer_${index}`);
   await streams.markStreamLive().execute(stream.id, new Date(), new IvsStreamId(`load-${stream.id.value}`));
+  await streams.publishStream().execute(owner.userId, stream.id);
   return { ownerId: owner.userId.value, streamId: stream.id.value };
 }
 
@@ -60,7 +61,7 @@ for (const { owner } of announced) {
 await Bun.write(
   `${import.meta.dir}/data.json`,
   JSON.stringify({
-    announced: announced.map(({ stream }) => stream.id.value),
+    announced: announced.map(({ owner, stream }) => ({ ownerId: owner.userId.value, streamId: stream.id.value })),
     password: rawPassword,
     streams: live,
     viewers: await Promise.all(viewers.map(signIn))

@@ -16,7 +16,6 @@ import { type ListRecentChatMessages } from '@/modules/chat/application/usecases
 import { ChatError } from '@/modules/chat/domain/errors/ChatErrors';
 import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { streamRoom } from '@/modules/streams/api/streamRoom';
-import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 
 const userId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2912';
 const streamId = '01932f6a-7b4c-7c1a-8f2e-6d5c4b3a2910';
@@ -71,7 +70,7 @@ async function until(ready: () => boolean) {
 function attach(
   socket: Socket,
   execute: () => Promise<[]>,
-  findById: () => Promise<{ status: StreamStatus } | null> = async () => ({ status: StreamStatus.LIVE }),
+  findById: () => Promise<{ isOnAir: boolean } | null> = async () => ({ isOnAir: true }),
   allow: ChatAdmission['allow'] = async () => true
 ) {
   const handlers = new Map<string, JoinHandler>();
@@ -210,7 +209,7 @@ describe('chat:join', () => {
     let finds = 0;
     const { call, errors } = attach(opened.socket, reads.execute, async () => {
       finds += 1;
-      return { status: finds === 1 ? StreamStatus.LIVE : StreamStatus.ENDED };
+      return { isOnAir: finds === 1 };
     });
     const firstReplies: Record<string, unknown>[] = [];
     const first = call('chat:join', (payload) => {

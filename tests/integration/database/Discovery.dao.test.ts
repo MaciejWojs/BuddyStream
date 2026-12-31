@@ -33,10 +33,11 @@ describe('DiscoveryDao', () => {
   );
 
   it(
-    'shows only live streams, with the followers of their owner',
+    'shows only live and public streams, with the followers of their owner',
     rolledBack(async (db) => {
       const discovery = new DiscoveryDao(db);
       const { owner, stream } = await saveLive(db, 'ada');
+      await saveLive(db, 'eve', { published_at: null });
       const waiting = await saveUser(db, 'bob');
       const channel = await saveChannel(db, waiting.id);
       await saveStream(db, channel.id);
@@ -79,6 +80,7 @@ describe('DiscoveryDao', () => {
       const { channel, owner } = await saveLive(db, 'ada');
       const recording = (title: string, day: number, recording_status: 'processing' | 'ready') =>
         saveStream(db, channel.id, {
+          published_at: new Date(Date.UTC(2026, 11, day)),
           recording_status,
           started_at: new Date(Date.UTC(2026, 11, day)),
           status: 'ended',

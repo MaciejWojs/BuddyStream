@@ -24,7 +24,7 @@ afterEach(() => {
 
 async function broadcast() {
   const context = appTest();
-  const { createChannel, createStream, events, streams, users, video } = context;
+  const { createChannel, createStream, streams, users, video } = context;
   const owner = account('ada', 'ada@example.com');
   await users.save(owner);
   const channel = await createChannel.execute(owner.userId);
@@ -34,16 +34,11 @@ async function broadcast() {
     new StreamTitle('Wieczór'),
     new StreamDescription('Rozmowa')
   );
-  const started: string[] = [];
-  events.on('stream.started', ({ streamId }) => {
-    started.push(streamId.value);
-  });
   return {
     ...context,
     signal(on: boolean) {
       video.sessions = on ? [{ channelArn: channel.ivs?.arn.value ?? '', id: 'st-1', startedAt: start }] : [];
     },
-    started,
     stored: async () => {
       const found = await streams.findById(stream.id);
       return { endedAt: found?.period.endedAt, status: found?.status.value };
@@ -53,8 +48,8 @@ async function broadcast() {
 }
 
 describe('SyncLiveStreams', () => {
-  it('starts and announces a stream once when the video arrives', async () => {
-    const { signal, started, stored, stream, syncLiveStreams } = await broadcast();
+  it('starts a stream when the video arrives', async () => {
+    const { signal, stored, syncLiveStreams } = await broadcast();
 
     await syncLiveStreams.execute();
     expect((await stored()).status).toBe('ready');
@@ -64,7 +59,6 @@ describe('SyncLiveStreams', () => {
     await syncLiveStreams.execute();
 
     expect((await stored()).status).toBe('live');
-    expect(started).toEqual([stream.id.value]);
   });
 
   it('ends a stream 30 s after the last signal, at the time it was lost', async () => {
@@ -107,7 +101,7 @@ describe('SyncLiveStreams', () => {
   });
 
   it('does not start the next stream with the session of the previous one', async () => {
-    const { channels, createStream, signal, started, stream, streams, syncLiveStreams } = await broadcast();
+    const { channels, createStream, signal, stream, streams, syncLiveStreams } = await broadcast();
     signal(true);
     await syncLiveStreams.execute();
     await streams.change(stream.id, (current) => current.markEnded(after(60)));
@@ -117,7 +111,6 @@ describe('SyncLiveStreams', () => {
     await syncLiveStreams.execute();
 
     expect((await streams.findById(next.id))?.status.value).toBe('ready');
-    expect(started).toEqual([stream.id.value]);
   });
 
   it('changes nothing when IVS does not answer', async () => {
@@ -132,8 +125,8 @@ describe('SyncLiveStreams', () => {
     expect((await stored()).status).toBe('live');
   });
 
-  it('two instances announce a stream once and report no error', async () => {
-    const { signal, started, stored, syncLiveStreams, useCases } = await broadcast();
+  it('two instances start a stream and report no error', async () => {
+    const { signal, stored, syncLiveStreams, useCases } = await broadcast();
     const another = useCases.streams.syncLiveStreams() as SyncLiveStreams;
     const errors = spyOn(console, 'error');
     signal(true);
@@ -141,7 +134,6 @@ describe('SyncLiveStreams', () => {
     await Promise.all([syncLiveStreams.execute(), another.execute()]);
 
     expect((await stored()).status).toBe('live');
-    expect(started).toHaveLength(1);
     expect(errors).not.toHaveBeenCalled();
   });
 

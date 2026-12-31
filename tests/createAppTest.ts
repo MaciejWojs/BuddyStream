@@ -2,6 +2,8 @@ import { finishImage } from '@/bootstrap/finishImage';
 import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { RepositoryFactory } from '@/infrastructure/factories/RepositoryFactory';
 import { UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
+import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
+import { type StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { type ImageJob } from '@/shared/media/imageJobs';
 import { StreamKeyCipher } from '@/shared/video/StreamKeyCipher';
 
@@ -41,6 +43,12 @@ export function createAppTest() {
     }
   }
 
+  /** The video has arrived and the owner has shown the stream to everybody. */
+  async function goLive(id: StreamId, startedAt: Date) {
+    await useCases.streams.markStreamLive().execute(id, startedAt, new IvsStreamId('st-1a2b3c'));
+    return repositories.streamRepository().change(id, (stream) => stream.publish(startedAt));
+  }
+
   return {
     assignGlobalRole: useCases.authorization.assignGlobalRole(),
     assignStreamerRole: useCases.authorization.assignStreamerRole(),
@@ -64,6 +72,7 @@ export function createAppTest() {
     getStreamChannel: useCases.chat.getStreamChannel(),
     getStreamerUserPermission: useCases.authorization.getStreamerUserPermission(),
     getStreamerUserRoles: useCases.authorization.getStreamerUserRoles(),
+    goLive,
     grantGlobalRolePermission: useCases.authorization.grantGlobalRolePermission(),
     grantStreamerRolePermission: useCases.authorization.grantStreamerRolePermission(),
     imageJobs,
@@ -87,6 +96,7 @@ export function createAppTest() {
     revokeStreamerRole: useCases.authorization.revokeStreamerRole(),
     revokeStreamerRolePermission: useCases.authorization.revokeStreamerRolePermission(),
     replaceStreamKey: useCases.channels.replaceStreamKey(),
+    publishStream: useCases.streams.publishStream(),
     recordings,
     repositories,
     sendChatMessage: useCases.chat.sendChatMessage(),

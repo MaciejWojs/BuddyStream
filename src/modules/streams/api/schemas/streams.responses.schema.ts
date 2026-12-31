@@ -40,7 +40,9 @@ export const streamDetailsPayloadSchema = z.compile(
       playbackUrl: z.string().nullable().openapi({
         description: 'HLS address for the Amazon IVS player. Present only while the stream is live'
       }),
-      startedAt: timestampSchema.nullable(),
+      startedAt: timestampSchema.nullable().openapi({
+        description: 'When the stream became public'
+      }),
       thumbnail_key: z.string().nullable(),
       thumbnail_placeholder: z.string().nullable(),
       viewers: z.int().openapi({

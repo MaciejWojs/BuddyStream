@@ -74,6 +74,7 @@ const stream = {
   duration_ms: 3_600_000,
   mediaconvert_job_id: 'job-1',
   started_at: new Date('2026-01-01T10:00:00.000Z'),
+  published_at: new Date('2026-01-01T10:05:00.000Z'),
   ended_at: new Date('2026-01-01T11:00:00.000Z'),
   ...timestamps
 };
@@ -171,6 +172,7 @@ describe('mappers', () => {
       duration_ms: 0,
       mediaconvert_job_id: null,
       started_at: null,
+      published_at: null,
       ended_at: null,
       updated_at: null
     };

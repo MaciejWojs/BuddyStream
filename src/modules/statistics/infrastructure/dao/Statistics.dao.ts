@@ -9,8 +9,8 @@ import { IStatisticsDao } from './IStatistics.dao';
 
 const minute = sql`extract(epoch from date_trunc('minute', ${chat.created_at})) * 1000`.mapWith(Number);
 // A stream from the night of the first belongs to the month that the streamer sees on the clock.
-const month = sql<string>`to_char(${streams.started_at} at time zone 'Europe/Warsaw', 'YYYY-MM')`;
-const averageMs = sql`avg(extract(epoch from ${streams.ended_at} - ${streams.started_at})) * 1000`.mapWith(Number);
+const month = sql<string>`to_char(${streams.published_at} at time zone 'Europe/Warsaw', 'YYYY-MM')`;
+const averageMs = sql`avg(extract(epoch from ${streams.ended_at} - ${streams.published_at})) * 1000`.mapWith(Number);
 
 export class StatisticsDao implements IStatisticsDao {
   constructor(private readonly db: DatabaseClient) {
@@ -40,7 +40,7 @@ export class StatisticsDao implements IStatisticsDao {
     return this.db
       .select({ averageMs, month, streams: count() })
       .from(streams)
-      .where(and(eq(streams.channel_id, channelId), isNotNull(streams.started_at), isNotNull(streams.ended_at)))
+      .where(and(eq(streams.channel_id, channelId), isNotNull(streams.published_at), isNotNull(streams.ended_at)))
       .groupBy(month)
       .orderBy(desc(month))
       .limit(limit);
