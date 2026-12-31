@@ -34,7 +34,7 @@ export class StreamUseCases {
   private announceStream() {
     return new AnnounceStream(
       this.repositories.channelRepository(),
-      this.repositories.followRepository(),
+      this.repositories.notificationRepository(),
       this.repositories.userRepository(),
       this.events
     );

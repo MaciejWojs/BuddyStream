@@ -1,15 +1,19 @@
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
-import { IFollowRepository } from '@/modules/follows/domain/repositories/IFollow.repository';
+import { oldestStored } from '@/modules/notifications/application/oldestStored';
+import { INotificationRepository } from '@/modules/notifications/domain/repositories/INotification.repository';
 import { IUserRepository } from '@/modules/users/domain/repositories/IUser.repository';
 import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { Stream } from '../../domain/entities/Stream';
 
-/** Tells the followers of the channel owner that they can watch the stream. Only those who are online get it. */
+/**
+ * Tells the followers of the channel owner that they can watch the stream. Those who are offline find it later in their
+ * list.
+ */
 export class AnnounceStream {
   constructor(
     private readonly channelRepository: IChannelRepository,
-    private readonly followRepository: IFollowRepository,
+    private readonly notificationRepository: INotificationRepository,
     private readonly userRepository: IUserRepository,
     private readonly events: IDomainEvents
   ) {}
@@ -29,13 +33,11 @@ export class AnnounceStream {
     if (!channel || !publishedAt) {
       return;
     }
-    const [owner, followerIds] = await Promise.all([
-      this.userRepository.findById(channel.ownerId),
-      this.followRepository.findFollowerIds(channel.ownerId)
-    ]);
+    const owner = await this.userRepository.findById(channel.ownerId);
     if (!owner) {
       return;
     }
+    const followerIds = await this.notificationRepository.addForFollowers(stream.id, owner.userId);
     await this.events.publish('stream.started', {
       followerIds,
       owner: owner.summarize(),
@@ -43,5 +45,6 @@ export class AnnounceStream {
       streamId: stream.id,
       title: stream.title
     });
+    await this.notificationRepository.deleteBefore(oldestStored());
   }
 }

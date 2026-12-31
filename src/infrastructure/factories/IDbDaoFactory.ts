@@ -12,6 +12,7 @@ import { type IChatBlockDao } from '@/modules/chat/infrastructure/dao/IChatBlock
 import { type IChatMessageDao } from '@/modules/chat/infrastructure/dao/IChatMessage.dao';
 import { type IDiscoveryDao } from '@/modules/discovery/infrastructure/dao/IDiscovery.dao';
 import { type IFollowDao } from '@/modules/follows/infrastructure/dao/IFollow.dao';
+import { type INotificationDao } from '@/modules/notifications/infrastructure/dao/INotification.dao';
 import { type IStatisticsDao } from '@/modules/statistics/infrastructure/dao/IStatistics.dao';
 import { type IStreamDao } from '@/modules/streams/infrastructure/dao/IStream.dao';
 import { type IUserDao } from '@/modules/users/infrastructure/dao/IUser.dao';
@@ -26,6 +27,7 @@ export interface IDbDaoFactory {
   globalRoleDao(): IGlobalRoleDao;
   globalRolePermissionDao(): IGlobalRolePermissionDao;
   globalUserRoleDao(): IGlobalUserRoleDao;
+  notificationDao(): INotificationDao;
   permissionDao(): IPermissionDao;
   refreshTokenDao(): IRefreshTokenDao;
   statisticsDao(): IStatisticsDao;

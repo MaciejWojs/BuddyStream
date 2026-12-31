@@ -1,0 +1,2 @@
+-- Modify "notifications" table
+ALTER TABLE "notifications" DROP CONSTRAINT "notifications_pkey", DROP COLUMN "id", DROP COLUMN "type", DROP COLUMN "payload", DROP COLUMN "updated_at", ADD COLUMN "stream_id" uuid NOT NULL, ADD PRIMARY KEY ("recipient_id", "stream_id"), ADD CONSTRAINT "notifications_stream_id_streams_id_fkey" FOREIGN KEY ("stream_id") REFERENCES "streams" ("id") ON UPDATE NO ACTION ON DELETE CASCADE;

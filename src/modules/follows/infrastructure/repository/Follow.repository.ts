@@ -36,11 +36,6 @@ export class FollowRepository implements IFollowRepository {
     return FollowMapper.toDomain(followPersistence);
   }
 
-  async findFollowerIds(followeeId: UserId) {
-    const ids = await this.followDao.findFollowerIds(followeeId.value);
-    return ids.map((id) => new UserId(id));
-  }
-
   async save(follow: Follow) {
     const saved = await this.followDao.save(FollowMapper.toPersistence(follow));
     if (!saved) {

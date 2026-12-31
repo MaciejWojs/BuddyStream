@@ -7,7 +7,6 @@ export interface IFollowRepository {
   countFollowers(followeeId: UserId): Promise<number>;
   findByFollowerIdAndFolloweeId(followerId: UserId, followeeId: UserId): Promise<Follow | null>;
   findById(id: FollowId): Promise<Follow | null>;
-  findFollowerIds(followeeId: UserId): Promise<UserId[]>;
   save(follow: Follow): Promise<void>;
   delete(follow: Follow): Promise<void>;
 }

@@ -20,6 +20,7 @@ import { ChatMessageRepository } from '@/modules/chat/infrastructure/repository/
 import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository/ChatReaction.repository';
 import { DiscoveryRepository } from '@/modules/discovery/infrastructure/repository/Discovery.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
+import { NotificationRepository } from '@/modules/notifications/infrastructure/repository/Notification.repository';
 import { StatisticsRepository } from '@/modules/statistics/infrastructure/repository/Statistics.repository';
 import { ViewerCountRepository } from '@/modules/statistics/infrastructure/repository/ViewerCount.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
@@ -100,6 +101,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   mediaStorage() {
     return this.media;
+  }
+
+  notificationRepository() {
+    return new NotificationRepository(this.dao.notificationDao());
   }
 
   permissionRepository() {

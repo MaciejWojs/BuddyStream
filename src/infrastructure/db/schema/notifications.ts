@@ -1,19 +1,23 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { index, pgTable, primaryKey, timestamp, uuid } from 'drizzle-orm/pg-core';
 
+import { streams } from './streaming/core/streams';
 import { users } from './users';
-import { timestamps, uuidv7 } from './utilities';
 
+/** Who was told that a stream has started. The name and the title come from the stream, so they are never out of date. */
 export const notifications = pgTable(
   'notifications',
   {
-    id: uuidv7().primaryKey(),
     recipient_id: uuid()
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    type: text().notNull(),
-    payload: jsonb().notNull(),
+    stream_id: uuid()
+      .notNull()
+      .references(() => streams.id, { onDelete: 'cascade' }),
     read_at: timestamp({ withTimezone: true }),
-    ...timestamps
+    created_at: timestamp({ withTimezone: true }).defaultNow().notNull()
   },
-  (table) => [index('notifications_recipient_created_at_idx').on(table.recipient_id, table.created_at)]
+  (table) => [
+    primaryKey({ columns: [table.recipient_id, table.stream_id] }),
+    index('notifications_recipient_created_at_idx').on(table.recipient_id, table.created_at)
+  ]
 );
