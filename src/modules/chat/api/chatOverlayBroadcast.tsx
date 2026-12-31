@@ -2,7 +2,9 @@ import { type DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { type UserEvents } from '@/infrastructure/sse/UserEvents';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { type UserSummary } from '@/modules/users/domain/userSummary';
+import { sendToPages } from '@/shared/api/overlay/sendToPages';
 import { type UserEvent } from '@/shared/events/UserEvent';
+import { type Language } from '@/shared/language';
 
 import { type FindChatStreamer } from '../application/usecases/FindChatStreamer';
 import { type FindLiveChat } from '../application/usecases/FindLiveChat';
@@ -41,9 +43,9 @@ export function broadcastChatOverlay(
     return found;
   };
 
-  const send = async (streamId: StreamId, render: () => UserEvent) => {
+  const send = async (streamId: StreamId, render: (language: Language) => UserEvent) => {
     if (pages.connections > 0) {
-      pages.send([await findStreamer(streamId)], render());
+      sendToPages(pages, await findStreamer(streamId), render);
     }
   };
 
@@ -60,8 +62,8 @@ export function broadcastChatOverlay(
     send(streamId, () => ({ data: { id: id.value }, id: crypto.randomUUID(), type: 'chat_message_removed' }))
   );
   events.onEveryInstance('chat.block.placed', ({ block, streamId, user }) =>
-    send(streamId, () => ({
-      data: { html: String(<BlockNotice block={block} user={user} />), isNew: true, isTest: false },
+    send(streamId, (language) => ({
+      data: { html: String(<BlockNotice block={block} language={language} user={user} />), isNew: true, isTest: false },
       id: crypto.randomUUID(),
       type: 'chat_message'
     }))
@@ -76,12 +78,11 @@ export function broadcastChatOverlay(
     // Otherwise it would wait on the page for the next stream.
     const isLive = await findLiveChat.execute(streamerId);
     if (isLive) {
-      const html = String(<ModeratorNotice user={user} />);
-      pages.send([streamerId.value], {
-        data: { html, isNew: true, isTest: false },
+      sendToPages(pages, streamerId.value, (language) => ({
+        data: { html: String(<ModeratorNotice language={language} user={user} />), isNew: true, isTest: false },
         id: crypto.randomUUID(),
         type: 'chat_message'
-      });
+      }));
     }
   });
   events.onEveryInstance('stream.ended', async ({ streamId }) => {
@@ -93,6 +94,10 @@ export function broadcastChatOverlay(
     const html = String(
       <OverlayMessage body={body.value} id={id} nick={streamer.username.value} sentAt={new Date().toISOString()} />
     );
-    pages.send([streamer.id.value], { data: { html, isNew: true, isTest: true }, id, type: 'chat_message' });
+    sendToPages(pages, streamer.id.value, () => ({
+      data: { html, isNew: true, isTest: true },
+      id,
+      type: 'chat_message'
+    }));
   });
 }

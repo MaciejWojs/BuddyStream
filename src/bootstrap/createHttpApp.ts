@@ -26,6 +26,7 @@ import { createSystemRouter } from '@/modules/system/api/system.routes';
 import { SystemHealth } from '@/modules/system/application/SystemHealth';
 import { createUsersRouter } from '@/modules/users/api/users.routes';
 import { asClientDomainError } from '@/shared/api/errors/mapDomainError';
+import { detectLanguage } from '@/shared/api/middleware/detectLanguage';
 import { idempotency } from '@/shared/api/middleware/idempotency';
 import { injectJwtPayload } from '@/shared/api/middleware/injectJwtPayload';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
@@ -60,6 +61,7 @@ export function createHttpApp(
   app.use('*', metrics.middleware);
   app.use('*', cors({ credentials: true, origin: EnvProvider.getInstance().get('CLIENT_ORIGIN') }));
   app.use('*', injectJwtPayload);
+  app.use('*', detectLanguage);
   // Not for `/auth`, whose responses set cookies.
   for (const path of ['/channels/*', '/streams/*', '/users/*']) {
     app.use(path, idempotency(store));

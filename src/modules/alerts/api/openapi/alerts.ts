@@ -5,6 +5,7 @@ import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.request
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
+import { languageQuerySchema } from '@/shared/api/schemas/language.schema';
 
 import {
   alertImageBodySchema,
@@ -27,7 +28,8 @@ export const alertsPageRoute = createRoute({
   summary: 'Page with the alerts of a streamer, for a browser source in OBS',
   description: 'Public, because it shows only what is meant for the picture of the stream.',
   request: {
-    params: alertsPageParamsSchema
+    params: alertsPageParamsSchema,
+    query: languageQuerySchema
   },
   responses: {
     200: {
@@ -47,7 +49,8 @@ export const watchAlertsRoute = createRoute({
   summary: 'Server-Sent Events with the alerts of a streamer',
   description: 'Each `alert` event carries ready HTML.',
   request: {
-    params: alertsPageParamsSchema
+    params: alertsPageParamsSchema,
+    query: languageQuerySchema
   },
   responses: {
     200: {
@@ -88,7 +91,8 @@ export const listAlertSettingsRoute = createRoute({
   summary: 'List your alerts of every kind',
   security,
   request: {
-    cookies: accessTokenCookieSchema
+    cookies: accessTokenCookieSchema,
+    query: languageQuerySchema
   },
   responses: {
     200: {

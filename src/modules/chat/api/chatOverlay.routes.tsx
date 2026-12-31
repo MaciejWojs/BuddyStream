@@ -8,6 +8,7 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { overlayHeaders } from '@/shared/api/overlay/overlayHeaders';
+import { pagesOf } from '@/shared/api/overlay/sendToPages';
 import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
@@ -26,7 +27,7 @@ export function createChatOverlayRouter(useCases: UseCaseFactory) {
     .openapi(chatOverlayPageRoute, async (c) => {
       await useCases.alerts.findAlertStreamer().execute(new Username(c.req.valid('param').username));
       c.header('Cache-Control', 'no-store');
-      return c.html(<ChatOverlayPage nonce={c.get('secureHeadersNonce')} />, 200);
+      return c.html(<ChatOverlayPage language={c.get('language')} nonce={c.get('secureHeadersNonce')} />, 200);
     })
     .openapi(watchChatOverlayRoute, async (c) => {
       const query = useCases.alerts.findAlertStreamer();
@@ -37,7 +38,7 @@ export function createChatOverlayRouter(useCases: UseCaseFactory) {
         findFirst: async () =>
           (await useCases.chat.listOverlayMessages().execute(streamerId)).map((sent) => showMessage(sent)),
         owner: value,
-        userId: value
+        userId: pagesOf(value, c.get('language'))
       });
     });
 }

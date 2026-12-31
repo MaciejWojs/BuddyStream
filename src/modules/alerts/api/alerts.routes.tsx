@@ -8,9 +8,11 @@ import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { overlayHeaders } from '@/shared/api/overlay/overlayHeaders';
+import { pagesOf } from '@/shared/api/overlay/sendToPages';
 import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
+import { translateMessage } from '../domain/defaultMessages';
 import { AlertMessage } from '../domain/value-objects/AlertMessage';
 import { AlertsPage } from './AlertsPage';
 import {
@@ -39,17 +41,21 @@ export function createAlertsRouter(useCases: UseCaseFactory) {
     .openapi(alertsPageRoute, async (c) => {
       await useCases.alerts.findAlertStreamer().execute(new Username(c.req.valid('param').username));
       c.header('Cache-Control', 'no-store');
-      return c.html(<AlertsPage nonce={c.get('secureHeadersNonce')} />, 200);
+      return c.html(<AlertsPage language={c.get('language')} nonce={c.get('secureHeadersNonce')} />, 200);
     })
     .openapi(watchAlertsRoute, async (c) => {
       const query = useCases.alerts.findAlertStreamer();
       const { value } = await query.execute(new Username(c.req.valid('param').username));
-      return pushEvents(c, alertEvents, { expiresAt: Number.POSITIVE_INFINITY, owner: value, userId: value });
+      return pushEvents(c, alertEvents, {
+        expiresAt: Number.POSITIVE_INFINITY,
+        owner: value,
+        userId: pagesOf(value, c.get('language'))
+      });
     });
 }
 
 export function createOwnAlertsRouter(useCases: UseCaseFactory) {
-  const ownAlertsRouter = new OpenAPIHono<ENV>({ defaultHook })
+  return new OpenAPIHono<ENV>({ defaultHook })
     .openapi(listAlertSettingsRoute, async (c) => {
       const session = requireSession(c);
 
@@ -59,7 +65,7 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
           enabled,
           image_key: imageKey,
           kind,
-          message: message.value,
+          message: translateMessage(kind, message.value, c.get('language')),
           sound_key: soundKey,
           volume
         })),
@@ -132,6 +138,4 @@ export function createOwnAlertsRouter(useCases: UseCaseFactory) {
       await command.execute(new UserId(session.sub), c.req.valid('param').alertId);
       return c.body(null, 204);
     });
-
-  return ownAlertsRouter;
 }

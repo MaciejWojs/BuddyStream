@@ -5,6 +5,7 @@ import { accessTokenCookieSchema } from '@/modules/auth/api/schemas/auth.request
 import { unauthorizedResponse } from '@/shared/api/openapi/errors/401.openapi';
 import { internalServerErrorResponse } from '@/shared/api/openapi/errors/500.openapi';
 import { domainNotFoundResponse, domainValidationResponse } from '@/shared/api/openapi/errors/domain.openapi';
+import { languageQuerySchema } from '@/shared/api/schemas/language.schema';
 
 import { chatOverlayParamsSchema, testChatOverlayBodySchema } from '../schemas/chatOverlay.schema';
 
@@ -15,7 +16,8 @@ export const chatOverlayPageRoute = createRoute({
   summary: 'Page with the chat of a streamer, for a browser source in OBS',
   description: 'Public, because it shows only what is meant for the picture of the stream.',
   request: {
-    params: chatOverlayParamsSchema
+    params: chatOverlayParamsSchema,
+    query: languageQuerySchema
   },
   responses: {
     200: {
@@ -35,7 +37,8 @@ export const watchChatOverlayRoute = createRoute({
   summary: 'Server-Sent Events with the chat of a streamer',
   description: 'Starts with the recent messages. Each `chat_message` event carries ready HTML.',
   request: {
-    params: chatOverlayParamsSchema
+    params: chatOverlayParamsSchema,
+    query: languageQuerySchema
   },
   responses: {
     200: {
