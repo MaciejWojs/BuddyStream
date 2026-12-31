@@ -22,7 +22,6 @@ const row = {
   recording_key: 'recordings/1',
   recording_status: 'processing' as const,
   duration_ms: 1_000,
-  mediaconvert_job_id: 'job-1',
   started_at: null,
   published_at: null,
   recording_published_at: null,

@@ -33,10 +33,6 @@ const streamErrorCatalog = {
     kind: 'validation',
     message: 'Invalid likes count'
   },
-  'stream.mediaconvert_job_id.invalid': {
-    kind: 'validation',
-    message: 'Invalid MediaConvert job id'
-  },
   'stream.not_found': {
     kind: 'not_found',
     message: 'Stream not found'

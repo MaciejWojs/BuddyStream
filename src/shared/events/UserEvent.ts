@@ -20,12 +20,6 @@ export type UserEvent =
       id: string;
       type: 'image_processed';
     }
-  // TODO: nothing sends this yet. It is the place for rows of the `notifications` table.
-  | {
-      data: { createdAt: string; kind: string; payload: Record<string, unknown> };
-      id: string;
-      type: 'notification';
-    }
   | {
       data: {
         // Enough to show „ada is live” without another request.

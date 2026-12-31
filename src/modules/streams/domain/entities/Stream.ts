@@ -5,7 +5,6 @@ import { StreamError } from '../errors/StreamErrors';
 import { DurationMs } from '../value-objects/DurationMs';
 import { IvsStreamId } from '../value-objects/IvsStreamId';
 import { LikesCount } from '../value-objects/LikesCount';
-import { MediaConvertJobId } from '../value-objects/MediaConvertJobId';
 import { RecordingKey } from '../value-objects/RecordingKey';
 import { RecordingStatus } from '../value-objects/RecordingStatus';
 import { StreamDescription } from '../value-objects/StreamDescription';
@@ -33,7 +32,6 @@ export class Stream {
     /** Until then only the owner sees the recording. */
     readonly recordingPublishedAt: Date | null,
     readonly durationMs: DurationMs | null,
-    readonly mediaConvertJobId: MediaConvertJobId | null,
     readonly period: StreamPeriod,
     readonly createdAt: Date,
     readonly updatedAt: Date | null
@@ -46,7 +44,6 @@ export class Stream {
       title,
       description,
       StreamStatus.READY,
-      null,
       null,
       null,
       null,
@@ -116,7 +113,6 @@ export class Stream {
       changes.recordingStatus === undefined ? this.recordingStatus : changes.recordingStatus,
       changes.recordingPublishedAt === undefined ? this.recordingPublishedAt : changes.recordingPublishedAt,
       changes.durationMs === undefined ? this.durationMs : changes.durationMs,
-      changes.mediaConvertJobId === undefined ? this.mediaConvertJobId : changes.mediaConvertJobId,
       changes.period ?? this.period,
       changes.createdAt ?? this.createdAt,
       new Date()

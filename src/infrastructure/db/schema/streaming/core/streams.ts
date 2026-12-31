@@ -50,7 +50,6 @@ export const streams = pgTable(
     /** Until then only the owner sees the recording. */
     recording_published_at: timestamp({ withTimezone: true }),
     duration_ms: integer(),
-    mediaconvert_job_id: varchar({ length: MAX_EXTERNAL_REF_LENGTH }),
     started_at: timestamp({ withTimezone: true }),
     /** Until then only the owner knows about the stream. */
     published_at: timestamp({ withTimezone: true }),
