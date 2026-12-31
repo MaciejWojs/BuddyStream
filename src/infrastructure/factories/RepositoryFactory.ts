@@ -21,6 +21,7 @@ import { ChatReactionRepository } from '@/modules/chat/infrastructure/repository
 import { DiscoveryRepository } from '@/modules/discovery/infrastructure/repository/Discovery.repository';
 import { FollowRepository } from '@/modules/follows/infrastructure/repository/Follow.repository';
 import { NotificationRepository } from '@/modules/notifications/infrastructure/repository/Notification.repository';
+import { UserSettingsRepository } from '@/modules/settings/infrastructure/UserSettings.repository';
 import { StatisticsRepository } from '@/modules/statistics/infrastructure/repository/Statistics.repository';
 import { ViewerCountRepository } from '@/modules/statistics/infrastructure/repository/ViewerCount.repository';
 import { StreamRepository } from '@/modules/streams/infrastructure/repository/Stream.repository';
@@ -105,6 +106,10 @@ export class RepositoryFactory implements IRepositoryFactory {
 
   notificationRepository() {
     return new NotificationRepository(this.dao.notificationDao());
+  }
+
+  userSettingsRepository() {
+    return new UserSettingsRepository(this.dao.userSettingsDao());
   }
 
   permissionRepository() {

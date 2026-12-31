@@ -12,7 +12,10 @@ export type Notification = {
 };
 
 export interface INotificationRepository {
-  /** One for each follower, also when it is called again. Returns the followers who got a new one. */
+  /**
+   * One for each follower who has not turned them off, also when it is called again. Returns the followers who got a
+   * new one.
+   */
   addForFollowers(streamId: StreamId, followeeId: UserId): Promise<UserId[]>;
   deleteBefore(date: Date): Promise<void>;
   /** The newest first. */

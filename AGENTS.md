@@ -16,14 +16,15 @@ The backend of BuddyStream, a live-streaming platform and an engineering thesis.
 - The global role `admin` is given only in the database.
 - Creating a channel also creates its IVS channel, when IVS is configured. The stream key is stored encrypted and only the channel owner can read or replace it. Clients never start a stream: every instance asks IVS every 5 s (`SyncLiveStreams`) and ends a stream after 30 s without a signal. The owner may cancel a stream that is `ready` and end one that is `live` (`EndStream`).
 - OBS connects again as long as its stream key works. The owner ends a stream only in OBS. Whoever ends it with the permission `stream.end` replaces the key (`TakeOffAir`), and OBS cannot come back. The same happens to a stream that stays private longer than `max_private_seconds`.
-- When a stream becomes public, `AnnounceStream` saves a notification for each follower and then publishes `stream.started`. The SSE event reaches those who are online, and `GET /notifications` has the last 30 days for everybody else.
+- When a stream becomes public, `AnnounceStream` saves a notification for each follower and then publishes `stream.started`. The SSE event reaches those who are online, and `GET /notifications` has the last 30 days for everybody else. Followers with `notifies_streams` turned off get neither.
+- `user_settings` has a row only for those who have changed something. `GET /auth/me` returns the settings with the user, and `PATCH /users/me/settings` changes some of them.
 - A repeated `POST` with the same `Idempotency-Key` has one effect (`idempotency`). It is not mounted on `/auth`, because its responses set cookies. The other methods set a value or remove something. A chat message has the `id` chosen by its author instead.
 - `Metrics` holds what Prometheus reads. Labels take only values from a short, fixed list, such as the pattern of a route, never an id.
 - `AuthorizationSeed` is not run at process start, but by `bun run db-seed`, in the cluster by a job after the migrations. Registration looks up the global role named `user`, so that seed has to be in the database. `SampleSeed` runs after it only with `SEED_SAMPLE_PASSWORD`.
 
 ## Architecture
 
-One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/index.ts` builds the key-value store, repositories, domain events, the realtime server and the HTTP app. `src/modules/<module>` is split into layers. Modules today: `alerts`, `auth`, `authorization`, `channels`, `chat`, `discovery`, `events`, `follows`, `notifications`, `statistics`, `streams`, `system`, `users`.
+One process serves HTTP (Hono, `/api/v1`) and Socket.IO (`/socket.io/`). `src/index.ts` builds the key-value store, repositories, domain events, the realtime server and the HTTP app. `src/modules/<module>` is split into layers. Modules today: `alerts`, `auth`, `authorization`, `channels`, `chat`, `discovery`, `events`, `follows`, `notifications`, `settings`, `statistics`, `streams`, `system`, `users`.
 
 | Layer            | Holds                                                                                     | May use                                                                                                       |
 | ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

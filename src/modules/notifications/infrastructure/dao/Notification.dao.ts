@@ -5,6 +5,7 @@ import { followers } from '@/infrastructure/db/schema/followers';
 import { notifications } from '@/infrastructure/db/schema/notifications';
 import { channels } from '@/infrastructure/db/schema/streaming/core/channels';
 import { streams } from '@/infrastructure/db/schema/streaming/core/streams';
+import { userSettings } from '@/infrastructure/db/schema/user-settings';
 import { users } from '@/infrastructure/db/schema/users';
 
 import { INotificationDao } from './INotification.dao';
@@ -26,7 +27,9 @@ export class NotificationDao implements INotificationDao {
             stream_id: sql`${streamId}::uuid`.as('stream_id')
           })
           .from(followers)
-          .where(eq(followers.followee_id, followeeId))
+          .leftJoin(userSettings, eq(userSettings.user_id, followers.follower_id))
+          // Without a row the user has not turned them off.
+          .where(and(eq(followers.followee_id, followeeId), sql`${userSettings.notifies_streams} is not false`))
       )
       .onConflictDoNothing()
       .returning({ id: notifications.recipient_id });

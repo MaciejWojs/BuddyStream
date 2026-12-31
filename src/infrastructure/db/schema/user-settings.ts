@@ -1,5 +1,6 @@
 import { boolean, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
+import { defaultUserSettings } from '@/modules/settings/domain/UserSettings';
 import { languages } from '@/shared/language';
 
 import { users } from './users';
@@ -12,8 +13,8 @@ export const userSettings = pgTable('user_settings', {
     .references(() => users.id, { onDelete: 'cascade' }),
   /** `null` is the language of the browser. */
   language: text({ enum: languages }),
-  chat_times: boolean().default(true).notNull(),
-  chat_large: boolean().default(false).notNull(),
-  notifies_streams: boolean().default(true).notNull(),
+  chat_times: boolean().default(defaultUserSettings.chatTimes).notNull(),
+  chat_large: boolean().default(defaultUserSettings.chatLarge).notNull(),
+  notifies_streams: boolean().default(defaultUserSettings.notifiesStreams).notNull(),
   ...timestamps
 });

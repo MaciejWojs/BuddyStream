@@ -14,6 +14,7 @@ import { ChatMessageDao } from '@/modules/chat/infrastructure/dao/ChatMessage.da
 import { DiscoveryDao } from '@/modules/discovery/infrastructure/dao/Discovery.dao';
 import { FollowDao } from '@/modules/follows/infrastructure/dao/Follow.dao';
 import { NotificationDao } from '@/modules/notifications/infrastructure/dao/Notification.dao';
+import { UserSettingsDao } from '@/modules/settings/infrastructure/UserSettings.dao';
 import { StatisticsDao } from '@/modules/statistics/infrastructure/dao/Statistics.dao';
 import { StreamDao } from '@/modules/streams/infrastructure/dao/Stream.dao';
 import { UserDao } from '@/modules/users/infrastructure/dao/User.dao';
@@ -61,6 +62,10 @@ export class DbDaoFactory implements IDbDaoFactory {
 
   notificationDao() {
     return new NotificationDao(this.db);
+  }
+
+  userSettingsDao() {
+    return new UserSettingsDao(this.db);
   }
 
   permissionDao() {

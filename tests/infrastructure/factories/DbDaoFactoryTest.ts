@@ -15,6 +15,7 @@ import { ChatMessageDaoTest } from '../../chat/dao/ChatMessage.dao.test';
 import { DiscoveryDaoTest } from '../../discovery/dao/Discovery.dao.test';
 import { FollowDaoTest } from '../../follows/dao/Follow.dao.test';
 import { NotificationDaoTest } from '../../notifications/dao/Notification.dao.test';
+import { UserSettingsDaoTest } from '../../settings/dao/UserSettings.dao.test';
 import { StatisticsDaoTest } from '../../statistics/dao/Statistics.dao.test';
 import { StreamDaoTest } from '../../streams/dao/Stream.dao.test';
 import { UserDaoTest } from '../../users/dao/User.dao.test';
@@ -51,6 +52,8 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
   private streams: StreamDaoTest | undefined;
 
   private users: UserDaoTest | undefined;
+
+  private userSettings: UserSettingsDaoTest | undefined;
 
   channelDao() {
     this.channels ??= new ChannelDaoTest();
@@ -100,10 +103,16 @@ export class DbDaoFactoryTest implements IDbDaoFactory {
     this.notifications ??= new NotificationDaoTest(
       this.channelDao(),
       this.followDao(),
+      this.userSettingsDao(),
       this.streamDao(),
       this.userDao()
     );
     return this.notifications;
+  }
+
+  userSettingsDao() {
+    this.userSettings ??= new UserSettingsDaoTest();
+    return this.userSettings;
   }
 
   permissionDao() {

@@ -21,6 +21,7 @@ import { createDiscoveryRouter } from '@/modules/discovery/api/discovery.routes'
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
 import { createNotificationsRouter } from '@/modules/notifications/api/notifications.routes';
+import { createSettingsRouter } from '@/modules/settings/api/settings.routes';
 import { createStatisticsRouter } from '@/modules/statistics/api/statistics.routes';
 import { createChannelStreamsRouter, createStreamsRouter } from '@/modules/streams/api/streams.routes';
 import { createSystemRouter } from '@/modules/system/api/system.routes';
@@ -116,6 +117,7 @@ export function createHttpApp(
     .route('/users', createOwnChatOverlayRouter(useCases))
     .route('/users', createModeratorsRouter(useCases))
     .route('/users', createPermissionsRouter(useCases))
+    .route('/users', createSettingsRouter(useCases))
     .route('/channels', createChannelsRouter(useCases))
     .route('/channels', createChannelStreamsRouter(useCases))
     .route('/channels', createChatBlocksRouter(useCases))
