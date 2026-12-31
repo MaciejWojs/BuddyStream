@@ -52,12 +52,31 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
     return live.find(({ owner }) => owner.id === ownerId) ?? null;
   }
 
-  async findRecording(id: string, since: Date) {
-    return this.selectRecordings(since).find((recording) => recording.id === id) ?? null;
+  async findOwnRecordings(ownerId: string, since: Date) {
+    const channel = this.channels.rows.find(({ owner_id }) => owner_id === ownerId);
+    return this.streams.rows
+      .filter((row) => row.channel_id === channel?.id && row.recording_status && row.started_at! > since)
+      .sort((left, right) => right.started_at!.getTime() - left.started_at!.getTime())
+      .map((row) => ({
+        durationMs: row.duration_ms,
+        id: row.id,
+        publishedAt: row.recording_published_at,
+        startedAt: row.published_at ?? row.started_at!,
+        status: row.recording_status,
+        thumbnailKey: row.thumbnail_key,
+        thumbnailPlaceholder: row.thumbnail_placeholder,
+        title: row.title
+      }));
+  }
+
+  async findRecording(id: string, since: Date, viewerId?: string) {
+    const recording = this.selectRecordings(since).find((found) => found.id === id);
+    return recording && (recording.isPublic || recording.owner.id === viewerId) ? recording : null;
   }
 
   async findRecordings({ limit, ownerId, query = '', since }: Parameters<IDiscoveryDao['findRecordings']>[0]) {
     return this.selectRecordings(since)
+      .filter(({ isPublic }) => isPublic)
       .filter(({ owner, title }) => contains(title, query) || contains(owner.username, query))
       .filter(({ owner }) => !ownerId || owner.id === ownerId)
       .slice(0, limit);
@@ -82,7 +101,13 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
     return this.streams.rows
       .filter((row) => row.recording_status === 'ready' && row.started_at! > since)
       .sort((left, right) => right.started_at!.getTime() - left.started_at!.getTime())
-      .map((row) => ({ ...this.describe(row), durationMs: row.duration_ms, key: row.recording_key }));
+      .map((row) => ({
+        ...this.describe(row),
+        durationMs: row.duration_ms,
+        isPublic: row.recording_published_at !== null,
+        key: row.recording_key,
+        startedAt: row.published_at ?? row.started_at
+      }));
   }
 
   private summarize(user: UserSelect) {

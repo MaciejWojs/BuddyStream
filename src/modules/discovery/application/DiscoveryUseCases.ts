@@ -4,6 +4,7 @@ import { GetChannelPage } from './usecases/GetChannelPage';
 import { GetRecording } from './usecases/GetRecording';
 import { ListFollowed } from './usecases/ListFollowed';
 import { ListLiveStreams } from './usecases/ListLiveStreams';
+import { ListOwnRecordings } from './usecases/ListOwnRecordings';
 import { ListRecordings } from './usecases/ListRecordings';
 import { Search } from './usecases/Search';
 
@@ -28,6 +29,10 @@ export class DiscoveryUseCases {
 
   listLiveStreams() {
     return new ListLiveStreams(this.repositories.discoveryRepository(), this.repositories.viewerCountRepository());
+  }
+
+  listOwnRecordings() {
+    return new ListOwnRecordings(this.repositories.discoveryRepository(), this.repositories.broadcasting()?.recordings);
   }
 
   listRecordings() {

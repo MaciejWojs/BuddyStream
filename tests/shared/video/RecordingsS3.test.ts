@@ -41,8 +41,8 @@ const recordings = new RecordingsS3({
   url: 'https://recordings.example'
 });
 const arn = 'arn:aws:ivs:eu-central-1:123456789012:channel/j4tSquFH6e1F';
-const find = (startedAt: string, publishedAt = startedAt) =>
-  recordings.find(arn, new Date(startedAt), new Date(publishedAt));
+const find = (startedAt: string, publishedAt: string | null = startedAt) =>
+  recordings.find(arn, new Date(startedAt), publishedAt === null ? null : new Date(publishedAt));
 
 /** The path and the fields come from a real recording. */
 function record(folder: string, startedAt: string, ending?: 'ended' | 'failed') {
@@ -74,6 +74,12 @@ describe('RecordingsS3', () => {
 
     expect(await find('2026-01-04T09:08:01Z')).toEqual({ durationMs: 20_000, key });
     expect(recordings.getUrl(key)).toBe(`https://recordings.example/${key}`);
+  });
+
+  it('keeps the whole recording of a stream that never was public', async () => {
+    record('2026/1/4/9/7/OYWOqgr8lW5q', '2026-01-04T09:07:59Z', 'ended');
+
+    expect(await find('2026-01-04T09:08:01Z', null)).toMatchObject({ durationMs: 30_000 });
   });
 
   it('leaves out what was recorded before the stream became public', async () => {

@@ -25,8 +25,18 @@ export class DiscoveryRepository implements IDiscoveryRepository {
     return row && toLiveStream(row);
   }
 
-  async findRecording(id: StreamId, since: Date) {
-    const row = await this.discoveryDao.findRecording(id.value, since);
+  async findOwnRecordings(ownerId: UserId, since: Date) {
+    const rows = await this.discoveryDao.findOwnRecordings(ownerId.value, since);
+    return rows.map(({ id, status, ...row }) => {
+      if (!status) {
+        throw new Error('Recording has no status');
+      }
+      return { ...row, id: new StreamId(id), status };
+    });
+  }
+
+  async findRecording(id: StreamId, since: Date, viewerId?: UserId) {
+    const row = await this.discoveryDao.findRecording(id.value, since, viewerId?.value);
     return row && toRecording(row);
   }
 

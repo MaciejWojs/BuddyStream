@@ -11,6 +11,7 @@ export const getRecordingRoute = createRoute({
   path: '/recordings/{streamId}',
   tags: ['Discovery'],
   summary: 'Get the recording of a stream',
+  description: 'Only its owner gets a private one.',
   request: {
     params: getStreamParamsSchema
   },

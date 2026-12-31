@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { timestampSchema } from '@/modules/auth/api/schemas/auth.shared.shema';
+import { recordingStatuses } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { userSummarySchema } from '@/shared/api/schemas/userSummary.schema';
 import { uuidSchema } from '@/shared/scheamas/UUID';
@@ -40,6 +41,19 @@ export const recordingPayloadSchema = z
   .openapi('Recording');
 
 export const recordingsPayloadSchema = z.compile(z.array(recordingPayloadSchema));
+
+export const ownRecordingsPayloadSchema = z.compile(
+  z.array(
+    recordingPayloadSchema
+      .pick({ id: true, startedAt: true, thumbnail_key: true, thumbnail_placeholder: true, title: true })
+      .extend({
+        durationMs: z.int().nullable(),
+        publishedAt: timestampSchema.nullable().openapi({ description: 'Until then only the owner sees it' }),
+        status: z.enum(recordingStatuses)
+      })
+      .openapi('OwnRecording')
+  )
+);
 
 export const recordingDetailsPayloadSchema = z.compile(
   z

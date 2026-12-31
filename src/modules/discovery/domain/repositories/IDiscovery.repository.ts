@@ -1,3 +1,4 @@
+import { type RecordingStatusValue } from '@/modules/streams/domain/value-objects/RecordingStatus';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
@@ -16,6 +17,13 @@ export type LiveStream = ChannelSummary & {
 
 export type Recording = LiveStream & { durationMs: number; key: string };
 
+/** In every state, also private. */
+export type OwnRecording = Pick<LiveStream, 'id' | 'startedAt' | 'thumbnailKey' | 'thumbnailPlaceholder' | 'title'> & {
+  durationMs: number | null;
+  publishedAt: Date | null;
+  status: RecordingStatusValue;
+};
+
 /** `since` leaves out what the storage has already deleted. */
 export type RecordingFilter = { limit: number; since: Date; ownerId?: UserId; query?: string };
 
@@ -26,8 +34,11 @@ export interface IDiscoveryRepository {
   findFollowed(followerId: UserId): Promise<ChannelSummary[]>;
   findLive(): Promise<LiveStream[]>;
   findLiveByOwner(ownerId: UserId): Promise<LiveStream | null>;
-  findRecording(id: StreamId, since: Date): Promise<Recording | null>;
-  /** The newest come first. `query` is a part of the title or of the name of the owner. */
+  /** The newest come first. */
+  findOwnRecordings(ownerId: UserId, since: Date): Promise<OwnRecording[]>;
+  /** A private one only for its owner. */
+  findRecording(id: StreamId, since: Date, viewerId?: UserId): Promise<Recording | null>;
+  /** Only public ones, the newest come first. `query` is a part of the title or of the name of the owner. */
   findRecordings(filter: RecordingFilter): Promise<Recording[]>;
   /** Only users with a channel, by a part of the name. */
   searchChannels(query: string, limit: number): Promise<ChannelSummary[]>;

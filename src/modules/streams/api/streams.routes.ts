@@ -14,9 +14,11 @@ import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
 import { cancelStreamRoute } from './openapi/cancelStream';
+import { changeRecordingRoute } from './openapi/changeRecording';
 import { changeStreamDetailsRoute } from './openapi/changeStreamDetails';
 import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
+import { deleteRecordingRoute } from './openapi/deleteRecording';
 import { endStreamRoute } from './openapi/endStream';
 import { getStreamRoute } from './openapi/getStream';
 import { publishStreamRoute } from './openapi/publishStream';
@@ -82,6 +84,15 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       await command.execute(new UserId(session.sub), new StreamId(streamId));
       return c.body(null, 204);
     })
+    .openapi(changeRecordingRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { streamId } = c.req.valid('param');
+      const { public: isPublic } = c.req.valid('json');
+      const command = useCases.streams.changeRecordingVisibility();
+      await command.execute(new UserId(session.sub), new StreamId(streamId), isPublic);
+      return c.body(null, 204);
+    })
     .openapi(changeStreamDetailsRoute, async (c) => {
       const session = requireSession(c);
 
@@ -104,6 +115,14 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       const command = useCases.streams.changeStreamThumbnail();
       await command.execute(new UserId(session.sub), new StreamId(streamId), image);
       return c.body(null, 202);
+    })
+    .openapi(deleteRecordingRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { streamId } = c.req.valid('param');
+      const command = useCases.streams.deleteRecording();
+      await command.execute(new UserId(session.sub), new StreamId(streamId));
+      return c.body(null, 204);
     })
     .openapi(endStreamRoute, async (c) => {
       const session = requireSession(c);

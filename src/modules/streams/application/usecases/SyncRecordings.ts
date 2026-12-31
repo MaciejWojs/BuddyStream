@@ -42,7 +42,7 @@ export class SyncRecordings {
 
   private async sync(stream: Stream, arn: string | undefined) {
     const { publishedAt, startedAt } = stream.period;
-    const found = arn && publishedAt && startedAt ? await this.recordings.find(arn, startedAt, publishedAt) : 'failed';
+    const found = arn && startedAt ? await this.recordings.find(arn, startedAt, publishedAt) : 'failed';
     if (found === 'failed' || (!found && getAge(stream) >= LAST_SEARCH_MS)) {
       await this.streamRepository.change(stream.id, (current) => current.failRecording());
     } else if (found) {

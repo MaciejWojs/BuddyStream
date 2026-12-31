@@ -43,5 +43,9 @@ describe('RecordingsS3', () => {
       key: `${hls}/public.m3u8`
     });
     expect(await bucket.file(`${hls}/720p30/public.m3u8`).text()).toBe('#EXTM3U\n#EXTINF:4.5,\n1.ts\n#EXT-X-ENDLIST');
+
+    await recordings.delete(`${hls}/public.m3u8`);
+    expect((await bucket.list({ prefix: `${folder}/right/` })).contents ?? []).toEqual([]);
+    expect((await bucket.list({ prefix: `${folder}/another/` })).contents).toHaveLength(1);
   });
 });

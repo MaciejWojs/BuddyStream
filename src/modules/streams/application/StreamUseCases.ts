@@ -5,9 +5,11 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { AnnounceStream } from './usecases/AnnounceStream';
 import { CancelStream } from './usecases/CancelStream';
+import { ChangeRecordingVisibility } from './usecases/ChangeRecordingVisibility';
 import { ChangeStreamDetails } from './usecases/ChangeStreamDetails';
 import { ChangeStreamThumbnail } from './usecases/ChangeStreamThumbnail';
 import { CreateStream } from './usecases/CreateStream';
+import { DeleteRecording } from './usecases/DeleteRecording';
 import { EndStream } from './usecases/EndStream';
 import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
@@ -28,6 +30,10 @@ export class StreamUseCases {
 
   cancelStream() {
     return new CancelStream(this.repositories.streamRepository(), this.repositories.channelRepository());
+  }
+
+  changeRecordingVisibility() {
+    return new ChangeRecordingVisibility(this.repositories.streamRepository(), this.repositories.channelRepository());
   }
 
   changeStreamDetails() {
@@ -52,6 +58,14 @@ export class StreamUseCases {
 
   createStream() {
     return new CreateStream(this.repositories.streamRepository(), this.repositories.channelRepository());
+  }
+
+  deleteRecording() {
+    return new DeleteRecording(
+      this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
+      this.repositories.broadcasting()?.recordings
+    );
   }
 
   endStream() {

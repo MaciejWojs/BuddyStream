@@ -39,6 +39,16 @@ export const getStreamParamsSchema = z.compile(
 
 export const cancelStreamParamsSchema = getStreamParamsSchema;
 
+export const recordingParamsSchema = getStreamParamsSchema;
+
+export const changeRecordingBodySchema = z.compile(
+  z.object({
+    public: z.boolean().openapi({
+      description: 'Whether everybody can watch it, or only the owner'
+    })
+  })
+);
+
 export const publishStreamParamsSchema = getStreamParamsSchema;
 
 export const endStreamParamsSchema = getStreamParamsSchema;

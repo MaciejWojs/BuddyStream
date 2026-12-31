@@ -14,6 +14,7 @@ import { getChannelPageRoute } from './openapi/getChannelPage';
 import { getRecordingRoute } from './openapi/getRecording';
 import { listFollowedRoute } from './openapi/listFollowed';
 import { listLiveStreamsRoute } from './openapi/listLiveStreams';
+import { listOwnRecordingsRoute } from './openapi/listOwnRecordings';
 import { listRecordingsRoute } from './openapi/listRecordings';
 import { searchRoute } from './openapi/search';
 import { ChannelSummaryPayload, LiveStreamPayload, RecordingPayload } from './schemas/discovery.responses.schema';
@@ -80,7 +81,8 @@ export function createDiscoveryRouter(useCases: UseCaseFactory) {
     .openapi(getRecordingRoute, async (c) => {
       const { streamId } = c.req.valid('param');
       const query = useCases.discovery.getRecording();
-      const recording = await query.execute(new StreamId(streamId));
+      const session = c.get('jwt-payload');
+      const recording = await query.execute(new StreamId(streamId), session && new UserId(session.sub));
       return c.json({ ...toRecording(recording), playbackUrl: recording.playbackUrl }, 200);
     })
     .openapi(listRecordingsRoute, async (c) => {
@@ -94,6 +96,21 @@ export function createDiscoveryRouter(useCases: UseCaseFactory) {
       const query = useCases.discovery.listFollowed();
       const followed = await query.execute(new UserId(session.sub));
       return c.json(followed.map(toChannel), 200);
+    })
+    .openapi(listOwnRecordingsRoute, async (c) => {
+      const session = requireSession(c);
+
+      const query = useCases.discovery.listOwnRecordings();
+      const recordings = await query.execute(new UserId(session.sub));
+      return c.json(
+        recordings.map(({ id, thumbnailKey, thumbnailPlaceholder, ...recording }) => ({
+          ...recording,
+          id: id.value,
+          thumbnail_key: thumbnailKey,
+          thumbnail_placeholder: thumbnailPlaceholder
+        })),
+        200
+      );
     })
     .openapi(searchRoute, async (c) => {
       const { q } = c.req.valid('query');
