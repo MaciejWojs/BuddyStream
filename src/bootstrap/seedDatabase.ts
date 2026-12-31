@@ -3,13 +3,17 @@ import { db } from '@/infrastructure/db/client';
 import { productionRepositories } from '@/infrastructure/factories/productionRepositories';
 import { AuthorizationSeed } from '@/modules/authorization/application/seed/AuthorizationSeed';
 
-/** Adds the starting data that is missing, for now the roles and permissions. Safe to run again. */
+import { SampleSeed } from './SampleSeed';
+
+/** Adds the roles and permissions that are missing, and the sample data if they have a password. Safe to run again. */
 export async function seedDatabase() {
-  if (!EnvProvider.getInstance().get('SEED_ENABLED')) {
-    console.log('Seed is disabled');
-    return;
+  const repositories = productionRepositories();
+  await new AuthorizationSeed(repositories).execute();
+  const samplePassword = EnvProvider.getInstance().get('SEED_SAMPLE_PASSWORD');
+  if (samplePassword) {
+    const added = await new SampleSeed(repositories).execute(samplePassword);
+    console.log(added ? 'Sample data added' : 'Sample data already exist');
   }
-  await new AuthorizationSeed(productionRepositories()).execute();
   await db.$client.close();
   console.log('Seed finished');
 }
