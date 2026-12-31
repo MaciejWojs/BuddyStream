@@ -59,7 +59,7 @@ export function startRealtime(
   playAlerts(events, useCases.alerts.playNextAlert());
   raiseAlerts(events, useCases.alerts.raiseAlert(), repositories.channelRepository(), store ?? memoryExpiringStore());
   broadcastChat(events, socketServer);
-  broadcastChatOverlay(events, chatOverlayEvents, useCases.chat.findChatStreamer());
+  broadcastChatOverlay(events, chatOverlayEvents, useCases.chat.findChatStreamer(), useCases.chat.findLiveChat());
   announceChatPermissions(events, socketServer, useCases.chat.getChatAccess());
   broadcastStreams(events, userEvents, socketServer);
   const chatDeps: ChatSocketDeps = {

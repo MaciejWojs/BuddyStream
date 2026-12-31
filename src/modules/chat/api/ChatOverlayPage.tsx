@@ -17,6 +17,9 @@ const styles = `
     text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 8px #000, 0 2px 8px #000;
   }
   .message strong { margin-right: 0.4em; color: #facc15; }
+  .block span { color: #fca5a5; }
+  .moderator span { color: #86efac; }
+  .removed, .removed strong { color: #a3a3a3; font-style: italic; }
   @keyframes enter { from { opacity: 0; translate: 0 0.5rem; } }
 `;
 
@@ -43,7 +46,14 @@ const script = `
       const text = document.getElementById(id)?.querySelector('span');
       if (text) text.textContent = body;
     },
-    chat_message_removed: ({ id }) => document.getElementById(id)?.remove(),
+    // The text itself must not stay on the picture. A restored message comes again as a new element.
+    chat_message_removed: ({ id }) => {
+      const message = document.getElementById(id);
+      if (!message) return;
+      message.classList.add('removed');
+      message.querySelector('span').textContent = 'Wiadomość została usunięta';
+    },
+    chat_block_lifted: ({ id }) => document.getElementById(id)?.remove(),
     chat_ended: () => list.replaceChildren(),
   });
 `;

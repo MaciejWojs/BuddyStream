@@ -116,12 +116,13 @@ describe('DomainEvents between instances', () => {
       context: { alert: 'follow', kind: 'alert', userId: new UserId().value },
       image: { key: 'alerts/a', placeholder: 'data:image/png;base64,' }
     },
-    'authorization.moderator.added': { streamerId: new UserId(), userId: new UserId() },
+    'authorization.moderator.added': { streamerId: new UserId(), user: author },
     'authorization.roles.changed': { userId: new UserId() },
     'chat.block.lifted': { channelId: new ChannelId(), streamId: new StreamId(), userId: new UserId() },
     'chat.block.placed': {
       block: new ChatBlock(new ChannelId(), new UserId(), new UserId(), at, at),
-      streamId: new StreamId()
+      streamId: new StreamId(),
+      user: author
     },
     'chat.message.deleted': { message: deleted },
     'chat.message.edited': { message },

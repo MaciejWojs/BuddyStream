@@ -12,7 +12,7 @@ export type UserEvent =
   | { data: WireAlertQueue; id: string; type: 'alert_queue' }
   | { data: { html: string; isNew: boolean; isTest: boolean }; id: string; type: 'chat_message' }
   | { data: { body: string; id: string }; id: string; type: 'chat_message_edited' }
-  | { data: { id: string }; id: string; type: 'chat_message_removed' }
+  | { data: { id: string }; id: string; type: 'chat_block_lifted' | 'chat_message_removed' }
   | { data: Record<string, never>; id: string; type: 'chat_ended' }
   | {
       /** `null` when the image could not be read. */

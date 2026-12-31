@@ -29,8 +29,8 @@ export function raiseAlerts(
       }
     })
   );
-  events.on('authorization.moderator.added', ({ streamerId, userId }) =>
-    inBackground(() => raiseAlert.execute(streamerId, 'moderator', userId))
+  events.on('authorization.moderator.added', ({ streamerId, user }) =>
+    inBackground(() => raiseAlert.execute(streamerId, 'moderator', user.id))
   );
   events.on('chat.block.placed', ({ block }) =>
     inBackground(async () => {

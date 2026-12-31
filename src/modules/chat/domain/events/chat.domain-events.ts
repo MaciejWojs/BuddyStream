@@ -59,7 +59,7 @@ export const chatDomainEvents = {
   'chat.block.lifted': z.compile(
     z.object({ channelId: idCodec(ChannelId), streamId: idCodec(StreamId), userId: idCodec(UserId) })
   ),
-  'chat.block.placed': z.compile(z.object({ block: blockCodec, streamId: idCodec(StreamId) })),
+  'chat.block.placed': z.compile(z.object({ block: blockCodec, streamId: idCodec(StreamId), user: userSummaryCodec })),
   'chat.message.deleted': messageEvent,
   'chat.message.edited': messageEvent,
   'chat.message.restored': authoredMessageEvent,
