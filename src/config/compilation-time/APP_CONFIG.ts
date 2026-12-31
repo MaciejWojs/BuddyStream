@@ -103,6 +103,10 @@ export const APP_CONFIG = defineConfig({
         /** In pixels, from the smallest. The frontend has the same list in `app/utils/images.ts`. */
         widths: { alerts: [256, 1024], avatars: [64, 256, 512], thumbnails: [320, 640, 1280] }
       },
+      streams: {
+        /** IVS charges for the video also when nobody can watch it. */
+        max_private_seconds: 30 * 60
+      },
       users: {
         min_username_length: 3,
         max_username_length: 30,

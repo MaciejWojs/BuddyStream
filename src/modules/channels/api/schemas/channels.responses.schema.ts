@@ -27,6 +27,9 @@ const ownStreamPayloadSchema = z
       description:
         'HLS address for the Amazon IVS player. Present only while the stream is live, also before it is public'
     }),
+    privateUntil: timestampSchema.nullable().openapi({
+      description: 'When the server ends the stream and replaces the key, unless the owner publishes it before'
+    }),
     publishedAt: timestampSchema.nullable().openapi({
       description: 'When everybody could start to watch it. `null` while only the owner sees it'
     }),
@@ -41,6 +44,9 @@ const ownStreamPayloadSchema = z
 const ownChannelSchema = z
   .object({
     ...channelPayloadSchema.shape,
+    updatedAt: timestampSchema.nullable().openapi({
+      description: 'Changes with the stream key'
+    }),
     stream: z.union([ownStreamPayloadSchema, z.null()]).openapi({
       description: 'The stream that is ready or live'
     })

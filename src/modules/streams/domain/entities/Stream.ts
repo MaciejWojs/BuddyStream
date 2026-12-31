@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 
 import { StreamError } from '../errors/StreamErrors';
@@ -13,6 +14,8 @@ import { StreamPeriod } from '../value-objects/StreamPeriod';
 import { StreamStatus } from '../value-objects/StreamStatus';
 import { StreamTitle } from '../value-objects/StreamTitle';
 import { ThumbnailKey } from '../value-objects/ThumbnailKey';
+
+const MAX_PRIVATE_MS = APP_CONFIG.domain.limits.streams.max_private_seconds * 1_000;
 
 export class Stream {
   constructor(
@@ -53,6 +56,14 @@ export class Stream {
       new Date(),
       null
     );
+  }
+
+  /** When it ends unless the owner publishes it first. `null` when it is not both live and private. */
+  get privateUntil() {
+    const { startedAt } = this.period;
+    return this.status === StreamStatus.LIVE && startedAt && !this.isPublic
+      ? new Date(startedAt.getTime() + MAX_PRIVATE_MS)
+      : null;
   }
 
   /** Whether everybody can watch it now. */

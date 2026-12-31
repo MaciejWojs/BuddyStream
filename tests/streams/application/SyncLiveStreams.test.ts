@@ -178,6 +178,37 @@ describe('SyncLiveStreams', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
+  it('takes a stream off the air when it stays private for 30 minutes', async () => {
+    const { channels, signal, stored, stream, syncLiveStreams, video } = await broadcast();
+    const key = async () => (await channels.findById(stream.channelId))?.ivs?.encryptedStreamKey.value;
+    const before = await key();
+    signal(true);
+    await syncLiveStreams.execute();
+
+    setSystemTime(after(30 * 60 - 1));
+    await syncLiveStreams.execute();
+    expect((await stored()).status).toBe('live');
+    expect(await key()).toBe(before);
+
+    setSystemTime(after(30 * 60));
+    await syncLiveStreams.execute();
+    expect((await stored()).status).toBe('ended');
+    expect(await key()).not.toBe(before);
+    expect(video.sessions).toEqual([]);
+  });
+
+  it('leaves a public stream live', async () => {
+    const { signal, stored, stream, streams, syncLiveStreams } = await broadcast();
+    signal(true);
+    await syncLiveStreams.execute();
+    await streams.change(stream.id, (current) => current.publish(after(29 * 60)));
+
+    setSystemTime(after(24 * 60 * 60));
+    await syncLiveStreams.execute();
+
+    expect((await stored()).status).toBe('live');
+  });
+
   it('ignores the video of a channel that is not ours', async () => {
     const { streams, syncLiveStreams, video } = appTest();
     video.sessions = [
