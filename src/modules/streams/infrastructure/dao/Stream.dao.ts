@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { isActiveStatus, streams } from '@/infrastructure/db/schema/streaming/core/streams';
@@ -55,13 +55,18 @@ export class StreamDao implements IStreamDao {
     return stream ?? null;
   }
 
-  async findWithoutRecording() {
-    return this.db.select().from(streams).where(eq(streams.recording_status, RecordingStatus.PROCESSING.value));
+  async findLastEnded(channelId: string) {
+    const [stream] = await this.db
+      .select()
+      .from(streams)
+      .where(and(eq(streams.channel_id, channelId), eq(streams.status, StreamStatus.ENDED.value)))
+      .orderBy(desc(streams.ended_at))
+      .limit(1);
+    return stream ?? null;
   }
 
-  async hasIvsStream(ivsStreamId: string) {
-    const count = await this.db.$count(streams, eq(streams.ivs_stream_id, ivsStreamId));
-    return count > 0;
+  async findWithoutRecording() {
+    return this.db.select().from(streams).where(eq(streams.recording_status, RecordingStatus.PROCESSING.value));
   }
 
   async update(stream: StreamSelect) {

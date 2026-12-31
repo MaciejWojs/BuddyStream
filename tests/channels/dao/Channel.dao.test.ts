@@ -32,6 +32,12 @@ export class ChannelDaoTest implements IChannelDao {
     return this.rows.filter((row) => ids.includes(row.id)).map((row) => ({ ...row }));
   }
 
+  async findByIdsOrArns(ids: string[], arns: string[]) {
+    return this.rows
+      .filter((row) => ids.includes(row.id) || arns.includes(row.ivs_arn ?? ''))
+      .map((row) => ({ ...row }));
+  }
+
   async findByOwnerId(ownerId: string) {
     return this.copy(this.byOwner.get(ownerId));
   }
