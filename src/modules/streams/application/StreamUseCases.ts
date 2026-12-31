@@ -107,6 +107,7 @@ export class StreamUseCases {
             this.repositories.userRepository()
           ),
           this.markStreamEnded(),
+          this.takeOffAir(),
           broadcasting.video
         )
       : undefined;

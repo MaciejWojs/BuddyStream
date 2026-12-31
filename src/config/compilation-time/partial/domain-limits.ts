@@ -27,6 +27,9 @@ export const domainLimitsSchema = z.strictObject({
         thumbnails: positiveInt.array()
       })
     }),
+    streams: z.strictObject({
+      max_private_seconds: positiveInt
+    }),
     users: z.strictObject({
       min_username_length: positiveInt,
       max_username_length: positiveInt,

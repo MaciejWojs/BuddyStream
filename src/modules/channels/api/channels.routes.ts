@@ -67,9 +67,11 @@ export function createOwnChannelRouter(useCases: UseCaseFactory) {
     return c.json(
       {
         ...toChannel(channel),
+        updatedAt: channel.updatedAt,
         stream: stream && {
           ...toStream(stream),
           playbackUrl: stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl.value ?? null) : null,
+          privateUntil: stream.privateUntil,
           publishedAt: stream.period.publishedAt,
           startedAt: stream.period.startedAt,
           thumbnail_key: stream.thumbnailKey?.value ?? null,

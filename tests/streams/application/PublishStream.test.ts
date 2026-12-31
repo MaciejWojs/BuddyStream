@@ -42,11 +42,13 @@ describe('POST /streams/{streamId}/publish', () => {
 
     await receiveVideo();
     expect(await live()).toEqual([]);
-    expect(await own()).toMatchObject({ stream: { playbackUrl, publishedAt: null, status: 'live' } });
+    expect(await own()).toMatchObject({
+      stream: { playbackUrl, privateUntil: expect.any(String), publishedAt: null, status: 'live' }
+    });
 
     expect(statusCode(await publish())).toBe(204);
     expect(await live()).toMatchObject([{ id: stream.id.value }]);
-    expect(await own()).toMatchObject({ stream: { playbackUrl, publishedAt: expect.any(String) } });
+    expect(await own()).toMatchObject({ stream: { playbackUrl, privateUntil: null, publishedAt: expect.any(String) } });
     expect(announced).toEqual([stream.id.value]);
   });
 

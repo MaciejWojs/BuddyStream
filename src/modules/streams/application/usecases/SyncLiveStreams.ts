@@ -8,11 +8,15 @@ import { IStreamRepository } from '../../domain/repositories/IStream.repository'
 import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 import { MarkStreamEnded } from './MarkStreamEnded';
 import { StartStream } from './StartStream';
+import { TakeOffAir } from './TakeOffAir';
 
 // OBS may lose the connection for a moment and come back.
 const RECONNECT_TIME_MS = 30_000;
 
-/** Starts and ends the streams according to what IVS receives. Keep one instance: it remembers the lost signals. */
+/**
+ * Starts and ends the streams according to what IVS receives, and ends those that stay private for too long. Keep one
+ * instance: it remembers the lost signals.
+ */
 export class SyncLiveStreams {
   private lostAt = new Map<string, Date>();
 
@@ -21,6 +25,7 @@ export class SyncLiveStreams {
     private readonly channelRepository: IChannelRepository,
     private readonly startStream: StartStream,
     private readonly markStreamEnded: MarkStreamEnded,
+    private readonly takeOffAir: TakeOffAir,
     private readonly video: ILiveVideo
   ) {}
 
@@ -58,6 +63,10 @@ export class SyncLiveStreams {
       if (session) {
         await this.startStream.execute(channel, session, stream);
       }
+      return;
+    }
+    if (session && stream.privateUntil && stream.privateUntil <= new Date()) {
+      await this.takeOffAir.execute(channel);
       return;
     }
     // A channel without IVS gets no video, so its stream cannot lose it.
