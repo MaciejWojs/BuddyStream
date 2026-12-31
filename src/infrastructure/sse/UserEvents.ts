@@ -62,3 +62,6 @@ export const userEvents = new UserEvents();
 
 /** For the pages with alerts, which anybody can open. They belong to the streamer, not to a session. */
 export const alertEvents = new UserEvents();
+
+/** The same for the pages with the chat. */
+export const chatOverlayEvents = new UserEvents();

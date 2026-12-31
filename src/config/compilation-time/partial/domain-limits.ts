@@ -61,7 +61,8 @@ export const domainLimitsSchema = z.strictObject({
         moderate: positiveInt,
         react: positiveInt,
         send: positiveInt
-      })
+      }),
+      test_message_seconds: positiveInt
     })
   })
 });

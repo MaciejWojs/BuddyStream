@@ -16,6 +16,7 @@ import { createModeratorsRouter } from '@/modules/authorization/api/moderators.r
 import { createPermissionsRouter } from '@/modules/authorization/api/permissions.routes';
 import { createChannelsRouter, createOwnChannelRouter } from '@/modules/channels/api/channels.routes';
 import { createChatBlocksRouter } from '@/modules/chat/api/chatBlocks.routes';
+import { createChatOverlayRouter, createOwnChatOverlayRouter } from '@/modules/chat/api/chatOverlay.routes';
 import { createDiscoveryRouter } from '@/modules/discovery/api/discovery.routes';
 import { createEventsRouter } from '@/modules/events/api/events.routes';
 import { createFollowsRouter } from '@/modules/follows/api/follows.routes';
@@ -104,10 +105,12 @@ export function createHttpApp(
     .route('/', createDiscoveryRouter(useCases))
     .route('/alerts', createAlertsRouter(useCases))
     .route('/auth', createAuthRouter(useCases))
+    .route('/chat', createChatOverlayRouter(useCases))
     .route('/users', createUsersRouter(useCases))
     .route('/users', createFollowsRouter(useCases))
     .route('/users', createOwnChannelRouter(useCases))
     .route('/users', createOwnAlertsRouter(useCases))
+    .route('/users', createOwnChatOverlayRouter(useCases))
     .route('/users', createModeratorsRouter(useCases))
     .route('/users', createPermissionsRouter(useCases))
     .route('/channels', createChannelsRouter(useCases))

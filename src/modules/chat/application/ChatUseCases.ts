@@ -6,16 +6,19 @@ import { type IDomainEvents } from '@/shared/domain/events/domainEvents';
 import { ChatAccessPolicy } from './ChatAccessPolicy';
 import { BlockChatUser } from './usecases/BlockChatUser';
 import { EditChatMessage } from './usecases/EditChatMessage';
+import { FindChatStreamer } from './usecases/FindChatStreamer';
 import { GetChatAccess } from './usecases/GetChatAccess';
 import { GetStreamChannel } from './usecases/GetStreamChannel';
 import { JoinChat } from './usecases/JoinChat';
 import { ListChatBlocks } from './usecases/ListChatBlocks';
 import { ListChatModeration } from './usecases/ListChatModeration';
+import { ListOverlayMessages } from './usecases/ListOverlayMessages';
 import { ListRecentChatMessages } from './usecases/ListRecentChatMessages';
 import { ReactToStream } from './usecases/ReactToStream';
 import { RemoveChatMessage } from './usecases/RemoveChatMessage';
 import { RestoreChatMessage } from './usecases/RestoreChatMessage';
 import { SendChatMessage } from './usecases/SendChatMessage';
+import { TestChatOverlay } from './usecases/TestChatOverlay';
 import { UnblockChatUser } from './usecases/UnblockChatUser';
 
 export class ChatUseCases {
@@ -53,6 +56,10 @@ export class ChatUseCases {
     );
   }
 
+  findChatStreamer() {
+    return new FindChatStreamer(this.getStreamChannel(), this.access());
+  }
+
   getChatAccess() {
     return new GetChatAccess(this.access(), this.repositories.chatBlockRepository());
   }
@@ -81,6 +88,10 @@ export class ChatUseCases {
       this.repositories.chatMessageRepository(),
       this.repositories.userRepository()
     );
+  }
+
+  listOverlayMessages() {
+    return new ListOverlayMessages(this.repositories.channelRepository(), this.access(), this.listRecentChatMessages());
   }
 
   listRecentChatMessages() {
@@ -112,6 +123,10 @@ export class ChatUseCases {
       this.repositories.userRepository(),
       this.events
     );
+  }
+
+  testChatOverlay() {
+    return new TestChatOverlay(this.repositories.userRepository(), this.events);
   }
 
   unblockChatUser() {

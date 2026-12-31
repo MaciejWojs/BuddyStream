@@ -127,6 +127,7 @@ describe('DomainEvents between instances', () => {
     'chat.message.edited': { message },
     'chat.message.restored': { author, message },
     'chat.message.sent': { author, message },
+    'chat.overlay.tested': { body: message.body, streamer: author },
     'chat.reactions.changed': { dislikes: 1, likes: 2, streamId: new StreamId() },
     'follow.created': { followeeId: new UserId(), followerId: new UserId() },
     'stream.changed': {

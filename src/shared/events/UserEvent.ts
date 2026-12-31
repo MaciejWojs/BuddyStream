@@ -3,13 +3,17 @@ import { type WireAlertQueue } from '@/modules/alerts/api/wireAlertQueue';
 import { type ImageContext } from '../media/imageJobs';
 
 /**
- * What the server pushes over SSE to a signed-in user, or to the page with their alerts. `type` becomes the name of the
- * SSE event.
+ * What the server pushes over SSE to a signed-in user, or to the pages that they have in OBS. `type` becomes the name
+ * of the SSE event.
  */
 export type UserEvent =
   | { data: { html: string }; id: string; type: 'alert' }
   | { data: Record<string, never>; id: string; type: 'alert_skipped' }
   | { data: WireAlertQueue; id: string; type: 'alert_queue' }
+  | { data: { html: string; isNew: boolean; isTest: boolean }; id: string; type: 'chat_message' }
+  | { data: { body: string; id: string }; id: string; type: 'chat_message_edited' }
+  | { data: { id: string }; id: string; type: 'chat_message_removed' }
+  | { data: Record<string, never>; id: string; type: 'chat_ended' }
   | {
       /** `null` when the image could not be read. */
       data: { context: ImageContext; image: { key: string; placeholder: string } | null };

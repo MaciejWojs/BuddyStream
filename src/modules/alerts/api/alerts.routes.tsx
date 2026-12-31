@@ -1,13 +1,13 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
-import { NONCE, secureHeaders, type SecureHeadersVariables } from 'hono/secure-headers';
+import { type SecureHeadersVariables } from 'hono/secure-headers';
 
-import { EnvProvider } from '@/config/runtime/EnvProvider';
 import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { pushEvents } from '@/infrastructure/sse/pushEvents';
 import { alertEvents } from '@/infrastructure/sse/UserEvents';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { Username } from '@/modules/users/domain/value-objects/Username';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
+import { overlayHeaders } from '@/shared/api/overlay/overlayHeaders';
 import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
@@ -33,19 +33,7 @@ type PageENV = ENV & { Variables: SecureHeadersVariables };
 
 export function createAlertsRouter(useCases: UseCaseFactory) {
   const alertsRouter = new OpenAPIHono<PageENV>({ defaultHook });
-  alertsRouter.use(
-    '/:username',
-    secureHeaders({
-      contentSecurityPolicy: {
-        baseUri: ["'none'"],
-        // The studio shows the page as a preview.
-        frameAncestors: [EnvProvider.getInstance().get('CLIENT_ORIGIN')],
-        objectSrc: ["'none'"],
-        scriptSrc: [NONCE]
-      },
-      xFrameOptions: false
-    })
-  );
+  alertsRouter.use('/:username', overlayHeaders());
 
   return alertsRouter
     .openapi(alertsPageRoute, async (c) => {

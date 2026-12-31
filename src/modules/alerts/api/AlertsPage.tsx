@@ -1,10 +1,7 @@
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
+import { connectScript } from '@/shared/api/overlay/connectScript';
 
-const {
-  max_sound_seconds: MAX_SOUND_SECONDS,
-  reconnect_ms: RECONNECT_MS,
-  shown_seconds: SHOWN_SECONDS
-} = APP_CONFIG.domain.limits.alerts;
+const { max_sound_seconds: MAX_SOUND_SECONDS, shown_seconds: SHOWN_SECONDS } = APP_CONFIG.domain.limits.alerts;
 const LEAVING_MS = 400;
 // A few seconds more, for the file to load.
 const MAX_SOUND_MS = (MAX_SOUND_SECONDS + 5) * 1000;
@@ -35,8 +32,8 @@ const script = `
   const stage = document.querySelector('main');
   const waiting = [];
   let showing = false;
-  let connected = false;
   let audioContext;
+  ${connectScript}
 
   // Ends the alert that is being shown.
   let skip = () => {};
@@ -79,25 +76,13 @@ const script = `
     showing = false;
   }
 
-  function connect() {
-    const source = new EventSource(location.pathname + '/events');
-    // OBS keeps the page open for hours. The connection was lost, perhaps to a deployment that has changed the page.
-    source.addEventListener('open', () => {
-      if (connected) location.reload();
-      connected = true;
-    });
-    source.addEventListener('alert', ({ data }) => {
-      waiting.push(JSON.parse(data).html);
+  connect({
+    alert: ({ html }) => {
+      waiting.push(html);
       if (!showing) showAll();
-    });
-    source.addEventListener('alert_skipped', () => skip());
-    // It reconnects by itself, but not after an error status, such as during a deployment.
-    source.addEventListener('error', () => {
-      if (source.readyState === EventSource.CLOSED) setTimeout(connect, ${RECONNECT_MS});
-    });
-  }
-
-  connect();
+    },
+    alert_skipped: () => skip(),
+  });
 `;
 
 /** Opened by OBS as a browser source, over the picture of the stream. */
