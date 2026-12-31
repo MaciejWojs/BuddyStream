@@ -3,6 +3,7 @@ import { DomainEvents } from '@/infrastructure/events/DomainEvents';
 import { createKeyValueStore } from '@/infrastructure/key-value/KeyValueStore';
 import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
+import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { loadUseCases } from './useCases';
 
@@ -10,7 +11,7 @@ const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
 const ANNOUNCE_EVERY_MS = 10_000;
 const RECONNECT_MS = 1_000;
 
-type Data = { announced: string[]; viewers: { accessToken: string }[] };
+type Data = { announced: { ownerId: string; streamId: string }[]; viewers: { accessToken: string }[] };
 
 const data: Data = await Bun.file(`${import.meta.dir}/data.json`).json();
 const announcedAt = new Map<string, number>();
@@ -73,11 +74,13 @@ const { streams } = loadUseCases(events);
 const listeners = data.viewers.map(({ accessToken }) => listen(accessToken));
 await Bun.sleep(ANNOUNCE_EVERY_MS);
 let expected = 0;
-for (const id of data.announced) {
+for (const { ownerId, streamId } of data.announced) {
   console.log(`${open} open connections, ${delivery.length} notifications`);
   expected += data.viewers.length;
-  announcedAt.set(id, performance.now());
-  await streams.markStreamLive().execute(new StreamId(id), new Date(), new IvsStreamId(`load-${id}`));
+  const id = new StreamId(streamId);
+  await streams.markStreamLive().execute(id, new Date(), new IvsStreamId(`load-${streamId}`));
+  announcedAt.set(streamId, performance.now());
+  await streams.publishStream().execute(new UserId(ownerId), id);
   await Bun.sleep(ANNOUNCE_EVERY_MS);
 }
 finished.abort();

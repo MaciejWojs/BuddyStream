@@ -19,6 +19,7 @@ import { changeStreamThumbnailRoute } from './openapi/changeStreamThumbnail';
 import { createStreamRoute } from './openapi/createStream';
 import { endStreamRoute } from './openapi/endStream';
 import { getStreamRoute } from './openapi/getStream';
+import { publishStreamRoute } from './openapi/publishStream';
 import { StreamDetailsPayload, StreamPayload } from './schemas/streams.responses.schema';
 
 export function toStream(stream: Stream): StreamPayload {
@@ -45,7 +46,7 @@ function toDetails({
     followers,
     owner: wireUserSummary(owner.summarize()),
     playbackUrl: playbackUrl?.value ?? null,
-    startedAt: stream.period.startedAt,
+    startedAt: stream.period.publishedAt,
     thumbnail_key: stream.thumbnailKey?.value ?? null,
     thumbnail_placeholder: stream.thumbnailPlaceholder,
     viewers
@@ -116,6 +117,14 @@ export function createStreamsRouter(useCases: UseCaseFactory) {
       const { streamId } = c.req.valid('param');
       const query = useCases.streams.getStream();
       return c.json(toDetails(await query.execute(new StreamId(streamId))), 200);
+    })
+    .openapi(publishStreamRoute, async (c) => {
+      const session = requireSession(c);
+
+      const { streamId } = c.req.valid('param');
+      const command = useCases.streams.publishStream();
+      await command.execute(new UserId(session.sub), new StreamId(streamId));
+      return c.body(null, 204);
     });
 
   return streamsRouter;

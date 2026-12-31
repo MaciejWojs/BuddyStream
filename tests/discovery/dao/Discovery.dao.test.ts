@@ -21,7 +21,7 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
       ...this.summarize(this.users.rows.find(({ id }) => id === channel.owner_id)!),
       description: row.description,
       id: row.id,
-      startedAt: row.started_at,
+      startedAt: row.published_at,
       thumbnailKey: row.thumbnail_key,
       thumbnailPlaceholder: row.thumbnail_placeholder,
       title: row.title
@@ -42,7 +42,9 @@ export class DiscoveryDaoTest implements IDiscoveryDao {
   }
 
   async findLive() {
-    return this.streams.rows.filter((row) => row.status === 'live').map((row) => this.describe(row));
+    return this.streams.rows
+      .filter((row) => row.status === 'live' && row.published_at)
+      .map((row) => this.describe(row));
   }
 
   async findLiveByOwner(ownerId: string) {

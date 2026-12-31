@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 
 import { ChatMessageBody } from '@/modules/chat/domain/value-objects/ChatMessageBody';
 import { ChatMessageId } from '@/modules/chat/domain/value-objects/ChatMessageId';
-import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
 import { StreamDescription } from '@/modules/streams/domain/value-objects/StreamDescription';
 import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 import { StreamTitle } from '@/modules/streams/domain/value-objects/StreamTitle';
@@ -21,11 +20,7 @@ async function liveStream() {
     new StreamTitle('Wieczór'),
     new StreamDescription('Rozmowa')
   );
-  const stream = await context.markStreamLive.execute(
-    created.id,
-    new Date('2026-01-01T00:00:00.000Z'),
-    new IvsStreamId('st-1a2b3c')
-  );
+  const stream = await context.goLive(created.id, new Date('2026-01-01T00:00:00.000Z'));
   return { ...context, stream };
 }
 

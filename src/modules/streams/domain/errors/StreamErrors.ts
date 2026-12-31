@@ -5,6 +5,10 @@ const streamErrorCatalog = {
     kind: 'conflict',
     message: 'Channel already has an active stream'
   },
+  'stream.already_public': {
+    kind: 'conflict',
+    message: 'Stream is already public'
+  },
   'stream.already_started': {
     kind: 'conflict',
     message: 'Stream has already started'
@@ -49,6 +53,10 @@ const streamErrorCatalog = {
     kind: 'validation',
     message: 'Invalid stream time'
   },
+  'stream.period.published_before_start': {
+    kind: 'invariant',
+    message: 'Stream cannot be public before it starts'
+  },
   'stream.recording.not_found': {
     kind: 'not_found',
     message: 'Recording not found'
@@ -71,7 +79,7 @@ const streamErrorCatalog = {
   },
   'stream.status.not_live': {
     kind: 'conflict',
-    message: 'Stream must be live before it ends'
+    message: 'Stream is not live'
   },
   'stream.status.not_ready': {
     kind: 'invariant',

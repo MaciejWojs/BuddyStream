@@ -1,4 +1,4 @@
-import { and, type AnyColumn, asc, desc, eq, gt, or, type SQL, sql } from 'drizzle-orm';
+import { and, type AnyColumn, asc, desc, eq, gt, isNotNull, or, type SQL, sql } from 'drizzle-orm';
 
 import { DatabaseClient } from '@/infrastructure/db/client';
 import { followers } from '@/infrastructure/db/schema/followers';
@@ -18,7 +18,11 @@ const owner = {
 };
 
 // The first condition lets PostgreSQL use the partial index.
-const isLive = and(isActiveStatus(streams.status), eq(streams.status, StreamStatus.LIVE.value));
+const isLive = and(
+  isActiveStatus(streams.status),
+  eq(streams.status, StreamStatus.LIVE.value),
+  isNotNull(streams.published_at)
+);
 
 export class DiscoveryDao implements IDiscoveryDao {
   constructor(private readonly db: DatabaseClient) {
@@ -115,7 +119,7 @@ export class DiscoveryDao implements IDiscoveryDao {
       followers: this.countFollowers(),
       id: streams.id,
       owner,
-      startedAt: streams.started_at,
+      startedAt: streams.published_at,
       thumbnailKey: streams.thumbnail_key,
       thumbnailPlaceholder: streams.thumbnail_placeholder,
       title: streams.title

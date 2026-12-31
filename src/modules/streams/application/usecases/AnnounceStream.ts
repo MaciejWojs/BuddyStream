@@ -5,7 +5,7 @@ import { IDomainEvents } from '@/shared/domain/events/domainEvents';
 
 import { Stream } from '../../domain/entities/Stream';
 
-/** Tells the followers of the channel owner that the stream is live. Only those who are online get it. */
+/** Tells the followers of the channel owner that they can watch the stream. Only those who are online get it. */
 export class AnnounceStream {
   constructor(
     private readonly channelRepository: IChannelRepository,
@@ -16,8 +16,8 @@ export class AnnounceStream {
 
   async execute(stream: Stream): Promise<void> {
     const channel = await this.channelRepository.findById(stream.channelId);
-    const { startedAt } = stream.period;
-    if (!channel || !startedAt) {
+    const { publishedAt } = stream.period;
+    if (!channel || !publishedAt) {
       return;
     }
     const [owner, followerIds] = await Promise.all([
@@ -30,7 +30,7 @@ export class AnnounceStream {
     await this.events.publish('stream.started', {
       followerIds,
       owner: owner.summarize(),
-      startedAt,
+      startedAt: publishedAt,
       streamId: stream.id,
       title: stream.title
     });

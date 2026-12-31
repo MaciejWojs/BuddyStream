@@ -1,6 +1,5 @@
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { IStreamRepository } from '@/modules/streams/domain/repositories/IStream.repository';
-import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 
 import { MINUTE_MS, startOfMinute } from '../../domain/minutes';
@@ -20,15 +19,15 @@ export class GetLiveStatistics {
     private readonly viewerCountRepository: IViewerCountRepository
   ) {}
 
-  /** `null` when the user has no live stream. */
+  /** `null` when the user has no stream that others can watch. */
   async execute(ownerId: UserId) {
     const channel = await this.channelRepository.findByOwnerId(ownerId);
     const stream = channel && (await this.streamRepository.findActiveByChannelId(channel.id));
-    if (stream?.status !== StreamStatus.LIVE || !stream.period.startedAt) {
+    if (!stream?.isOnAir || !stream.period.publishedAt) {
       return null;
     }
     const now = Date.now();
-    const startedAt = stream.period.startedAt.getTime();
+    const startedAt = stream.period.publishedAt.getTime();
     const last = startOfMinute(now);
     // IVS and this server have different clocks.
     const first = Math.min(last, Math.max(startOfMinute(startedAt), last - (HISTORY_MINUTES - 1) * MINUTE_MS));

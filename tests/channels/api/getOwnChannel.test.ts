@@ -11,7 +11,12 @@ describe('GET /users/me/channel', () => {
 
     expect(await get(owner.userId.value)).toMatchObject({
       id: stream.channelId.value,
-      stream: { id: stream.id.value, startedAt: '2026-01-01T00:00:00.000Z', status: 'live' }
+      stream: {
+        id: stream.id.value,
+        publishedAt: '2026-01-01T00:00:00.000Z',
+        startedAt: '2026-01-01T00:00:00.000Z',
+        status: 'live'
+      }
     });
     expect(await get(author.userId.value)).toBeNull();
     expect(await get(userId())).toBeNull();

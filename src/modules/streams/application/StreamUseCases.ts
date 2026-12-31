@@ -12,6 +12,7 @@ import { EndStream } from './usecases/EndStream';
 import { GetStream } from './usecases/GetStream';
 import { MarkStreamEnded } from './usecases/MarkStreamEnded';
 import { MarkStreamLive } from './usecases/MarkStreamLive';
+import { PublishStream } from './usecases/PublishStream';
 import { SaveStreamThumbnail } from './usecases/SaveStreamThumbnail';
 import { SyncLiveStreams } from './usecases/SyncLiveStreams';
 import { SyncRecordings } from './usecases/SyncRecordings';
@@ -79,8 +80,13 @@ export class StreamUseCases {
   }
 
   markStreamLive() {
-    return new MarkStreamLive(
+    return new MarkStreamLive(this.repositories.streamRepository());
+  }
+
+  publishStream() {
+    return new PublishStream(
       this.repositories.streamRepository(),
+      this.repositories.channelRepository(),
       new AnnounceStream(
         this.repositories.channelRepository(),
         this.repositories.followRepository(),

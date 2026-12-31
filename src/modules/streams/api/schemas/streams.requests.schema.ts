@@ -39,6 +39,8 @@ export const getStreamParamsSchema = z.compile(
 
 export const cancelStreamParamsSchema = getStreamParamsSchema;
 
+export const publishStreamParamsSchema = getStreamParamsSchema;
+
 export const endStreamParamsSchema = getStreamParamsSchema;
 
 export const changeStreamDetailsParamsSchema = getStreamParamsSchema;

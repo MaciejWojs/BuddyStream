@@ -4,6 +4,7 @@ import { type UseCaseFactory } from '@/infrastructure/factories/UseCaseFactory';
 import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { ChannelId } from '@/modules/channels/domain/value-objects/ChannelId';
 import { toStream } from '@/modules/streams/api/streams.routes';
+import { StreamStatus } from '@/modules/streams/domain/value-objects/StreamStatus';
 import { UserId } from '@/modules/users/domain/value-objects/UserId';
 import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { requireSession } from '@/shared/api/session';
@@ -68,6 +69,8 @@ export function createOwnChannelRouter(useCases: UseCaseFactory) {
         ...toChannel(channel),
         stream: stream && {
           ...toStream(stream),
+          playbackUrl: stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl.value ?? null) : null,
+          publishedAt: stream.period.publishedAt,
           startedAt: stream.period.startedAt,
           thumbnail_key: stream.thumbnailKey?.value ?? null,
           thumbnail_placeholder: stream.thumbnailPlaceholder

@@ -32,9 +32,9 @@ export class StatisticsDaoTest implements IStatisticsDao {
   }
 
   async findMonths(channelId: string, limit: number) {
-    const ended = this.streams.rows.flatMap(({ channel_id, ended_at, started_at }) =>
-      channel_id === channelId && started_at && ended_at
-        ? [{ length: ended_at.getTime() - started_at.getTime(), month: started_at.toISOString().slice(0, 7) }]
+    const ended = this.streams.rows.flatMap(({ channel_id, ended_at, published_at }) =>
+      channel_id === channelId && published_at && ended_at
+        ? [{ length: ended_at.getTime() - published_at.getTime(), month: published_at.toISOString().slice(0, 7) }]
         : []
     );
     return [...Map.groupBy(ended, ({ month }) => month)]

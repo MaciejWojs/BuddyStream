@@ -47,9 +47,9 @@ async function readyStream(ownerId: UserId) {
 }
 
 describe('GET /events', () => {
-  it('tells a follower that the stream is live', async () => {
+  it('tells a follower that the stream is public, but not that the video has arrived', async () => {
     const [owner, follower] = [new UserId(), new UserId()];
-    const { markStreamLive, repositories } = appTest();
+    const { markStreamLive, publishStream, repositories } = appTest();
     await repositories.followRepository().save(new Follow(new FollowId(), follower, owner, new Date(), null));
     const stream = await readyStream(owner);
     const { next, reader, response } = await open(follower);
@@ -57,12 +57,15 @@ describe('GET /events', () => {
     expect(await next()).toBe(': ping\n\n');
 
     await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
+    const message = next();
+    expect(await Promise.race([message, Bun.sleep(20).then(() => 'silence')])).toBe('silence');
+    const { period } = await publishStream.execute(owner, stream.id);
 
-    const lines = (await next())!.split('\n');
+    const lines = (await message)!.split('\n');
     expect(lines[0]).toBe('event: stream_started');
     expect(JSON.parse(lines[1]!.replace('data: ', ''))).toEqual({
       owner: { avatar_key: null, avatar_placeholder: null, id: owner.value, username: 'ada' },
-      startedAt: startedAt.toISOString(),
+      startedAt: period.publishedAt!.toISOString(),
       streamId: stream.id.value,
       title: 'Wieczór'
     });
@@ -71,11 +74,14 @@ describe('GET /events', () => {
   });
 
   it('says nothing to someone who does not follow the owner', async () => {
-    const stream = await readyStream(new UserId());
+    const owner = new UserId();
+    const { markStreamLive, publishStream } = appTest();
+    const stream = await readyStream(owner);
     const { next, reader } = await open(new UserId());
     await next();
 
-    await appTest().markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
+    await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
+    await publishStream.execute(owner, stream.id);
 
     expect(await Promise.race([next(), Bun.sleep(20).then(() => 'silence')])).toBe('silence');
     await reader.cancel();
@@ -120,17 +126,18 @@ describe('GET /events', () => {
     expect((await open(new UserId(), -1)).response.status).toBe(401);
   });
 
-  it('marks the stream live even when the announcement fails', async () => {
+  it('makes the stream public even when the announcement fails', async () => {
     const owner = new UserId();
-    const { markStreamLive, repositories } = appTest();
+    const { markStreamLive, publishStream, repositories } = appTest();
     await repositories.followRepository().save(new Follow(new FollowId(), new UserId(), owner, new Date(), null));
     const stream = await readyStream(owner);
     const followers = spyOn(FollowRepository.prototype, 'findFollowerIds').mockRejectedValue(new Error('unavailable'));
     const logged = spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const live = await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
+      await markStreamLive.execute(stream.id, startedAt, new IvsStreamId('st-1a2b3c'));
+      const published = await publishStream.execute(owner, stream.id);
 
-      expect(live.status.value).toBe('live');
+      expect(published.isOnAir).toBe(true);
       expect(logged).toHaveBeenCalledTimes(1);
     } finally {
       followers.mockRestore();

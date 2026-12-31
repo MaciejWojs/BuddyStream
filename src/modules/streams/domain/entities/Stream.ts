@@ -34,6 +34,15 @@ export class Stream {
     readonly updatedAt: Date | null
   ) {}
 
+  /** Whether everybody can watch it now. */
+  get isOnAir() {
+    return this.status === StreamStatus.LIVE && this.isPublic;
+  }
+
+  get isPublic() {
+    return this.period.publishedAt !== null;
+  }
+
   addRecording(recordingKey: RecordingKey, durationMs: DurationMs) {
     this.requireProcessing();
     return this.copy({ durationMs, recordingKey, recordingStatus: RecordingStatus.READY });
@@ -83,18 +92,19 @@ export class Stream {
     return this.copy({ recordingStatus: RecordingStatus.FAILED });
   }
 
-  /** `recorded` says that a recording will appear later. */
+  /** `recorded` says that a recording will appear later. Only a public stream gets one. */
   markEnded(endedAt: Date, recorded = false) {
-    const { startedAt } = this.period;
+    const { publishedAt, startedAt } = this.period;
     if (this.status !== StreamStatus.LIVE || !startedAt) {
       throw new StreamError('stream.status.not_live');
     }
 
+    const earliestEnd = publishedAt ?? startedAt;
     return this.copy({
       status: StreamStatus.ENDED,
-      recordingStatus: recorded ? RecordingStatus.PROCESSING : this.recordingStatus,
-      // IVS and this server have different clocks.
-      period: StreamPeriod.create(startedAt, endedAt < startedAt ? startedAt : endedAt)
+      recordingStatus: recorded && publishedAt ? RecordingStatus.PROCESSING : this.recordingStatus,
+      // IVS and this server have different clocks, and the signal may be lost before the stream becomes public.
+      period: StreamPeriod.create(startedAt, endedAt < earliestEnd ? earliestEnd : endedAt, publishedAt)
     });
   }
 
@@ -107,6 +117,20 @@ export class Stream {
       status: StreamStatus.LIVE,
       ivsStreamId,
       period: StreamPeriod.create(startedAt, null)
+    });
+  }
+
+  publish(publishedAt: Date) {
+    const { startedAt } = this.period;
+    if (this.status !== StreamStatus.LIVE || !startedAt) {
+      throw new StreamError('stream.status.not_live');
+    }
+    if (this.isPublic) {
+      throw new StreamError('stream.already_public');
+    }
+    // IVS and this server have different clocks.
+    return this.copy({
+      period: StreamPeriod.create(startedAt, null, publishedAt < startedAt ? startedAt : publishedAt)
     });
   }
 

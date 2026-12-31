@@ -24,6 +24,7 @@ const row = {
   duration_ms: 1_000,
   mediaconvert_job_id: 'job-1',
   started_at: null,
+  published_at: null,
   ended_at: null,
   created_at: new Date('2026-01-01T00:00:00.000Z'),
   updated_at: null
@@ -74,6 +75,23 @@ describe('Stream', () => {
     const live = StreamMapper.toDomain({ ...row, started_at: startedAt, status: 'live' });
 
     expect(live.markEnded(new Date('2026-01-01T09:59:59.000Z')).period.endedAt).toEqual(startedAt);
+  });
+
+  it('never ends before it became public, even when the signal had been lost earlier', () => {
+    const publishedAt = new Date('2026-01-01T10:30:00.000Z');
+    const live = StreamMapper.toDomain({ ...row, started_at: startedAt, status: 'live' }).publish(publishedAt);
+
+    expect(live.markEnded(new Date('2026-01-01T10:29:50.000Z')).period).toMatchObject({
+      endedAt: publishedAt,
+      publishedAt
+    });
+  });
+
+  it('waits for a recording only when it was public', () => {
+    const live = StreamMapper.toDomain({ ...row, recording_status: null, started_at: startedAt, status: 'live' });
+
+    expect(live.markEnded(now, true).recordingStatus).toBeNull();
+    expect(live.publish(startedAt).markEnded(now, true).recordingStatus?.value).toBe('processing');
   });
 
   it.each(['ready', 'ended'])('does not end from %s', (status) => {

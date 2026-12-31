@@ -31,7 +31,7 @@ export class StreamMapper {
       stream.recording_status ? RecordingStatus.from(stream.recording_status) : null,
       stream.duration_ms === null ? null : new DurationMs(stream.duration_ms),
       stream.mediaconvert_job_id ? new MediaConvertJobId(stream.mediaconvert_job_id) : null,
-      StreamPeriod.create(stream.started_at, stream.ended_at),
+      StreamPeriod.create(stream.started_at, stream.ended_at, stream.published_at),
       stream.created_at,
       stream.updated_at
     );
@@ -53,6 +53,7 @@ export class StreamMapper {
       duration_ms: stream.durationMs?.value ?? null,
       mediaconvert_job_id: stream.mediaConvertJobId?.value ?? null,
       started_at: stream.period.startedAt,
+      published_at: stream.period.publishedAt,
       ended_at: stream.period.endedAt,
       created_at: stream.createdAt,
       updated_at: stream.updatedAt
