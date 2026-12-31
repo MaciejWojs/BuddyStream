@@ -17,12 +17,7 @@ export class PublishStream {
   async execute(ownerId: UserId, streamId: StreamId) {
     await findOwnStream(this.streamRepository, this.channelRepository, ownerId, streamId);
     const stream = await this.streamRepository.change(streamId, (current) => current.publish(new Date()));
-    try {
-      await this.announceStream.execute(stream);
-    } catch (error) {
-      // The stream is public either way.
-      console.error('stream announcement failed', stream.id.value, error);
-    }
+    await this.announceStream.execute(stream);
     return stream;
   }
 }

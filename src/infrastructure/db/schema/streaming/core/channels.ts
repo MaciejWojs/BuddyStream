@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar } from 'drizzle-orm/pg-core';
+import { boolean, pgTable, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { APP_CONFIG } from '@/config/compilation-time/APP_CONFIG';
 
@@ -17,5 +17,7 @@ export const channels = pgTable('channels', {
   ingest_endpoint: varchar({ length: MAX_IVS_BINDING_LENGTH }),
   playback_url: varchar({ length: MAX_IVS_BINDING_LENGTH }),
   stream_key_encrypted: varchar({ length: MAX_IVS_BINDING_LENGTH }),
+  publishes_recordings: boolean().default(false).notNull(),
+  publishes_streams: boolean().default(false).notNull(),
   ...timestamps
 });

@@ -57,6 +57,8 @@ const channel = {
   ingest_endpoint: 'a1b2c3.global-contribute.live-video.net',
   playback_url: 'https://example.com/playback.m3u8',
   stream_key_encrypted: 'ciphertext',
+  publishes_recordings: true,
+  publishes_streams: false,
   ...timestamps
 };
 const stream = {

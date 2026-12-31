@@ -21,7 +21,7 @@ export class CreateChannel {
 
     const id = new ChannelId();
     if (!this.broadcasting) {
-      return this.save(new Channel(id, ownerId, null, new Date(), null));
+      return this.save(Channel.create(id, ownerId, null));
     }
 
     const { keys, video } = this.broadcasting;
@@ -29,7 +29,7 @@ export class CreateChannel {
     try {
       const encryptedStreamKey = keys.encrypt(streamKey);
       const ivs = IvsBinding.create({ arn, encryptedStreamKey, ingestEndpoint, playbackUrl });
-      return await this.save(new Channel(id, ownerId, ivs, new Date(), null));
+      return await this.save(Channel.create(id, ownerId, ivs));
     } catch (error) {
       // Nobody would ever find this IVS channel again.
       await video.deleteChannel(arn).catch((cause: unknown) => {

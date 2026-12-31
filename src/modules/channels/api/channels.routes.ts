@@ -10,6 +10,7 @@ import { defaultHook } from '@/shared/api/openapi/defaultHook';
 import { requireSession } from '@/shared/api/session';
 import { ENV } from '@/shared/types/HonoENV';
 
+import { changePublishingRoute } from './openapi/changePublishing';
 import { createChannelRoute } from './openapi/createChannel';
 import { getChannelIngestRoute } from './openapi/getChannelIngest';
 import { getOwnChannelRoute } from './openapi/getOwnChannel';
@@ -55,32 +56,41 @@ export function createChannelsRouter(useCases: UseCaseFactory) {
 }
 
 export function createOwnChannelRouter(useCases: UseCaseFactory) {
-  const ownChannelRouter = new OpenAPIHono<ENV>({ defaultHook }).openapi(getOwnChannelRoute, async (c) => {
-    const session = requireSession(c);
+  const ownChannelRouter = new OpenAPIHono<ENV>({ defaultHook })
+    .openapi(getOwnChannelRoute, async (c) => {
+      const session = requireSession(c);
 
-    const query = useCases.channels.getOwnChannel();
-    const own = await query.execute(new UserId(session.sub));
-    if (!own) {
-      return c.json(null, 200);
-    }
-    const { channel, stream } = own;
-    return c.json(
-      {
-        ...toChannel(channel),
-        updatedAt: channel.updatedAt,
-        stream: stream && {
-          ...toStream(stream),
-          playbackUrl: stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl.value ?? null) : null,
-          privateUntil: stream.privateUntil,
-          publishedAt: stream.period.publishedAt,
-          startedAt: stream.period.startedAt,
-          thumbnail_key: stream.thumbnailKey?.value ?? null,
-          thumbnail_placeholder: stream.thumbnailPlaceholder
-        }
-      },
-      200
-    );
-  });
+      const query = useCases.channels.getOwnChannel();
+      const own = await query.execute(new UserId(session.sub));
+      if (!own) {
+        return c.json(null, 200);
+      }
+      const { channel, stream } = own;
+      return c.json(
+        {
+          ...toChannel(channel),
+          publishing: channel.publishing,
+          updatedAt: channel.updatedAt,
+          stream: stream && {
+            ...toStream(stream),
+            playbackUrl: stream.status === StreamStatus.LIVE ? (channel.ivs?.playbackUrl.value ?? null) : null,
+            privateUntil: stream.privateUntil,
+            publishedAt: stream.period.publishedAt,
+            startedAt: stream.period.startedAt,
+            thumbnail_key: stream.thumbnailKey?.value ?? null,
+            thumbnail_placeholder: stream.thumbnailPlaceholder
+          }
+        },
+        200
+      );
+    })
+    .openapi(changePublishingRoute, async (c) => {
+      const session = requireSession(c);
+
+      const command = useCases.channels.changePublishing();
+      await command.execute(new UserId(session.sub), c.req.valid('json'));
+      return c.body(null, 204);
+    });
 
   return ownChannelRouter;
 }

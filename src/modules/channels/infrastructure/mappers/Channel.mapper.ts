@@ -16,6 +16,7 @@ export class ChannelMapper {
         playbackUrl: channel.playback_url,
         encryptedStreamKey: channel.stream_key_encrypted
       }),
+      { recordings: channel.publishes_recordings, streams: channel.publishes_streams },
       channel.created_at,
       channel.updated_at
     );
@@ -29,6 +30,8 @@ export class ChannelMapper {
       ingest_endpoint: channel.ivs?.ingestEndpoint.value ?? null,
       playback_url: channel.ivs?.playbackUrl.value ?? null,
       stream_key_encrypted: channel.ivs?.encryptedStreamKey.value ?? null,
+      publishes_recordings: channel.publishing.recordings,
+      publishes_streams: channel.publishing.streams,
       created_at: channel.createdAt,
       updated_at: channel.updatedAt
     };

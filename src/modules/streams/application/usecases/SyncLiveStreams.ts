@@ -87,6 +87,7 @@ function changedMeanwhile(error: unknown) {
   return (
     error instanceof StreamError &&
     (error.code === 'stream.already_active' ||
+      error.code === 'stream.already_public' ||
       error.code === 'stream.status.not_ready' ||
       error.code === 'stream.status.not_live' ||
       error.code === 'stream.not_found')

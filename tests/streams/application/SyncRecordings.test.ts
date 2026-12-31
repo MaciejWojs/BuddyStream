@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 
+import { Stream } from '@/modules/streams/domain/entities/Stream';
+import { IvsStreamId } from '@/modules/streams/domain/value-objects/IvsStreamId';
+import { RecordingStatus } from '@/modules/streams/domain/value-objects/RecordingStatus';
+
 import { appTest } from '../../appTestContext';
 import { liveMessage } from '../../chat/application/fixtures';
 
@@ -23,7 +27,10 @@ async function endedStream() {
       const stored = await streams.findById(stream.id);
       return [stored?.recordingStatus?.value, stored?.recordingKey?.value, stored?.durationMs?.value];
     },
-    sync
+    stream,
+    streams,
+    sync,
+    useCases
   };
 }
 
@@ -37,6 +44,42 @@ describe('SyncRecordings', () => {
     recordings.found = found;
     await sync.execute();
     expect(await stored()).toEqual(['ready', found.key, found.durationMs]);
+  });
+
+  it('publishes a new recording when the owner wants it, but not one of a private stream', async () => {
+    const { recordings, stream, streams, sync, useCases } = await endedStream();
+    const { ownerId } = (await appTest().channels.findById(stream.channelId))!;
+    await useCases.channels.changePublishing().execute(ownerId, { recordings: true, streams: false });
+    const hidden = Stream.create(stream.channelId, stream.title, stream.description)
+      .markLive(new Date('2026-01-01T00:30:00.000Z'), new IvsStreamId('st-2'))
+      .markEnded(endedAt, true);
+    await streams.save(hidden);
+    recordings.found = found;
+    wait(90);
+    await sync.execute();
+
+    expect((await streams.findById(stream.id))?.recordingPublishedAt).toEqual(new Date());
+    expect(await streams.findById(hidden.id)).toMatchObject({
+      recordingPublishedAt: null,
+      recordingStatus: RecordingStatus.READY
+    });
+  });
+
+  it('asks for the whole recording when the stream was public from its start', async () => {
+    const { recordings, stream, streams, sync } = await endedStream();
+    const [startedAt, publishedAt] = [new Date('2026-01-01T00:30:00.000Z'), new Date('2026-01-01T00:40:00.000Z')];
+    await streams.save(
+      Stream.create(stream.channelId, stream.title, stream.description)
+        .markLive(startedAt, new IvsStreamId('st-2'))
+        .publish(publishedAt)
+        .markEnded(endedAt, true)
+    );
+    const asked = spyOn(recordings, 'find');
+    wait(90);
+    await sync.execute();
+
+    expect(asked).toHaveBeenCalledWith(expect.any(String), stream.period.startedAt, null);
+    expect(asked).toHaveBeenCalledWith(expect.any(String), startedAt, publishedAt);
   });
 
   it('gives up when IVS failed or nothing appears', async () => {

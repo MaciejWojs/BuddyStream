@@ -1,3 +1,4 @@
+import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type IRecordings } from '@/shared/video/IRecordings';
 
@@ -6,6 +7,7 @@ import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
 import { DurationMs } from '../../domain/value-objects/DurationMs';
 import { RecordingKey } from '../../domain/value-objects/RecordingKey';
+import { type IAutoPublish } from '../IAutoPublish';
 
 // Recordings are ready about 95 s after the signal is lost.
 const FIRST_SEARCH_MS = 60_000;
@@ -17,7 +19,9 @@ export class SyncRecordings {
   constructor(
     private readonly streamRepository: IStreamRepository,
     private readonly channelRepository: IChannelRepository,
-    private readonly recordings: IRecordings
+    private readonly recordings: IRecordings,
+    private readonly publishReady: IAutoPublish,
+    private readonly keepPrivate: IAutoPublish
   ) {}
 
   async execute() {
@@ -26,11 +30,11 @@ export class SyncRecordings {
     if (streams.length === 0) {
       return;
     }
-    const channels = await this.channelRepository.findByIds(streams.map((stream) => stream.channelId));
-    const arns = new Map(channels.map((channel) => [channel.id.value, channel.ivs?.arn.value]));
+    const found = await this.channelRepository.findByIds(streams.map((stream) => stream.channelId));
+    const channels = new Map(found.map((channel) => [channel.id.value, channel]));
     for (const stream of streams) {
       try {
-        await this.sync(stream, arns.get(stream.channelId.value));
+        await this.sync(stream, channels.get(stream.channelId.value));
       } catch (error) {
         // Another instance was faster.
         if (!(error instanceof StreamError && error.code === 'stream.recording.not_processing')) {
@@ -40,14 +44,19 @@ export class SyncRecordings {
     }
   }
 
-  private async sync(stream: Stream, arn: string | undefined) {
+  private async sync(stream: Stream, channel: Channel | undefined) {
+    const arn = channel?.ivs?.arn.value;
     const { publishedAt, startedAt } = stream.period;
-    const found = arn && startedAt ? await this.recordings.find(arn, startedAt, publishedAt) : 'failed';
+    const wasPrivate = publishedAt && startedAt && publishedAt > startedAt;
+    const found =
+      arn && startedAt ? await this.recordings.find(arn, startedAt, wasPrivate ? publishedAt : null) : 'failed';
     if (found === 'failed' || (!found && getAge(stream) >= LAST_SEARCH_MS)) {
       await this.streamRepository.change(stream.id, (current) => current.failRecording());
     } else if (found) {
       const [key, duration] = [new RecordingKey(found.key), new DurationMs(found.durationMs)];
-      await this.streamRepository.change(stream.id, (current) => current.addRecording(key, duration));
+      const recorded = await this.streamRepository.change(stream.id, (current) => current.addRecording(key, duration));
+      const autoPublish = channel?.publishing.recordings ? this.publishReady : this.keepPrivate;
+      await autoPublish.execute(recorded);
     }
   }
 }

@@ -30,6 +30,13 @@ async function setup() {
     playbackUrl: channel.ivs!.playbackUrl.value,
     publish: async (id?: string) =>
       client.api.v1.streams[':streamId'].publish.$post({ ...(await as(id)), param: { streamId: stream.id.value } }),
+    setPublishing: async (id?: string) =>
+      statusCode(
+        await client.api.v1.users.me.channel.publishing.$put({
+          ...(await as(id)),
+          json: { recordings: true, streams: false }
+        })
+      ),
     receiveVideo: () => markStreamLive.execute(stream.id, new Date(), new IvsStreamId('st-1')),
     stream
   };
@@ -60,6 +67,15 @@ describe('POST /streams/{streamId}/publish', () => {
 
     expect(statuses).toEqual([204, 409]);
     expect(announced).toHaveLength(1);
+  });
+
+  it('remembers what the owner publishes at once', async () => {
+    const { own, setPublishing } = await setup();
+    expect(await own()).toMatchObject({ publishing: { recordings: false, streams: false } });
+
+    expect(await setPublishing()).toBe(204);
+    expect(await own()).toMatchObject({ publishing: { recordings: true, streams: false }, updatedAt: null });
+    expect(await setPublishing(userId())).toBe(404);
   });
 
   it('refuses before the video arrives', async () => {

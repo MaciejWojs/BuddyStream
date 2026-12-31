@@ -50,6 +50,8 @@ export class ChannelDaoTest implements IChannelDao {
       ingest_endpoint: data.ingest_endpoint ?? null,
       playback_url: data.playback_url ?? null,
       stream_key_encrypted: data.stream_key_encrypted ?? null,
+      publishes_recordings: data.publishes_recordings ?? false,
+      publishes_streams: data.publishes_streams ?? false,
       created_at: data.created_at ?? new Date(),
       updated_at: data.updated_at ?? null
     };
