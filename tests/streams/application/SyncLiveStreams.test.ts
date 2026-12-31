@@ -137,12 +137,55 @@ describe('SyncLiveStreams', () => {
     expect(errors).not.toHaveBeenCalled();
   });
 
-  it('does not ask IVS when no stream is waiting', async () => {
-    const { syncLiveStreams, video } = appTest();
-    const asked = spyOn(video, 'findLiveSessions');
+  it('gives the video of a channel without a prepared stream a private one like the last', async () => {
+    const { signal, stream, streams, syncLiveStreams, video } = await broadcast();
+    signal(true);
+    await syncLiveStreams.execute();
+    await streams.change(stream.id, (current) => current.markEnded(after(60)));
+    await syncLiveStreams.execute();
+    expect(await streams.findActiveByChannelId(stream.channelId)).toBeNull();
+
+    video.sessions = [{ ...video.sessions[0]!, id: 'st-2', startedAt: after(100) }];
+    await syncLiveStreams.execute();
+
+    const next = await streams.findActiveByChannelId(stream.channelId);
+    expect(next?.id.value).not.toBe(stream.id.value);
+    expect(next).toMatchObject({ description: stream.description, isPublic: false, title: stream.title });
+    expect(next?.status.value).toBe('live');
+  });
+
+  it('names the first stream of a channel after its owner', async () => {
+    const { cancelStream, channels, signal, stream, streams, syncLiveStreams } = await broadcast();
+    const channel = await channels.findById(stream.channelId);
+    await cancelStream.execute(channel!.ownerId, stream.id);
+    signal(true);
 
     await syncLiveStreams.execute();
 
-    expect(asked).not.toHaveBeenCalled();
+    expect((await streams.findActiveByChannelId(stream.channelId))?.title.value).toBe('ada');
+  });
+
+  it('two instances create one stream and report no error', async () => {
+    const { cancelStream, channels, signal, stream, streams, syncLiveStreams, useCases } = await broadcast();
+    const channel = await channels.findById(stream.channelId);
+    await cancelStream.execute(channel!.ownerId, stream.id);
+    const errors = spyOn(console, 'error');
+    signal(true);
+
+    await Promise.all([syncLiveStreams.execute(), useCases.streams.syncLiveStreams()!.execute()]);
+
+    expect(await streams.findActive()).toHaveLength(1);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('ignores the video of a channel that is not ours', async () => {
+    const { streams, syncLiveStreams, video } = appTest();
+    video.sessions = [
+      { channelArn: 'arn:aws:ivs:eu-central-1:123456789012:channel/other', id: 'st-1', startedAt: start }
+    ];
+
+    await syncLiveStreams.execute();
+
+    expect(await streams.findActive()).toEqual([]);
   });
 });

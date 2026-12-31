@@ -37,13 +37,17 @@ describe('StreamDao', () => {
   );
 
   it(
-    'recognises an IVS session that some stream has already been',
+    'finds the last ended stream of a channel',
     rolledBack(async (db) => {
       const streams = new StreamDao(db);
-      await saveLive(db, 'ada', { ended_at: new Date(), ivs_stream_id: 'st-1', status: 'ended' });
+      const { channel } = await saveLive(db, 'ada');
+      expect(await streams.findLastEnded(channel.id)).toBeNull();
+      const ended = (day: number) =>
+        saveStream(db, channel.id, { ended_at: new Date(Date.UTC(2026, 11, day)), status: 'ended' });
+      const last = await ended(2);
+      await ended(1);
 
-      expect(await streams.hasIvsStream('st-1')).toBe(true);
-      expect(await streams.hasIvsStream('st-2')).toBe(false);
+      expect(await streams.findLastEnded(channel.id)).toEqual(last);
     })
   );
 });

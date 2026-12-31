@@ -1,13 +1,13 @@
+import { Channel } from '@/modules/channels/domain/entities/Channel';
 import { IChannelRepository } from '@/modules/channels/domain/repositories/IChannel.repository';
 import { type ILiveVideo, type VideoSession } from '@/shared/video/ILiveVideo';
 
 import { Stream } from '../../domain/entities/Stream';
 import { StreamError } from '../../domain/errors/StreamErrors';
 import { IStreamRepository } from '../../domain/repositories/IStream.repository';
-import { IvsStreamId } from '../../domain/value-objects/IvsStreamId';
 import { StreamStatus } from '../../domain/value-objects/StreamStatus';
 import { MarkStreamEnded } from './MarkStreamEnded';
-import { MarkStreamLive } from './MarkStreamLive';
+import { StartStream } from './StartStream';
 
 // OBS may lose the connection for a moment and come back.
 const RECONNECT_TIME_MS = 30_000;
@@ -19,55 +19,49 @@ export class SyncLiveStreams {
   constructor(
     private readonly streamRepository: IStreamRepository,
     private readonly channelRepository: IChannelRepository,
-    private readonly markStreamLive: MarkStreamLive,
+    private readonly startStream: StartStream,
     private readonly markStreamEnded: MarkStreamEnded,
     private readonly video: ILiveVideo
   ) {}
 
   async execute() {
-    const streams = await this.streamRepository.findActive();
-    if (streams.length === 0) {
-      this.lostAt.clear();
-      return;
-    }
-    const [channels, sessions] = await Promise.all([
-      this.channelRepository.findByIds(streams.map((stream) => stream.channelId)),
-      this.video.findLiveSessions()
-    ]);
-    const arns = new Map(channels.map((channel) => [channel.id.value, channel.ivs?.arn.value]));
+    const [streams, sessions] = await Promise.all([this.streamRepository.findActive(), this.video.findLiveSessions()]);
+    const channels = await this.channelRepository.findByIdsOrArns(
+      streams.map((stream) => stream.channelId),
+      sessions.map((session) => session.channelArn)
+    );
     const sessionByArn = new Map(sessions.map((session) => [session.channelArn, session]));
+    const streamByChannel = new Map(streams.map((stream) => [stream.channelId.value, stream]));
 
     const lostBefore = this.lostAt;
     this.lostAt = new Map();
-    for (const stream of streams) {
-      const arn = arns.get(stream.channelId.value);
-      if (!arn) {
-        continue;
-      }
+    for (const channel of channels) {
+      const stream = streamByChannel.get(channel.id.value);
+      const session = channel.ivs ? sessionByArn.get(channel.ivs.arn.value) : undefined;
       try {
-        await this.sync(stream, sessionByArn.get(arn), lostBefore.get(stream.id.value));
+        await this.sync(channel, stream, session, stream && lostBefore.get(stream.id.value));
       } catch (error) {
         if (!changedMeanwhile(error)) {
-          console.error('stream sync failed', stream.id.value, error);
+          console.error('stream sync failed', channel.id.value, error);
         }
       }
     }
   }
 
-  private async sync(stream: Stream, session: VideoSession | undefined, lostBefore: Date | undefined) {
-    if (stream.status === StreamStatus.READY) {
-      if (!session) {
-        return;
-      }
-      // IVS may still list the session of the previous stream for a moment after it was stopped.
-      const ivsStreamId = new IvsStreamId(session.id);
-      const alreadyUsed = await this.streamRepository.hasIvsStream(ivsStreamId);
-      if (!alreadyUsed) {
-        await this.markStreamLive.execute(stream.id, session.startedAt, ivsStreamId);
+  private async sync(
+    channel: Channel,
+    stream: Stream | undefined,
+    session: VideoSession | undefined,
+    lostBefore: Date | undefined
+  ) {
+    if (stream?.status !== StreamStatus.LIVE) {
+      if (session) {
+        await this.startStream.execute(channel, session, stream);
       }
       return;
     }
-    if (session) {
+    // A channel without IVS gets no video, so its stream cannot lose it.
+    if (session || !channel.ivs) {
       return;
     }
 
@@ -83,7 +77,8 @@ export class SyncLiveStreams {
 function changedMeanwhile(error: unknown) {
   return (
     error instanceof StreamError &&
-    (error.code === 'stream.status.not_ready' ||
+    (error.code === 'stream.already_active' ||
+      error.code === 'stream.status.not_ready' ||
       error.code === 'stream.status.not_live' ||
       error.code === 'stream.not_found')
   );

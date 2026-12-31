@@ -63,12 +63,13 @@ export class StreamDaoTest implements IStreamDao {
     return this.copy(this.byId.get(id));
   }
 
-  async findWithoutRecording() {
-    return this.rows.filter((row) => row.recording_status === 'processing').map((row) => ({ ...row }));
+  async findLastEnded(channelId: string) {
+    const ended = this.rows.filter((row) => row.channel_id === channelId && row.status === 'ended');
+    return this.copy(ended.sort((left, right) => right.ended_at!.getTime() - left.ended_at!.getTime())[0]);
   }
 
-  async hasIvsStream(ivsStreamId: string) {
-    return this.rows.some((row) => row.ivs_stream_id === ivsStreamId);
+  async findWithoutRecording() {
+    return this.rows.filter((row) => row.recording_status === 'processing').map((row) => ({ ...row }));
   }
 
   private materialize(data: StreamInsert): StreamSelect {

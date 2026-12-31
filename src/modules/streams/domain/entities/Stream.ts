@@ -34,6 +34,27 @@ export class Stream {
     readonly updatedAt: Date | null
   ) {}
 
+  static create(channelId: ChannelId, title: StreamTitle, description: StreamDescription) {
+    return new Stream(
+      new StreamId(),
+      channelId,
+      title,
+      description,
+      StreamStatus.READY,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      StreamPeriod.create(null, null),
+      new Date(),
+      null
+    );
+  }
+
   /** Whether everybody can watch it now. */
   get isOnAir() {
     return this.status === StreamStatus.LIVE && this.isPublic;
