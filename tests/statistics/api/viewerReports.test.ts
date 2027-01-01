@@ -9,12 +9,12 @@ import { appTest } from '../../appTestContext';
 it('reports the viewers in the room of every stream', async () => {
   const { repositories, useCases } = appTest();
   const streamId = new StreamId();
-  const usersByRoom = (prefix: string) => {
+  const viewersByRoom = (prefix: string) => {
     expect(prefix).toBe(streamRoom(''));
-    return new Map([[streamId.value, new Set(['a', 'b'])]]);
+    return new Map([[streamId.value, 2]]);
   };
 
-  const reports = startViewerReports({ usersByRoom }, useCases.statistics.reportViewers());
+  const reports = startViewerReports({ viewersByRoom }, useCases.statistics.reportViewers());
   await Bun.sleep(5);
   reports.stop();
 

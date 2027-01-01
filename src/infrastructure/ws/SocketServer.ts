@@ -27,6 +27,9 @@ type EventSchemas<Incoming extends Record<string, z.ZodType>, Outgoing extends R
   outgoing: Outgoing;
 };
 
+/** For people without an account. Nothing they send is handled. */
+const GUESTS = '/guests';
+
 export type SocketAck = (payload: Record<string, unknown>) => void;
 
 export type AccessTokenReplacement = 'extended' | 'inactive' | 'invalid';
@@ -249,7 +252,7 @@ export class SocketServer<
     }
   }
 
-  start(onConnection: (socket: Socket) => void, origin: string): void {
+  start(onConnection: (socket: Socket) => void, onGuest: (socket: Socket) => void, origin: string): void {
     const cors = {
       credentials: true,
       origin
@@ -273,6 +276,7 @@ export class SocketServer<
       });
       onConnection(socket);
     });
+    io.of(GUESTS).on('connection', onGuest);
   }
 
   private track(socket: Socket): void {
@@ -295,5 +299,17 @@ export class SocketServer<
       }
     }
     return users;
+  }
+
+  /** Like `usersByRoom`, with the guests. Each of their connections is one viewer. */
+  viewersByRoom(prefix: string): Map<string, number> {
+    const viewers = new Map([...this.usersByRoom(prefix)].map(([name, users]) => [name, users.size]));
+    for (const [room, socketIds] of this.io?.of(GUESTS).adapter.rooms ?? []) {
+      if (room.startsWith(prefix)) {
+        const name = room.slice(prefix.length);
+        viewers.set(name, (viewers.get(name) ?? 0) + socketIds.size);
+      }
+    }
+    return viewers;
   }
 }

@@ -22,6 +22,7 @@ import { chatAdmission, memoryRateCounter } from '@/modules/chat/api/chatAdmissi
 import { broadcastChat } from '@/modules/chat/api/chatBroadcast';
 import { broadcastChatOverlay } from '@/modules/chat/api/chatOverlayBroadcast';
 import { announceChatPermissions } from '@/modules/chat/api/chatPermissions';
+import { countGuest } from '@/modules/streams/api/countGuest';
 import { streamOutgoingEvents } from '@/modules/streams/api/stream.events';
 import { broadcastStreams } from '@/modules/streams/api/streamBroadcast';
 import { endedSessions } from '@/shared/api/endedSessions';
@@ -75,10 +76,15 @@ export function startRealtime(
     sendChatMessage: useCases.chat.sendChatMessage(),
     unblockChatUser: useCases.chat.unblockChatUser()
   };
-  socketServer.start((socket) => {
-    registerAuthSocket(socket, socketServer);
-    registerChatSocket(socket, socketServer, chatDeps);
-  }, env.get('CLIENT_ORIGIN'));
+  const getStream = useCases.streams.getStream();
+  socketServer.start(
+    (socket) => {
+      registerAuthSocket(socket, socketServer);
+      registerChatSocket(socket, socketServer, chatDeps);
+    },
+    (guest) => void countGuest(guest, getStream),
+    env.get('CLIENT_ORIGIN')
+  );
   const sockets = socketServer.engine.handler();
   const viewerReports = startViewerReports(socketServer, useCases.statistics.reportViewers());
 

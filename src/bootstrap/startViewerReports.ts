@@ -8,7 +8,7 @@ import { StreamId } from '@/modules/streams/domain/value-objects/StreamId';
 
 /** Every instance reports the viewers connected to it. */
 export function startViewerReports(
-  sockets: Pick<SocketServer, 'usersByRoom'>,
+  sockets: Pick<SocketServer, 'viewersByRoom'>,
   reportViewers: ReportViewers,
   intervalMs: number = APP_CONFIG.domain.limits.statistics.report_interval_ms
 ) {
@@ -17,8 +17,8 @@ export function startViewerReports(
 
   async function run() {
     while (!stopped.signal.aborted) {
-      const reports = [...sockets.usersByRoom(streamRoom(''))].map(([streamId, users]) =>
-        reportViewers.execute(new StreamId(streamId), instanceId, users.size)
+      const reports = [...sockets.viewersByRoom(streamRoom(''))].map(([streamId, viewers]) =>
+        reportViewers.execute(new StreamId(streamId), instanceId, viewers)
       );
       for (const report of await Promise.allSettled(reports)) {
         if (report.status === 'rejected') {
