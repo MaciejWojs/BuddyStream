@@ -7,7 +7,7 @@ RUN bun install --frozen-lockfile --ignore-scripts
 
 COPY tsconfig.json ./
 COPY src ./src
-RUN bun build --check src/ --minify --compile --trim --bytecode --no-compile-autoload-bunfig --outfile app --target bun
+RUN bun build --check src/ --minify --compile --trim --aot --no-compile-autoload-bunfig --outfile app --target bun
 
 # The compiled application has its own Bun.
 FROM docker.io/library/alpine:3.24
